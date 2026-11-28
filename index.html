@@ -2880,49 +2880,49 @@
                 <div class="p10-quad-grid">
                     <div class="p10-quad-box">
                         <div class="p10-quad-hdr">
-                            <span><i class="fa-solid fa-network-wired" style="color:var(--evo-blue);"></i> BD Geral: BI COM 1001</span>
+                            <span><i class="fa-solid fa-network-wired" style="color:var(--evo-blue);"></i> BI COM 1001 (BD_Geral)</span>
                             <span id="quad-upd-bl" style="font-size:0.61rem; font-weight:700; color:var(--evo-blue); background:#EFF6FF; padding:1px 6px; border-radius:4px;">Últ. Atualização: Carregando...</span>
                         </div>
-                        <textarea id="bi-paste-area" class="p10-quad-ta" placeholder="Cole aqui os dados da BD Geral: BI COM 1001 (Data, CanalEntrada, Unidade, Região, GR, Fornecedor, Propostas, Altas)..."></textarea>
+                        <textarea id="bi-paste-area" class="p10-quad-ta" placeholder="Cole aqui a base BI COM 1001 (A: Data | B: CanalEntrada | C: Unidade | D: Região Unidade | E: Gerente Relacionamento | F: Fornecedor Venda | G: Qtd Propostas Vendidas | H: Qtd Altas)..."></textarea>
                         <div class="p10-quad-ftr">
-                            <span>BL Fixa • Atualiza só ao colar e processar</span>
-                            <span>BL Fixa</span>
+                            <span>Colunas A..H fixas • Banda Larga Fixa</span>
+                            <span>BI COM 1001</span>
                         </div>
                     </div>
 
                     <div class="p10-quad-box churn-q">
                         <div class="p10-quad-hdr">
-                            <span><i class="fa-solid fa-user-minus" style="color:var(--evo-coral);"></i> Churn: BI OP 1002</span>
+                            <span><i class="fa-solid fa-user-minus" style="color:var(--evo-coral);"></i> CHURN - BI: OP 1002</span>
                             <span id="quad-upd-churn" style="font-size:0.61rem; font-weight:700; color:var(--evo-coral); background:#FFF1F2; padding:1px 6px; border-radius:4px;">Últ. Atualização: Carregando...</span>
                         </div>
-                        <textarea id="churn-paste-area" class="p10-quad-ta" placeholder="Cole aqui a base de Churn: BI OP 1002 (Histórico Jan-Out ou Projeção/Real por Unidade/Regional)..."></textarea>
+                        <textarea id="churn-paste-area" class="p10-quad-ta" placeholder="Cole aqui a base CHURN - BI: OP 1002 (A: Ano/Mes | B: Qtd Baixas C/Projeção | C: NM_UNIDADE | D: SG_ESTADO | E: Regional)..."></textarea>
                         <div class="p10-quad-ftr">
-                            <span id="churn-last-load-lbl">Sem projeção DU</span>
-                            <span>Churn</span>
+                            <span id="churn-last-load-lbl">Colunas A..E • Sem projeção DU</span>
+                            <span>BI OP 1002</span>
                         </div>
                     </div>
 
                     <div class="p10-quad-box prod-q">
                         <div class="p10-quad-hdr">
-                            <span><i class="fa-solid fa-boxes-stacked" style="color:var(--green);"></i> Produtos: BI COM 1007</span>
+                            <span><i class="fa-solid fa-boxes-stacked" style="color:var(--green);"></i> Vendas e Ativações Móvel &amp; Produtos - BI: COM 1007</span>
                             <span id="quad-upd-prod" style="font-size:0.61rem; font-weight:700; color:var(--green); background:#ECFDF5; padding:1px 6px; border-radius:4px;">Últ. Atualização: Carregando...</span>
                         </div>
-                        <textarea id="produtos-paste-area" class="p10-quad-ta" placeholder="Cole aqui a planilha Produtos: BI COM 1007 (Data/Mês, CanalEntrada, Unidade, Região, Gerente Relacionamento, Fornecedor Venda, Grupo Produto, Produto, Qtd Vendas Ofertas, Qtd Ativações Ofertas)..."></textarea>
+                        <textarea id="produtos-paste-area" class="p10-quad-ta" placeholder="Cole aqui a base BI: COM 1007 (A: Data | B: CanalEntrada | C: Unidade | D: Região Unidade | E: Gerente Relacionamento | F: Fornecedor Venda | G: Grupo Produto | H: Produto | I: Qtd Vendas Ofertas | J: Qtd Ativações Ofertas)..."></textarea>
                         <div class="p10-quad-ftr">
-                            <span id="produtos-last-load-lbl">Atualiza Produtos + Vnd/Ativ. Móvel (Reg/Unid/Canais/Agentes/AAs)</span>
-                            <span>Ignora TV</span>
+                            <span id="produtos-last-load-lbl">Colunas A..J • Atualiza Produtos + Vnd/Ativ. Móvel (I e J)</span>
+                            <span>BI COM 1007</span>
                         </div>
                     </div>
 
                     <div class="p10-quad-box dmv-q">
                         <div class="p10-quad-hdr">
-                            <span><i class="fa-solid fa-sim-card" style="color:#EA580C;"></i> DMV Móvel</span>
+                            <span><i class="fa-solid fa-sim-card" style="color:#EA580C;"></i> DMV - MÓVEL (Portabilidade)</span>
                             <span id="quad-upd-dmv" style="font-size:0.61rem; font-weight:700; color:#EA580C; background:#FFF7ED; padding:1px 6px; border-radius:4px;">Últ. Atualização: Carregando...</span>
                         </div>
-                        <textarea id="movel-det-paste-area" class="p10-quad-ta" placeholder="Cole aqui o relatório DMV Móvel (PROPOSTA, DATA_VENDA, CANAL_ENTRADA, TIPO_CHIP, VELOCIDADE, GR, UNIDADE, VALOR_OFERTA, STATUS_REQUISICAO_PORTABILIDADE, DATA_AGENDAMENTO_PORTABILIDADE)..."></textarea>
+                        <textarea id="movel-det-paste-area" class="p10-quad-ta" placeholder="Cole aqui a base DMV - MÓVEL (A: PROPOSTA ... D: DATA VENDA ... I: CANAL ENTRADA | J: TIPO CHIP | K: VELOCIDADE | L: GR | M: UNIDADE | N: ESTADO ... P: STATUS PROTOCOLO ATIVACAO ... T: STATUS OFERTA ... W: VALOR OFERTA ... Y: STATUS REQUISICAO PORTABILIDADE | Z: DATA AGENDAMENTO PORTABILIDADE ... AG: SITUACAO TITULO)..."></textarea>
                         <div class="p10-quad-ftr">
-                            <span id="movel-det-last-load-lbl">Atualiza somente Portabilidades + Mix/Ticket</span>
-                            <span>4 Regionais</span>
+                            <span id="movel-det-last-load-lbl">Colunas A..AG • Atualiza Portabilidades (Y e Z) + Mix/Ticket</span>
+                            <span>DMV MÓVEL</span>
                         </div>
                     </div>
                 </div>
@@ -4435,7 +4435,10 @@
                 }, 40);
             }
 
-            repairCorruptedMovelAndPortState();
+            if (repairCorruptedMovelAndPortState() && window.location.protocol !== 'file:') {
+                STATE.config.syncRev = (Number(STATE.config.syncRev) || 0) + 1;
+                setTimeout(() => { pushCloudState(false).catch(() => {}); }, 600);
+            }
             try { openPanel(activePanelIdx || 1); } catch (e) {}
             try { renderAll(); } catch (e) { console.error('Erro ao renderizar painéis:', e); }
             try { refreshQuadrantUpdateBadges(); } catch (e) {}
@@ -7925,15 +7928,107 @@
         ensureProdutosSkeleton();
         ensureMovelPortSkeleton();
 
-        // 1. Detecta se STATE.movel na nuvem foi sobrescrito sem vendedores/fornecedores (bug da v19-v11)
         const mvArr = Array.isArray(STATE.movel) ? STATE.movel : [];
         const isNov26 = String((STATE.config && STATE.config.mesVigente) || '').toUpperCase().startsWith('NOV');
-        const hasNominalMovel = mvArr.some(r => r && ((r[3] && String(r[3]).trim().length > 0) || (r[4] && String(r[4]).trim().length > 0)));
-        if (isNov26 && mvArr.length > 0 && !hasNominalMovel && Array.isArray(INITIAL_MOVEL_EMBEDDED) && INITIAL_MOVEL_EMBEDDED.length > 0) {
-            // Soma os totais atuais por (reg|unitNorm|shortCanal) vindos da nuvem para não perder vendas do dia
+
+        // 0. Detecta e corrige automaticamente a colisão de coluna "Fornecedor Venda" x "Qtd Vendas Ofertas"
+        // ocorrida na carga do BI COM 1007 (ex: CNPJ 60656161 somado em CO e SP com 0 vendas e >0 ativações)
+        const spRows = mvArr.filter(r => r && (r[7] === 'SP' || (!ALL_REGIONS.includes(r[7]) && detectRegionFromUnit(r[2], '') === 'SP')));
+        const spTotV = spRows.reduce((s, r) => s + (Number(r[5]) || 0), 0);
+        const spTotA = spRows.reduce((s, r) => s + (Number(r[6]) || 0), 0);
+        const hasHugeCorruptedVenda = mvArr.some(r => r && (Number(r[5]) || 0) > 50000);
+        const hasZeroSpVendasBug    = (spRows.length > 0 && spTotA > 10 && spTotV === 0);
+
+        if (hasHugeCorruptedVenda || hasZeroSpVendasBug) {
+            // Reconstrói o volume real de vendas por (reg|unit|canal) usando o cubo DMV Móvel (STATE.movelDet) já atualizado no Firebase!
+            const dmvVendasMap = {};
+            const dmvRegVendas = { CO: 0, RJ: 0, RS: 0, SP: 0 };
+            const md = STATE.movelDet;
+            if (md && Array.isArray(md.rows)) {
+                md.rows.forEach(er => {
+                    const rg = (md.regs && md.regs[er[0]]) || '';
+                    const un = (md.units && md.units[er[1]]) || '';
+                    const ch = (md.canais && md.canais[er[2]]) || 'Outros';
+                    const cv = Number(er[10]) || 0;
+                    if (rg && cv > 0) {
+                        const k = `${rg}|${un}|${ch}`;
+                        dmvVendasMap[k] = (dmvVendasMap[k] || 0) + cv;
+                        dmvRegVendas[rg] = (dmvRegVendas[rg] || 0) + cv;
+                    }
+                });
+            }
+
+            // Agrupa as linhas atuais de STATE.movel por (reg|unit|canal) para distribuir proporcionalmente às ativações sem perder os nomes dos vendedores/AAs!
+            const bucketRows = {};
+            mvArr.forEach(r => {
+                if (!r) return;
+                const rg = ALL_REGIONS.includes(r[7]) ? r[7] : detectRegionFromUnit(r[2], 'SP');
+                const un = normalizeUnitKey(r[2]);
+                const ch = mapMovelChannel(r[1]);
+                const k = `${rg}|${un}|${ch}`;
+                if (!bucketRows[k]) bucketRows[k] = [];
+                bucketRows[k].push(r);
+            });
+
+            Object.keys(bucketRows).forEach(k => {
+                const list = bucketRows[k];
+                const totA = list.reduce((s, r) => s + (Number(r[6]) || 0), 0);
+                const dmvV = dmvVendasMap[k] || 0;
+                const targetV = dmvV > 0 ? Math.max(dmvV, totA) : totA;
+
+                if (totA > 0) {
+                    let assigned = 0;
+                    list.forEach((r, idx) => {
+                        if (idx === list.length - 1) {
+                            r[5] = Math.max(0, targetV - assigned);
+                        } else {
+                            const share = Math.round(targetV * ((Number(r[6]) || 0) / totA));
+                            r[5] = share;
+                            assigned += share;
+                        }
+                    });
+                } else {
+                    list.forEach((r, idx) => {
+                        r[5] = (idx === 0) ? targetV : 0;
+                    });
+                }
+            });
+
+            // Remove registros fantasma onde Vendas=0 e Ativações=0 após limpeza do CNPJ
+            STATE.movel = mvArr.filter(r => r && ((Number(r[5]) || 0) > 0 || (Number(r[6]) || 0) > 0));
+
+            // Também higieniza o cubo STATE.produtos (tanto Móvel quanto Internet/Streaming/Câmeras/WiFi que tinham cv corrompido ou zerado)
+            const pr = STATE.produtos;
+            if (pr && Array.isArray(pr.rows)) {
+                const mvGrpIdx = (pr.grupos || []).indexOf('Móvel');
+                pr.rows.forEach(er => {
+                    const cv = Number(er[7]) || 0;
+                    const ca = Number(er[8]) || 0;
+                    if (cv > 50000 || (cv === 0 && ca > 0)) {
+                        if (er[3] === mvGrpIdx) {
+                            const rg = (pr.regs && pr.regs[er[0]]) || '';
+                            const un = (pr.units && pr.units[er[1]]) || '';
+                            const ch = (pr.canais && pr.canais[er[2]]) || 'Outros';
+                            const dmvCell = dmvVendasMap[`${rg}|${un}|${ch}`] || 0;
+                            er[7] = dmvCell > 0 ? Math.max(ca, dmvCell) : ca;
+                        } else {
+                            er[7] = ca;
+                        }
+                    }
+                });
+                pr.rows = pr.rows.filter(er => (Number(er[7]) || 0) > 0 || (Number(er[8]) || 0) > 0 || (Array.isArray(er[5]) && er[5].some(v => v > 0)) || (Array.isArray(er[6]) && er[6].some(a => a > 0)));
+            }
+
+            repaired = true;
+        }
+
+        // 1. Detecta se STATE.movel na nuvem foi sobrescrito sem vendedores/fornecedores (legado antigo)
+        const curMvArr = Array.isArray(STATE.movel) ? STATE.movel : [];
+        const hasNominalMovel = curMvArr.some(r => r && ((r[3] && String(r[3]).trim().length > 0) || (r[4] && String(r[4]).trim().length > 0)));
+        if (isNov26 && curMvArr.length > 0 && !hasNominalMovel && Array.isArray(INITIAL_MOVEL_EMBEDDED) && INITIAL_MOVEL_EMBEDDED.length > 0) {
             const cloudTotals = {};
             const rawMetaByKey = {};
-            mvArr.forEach(r => {
+            curMvArr.forEach(r => {
                 if (!r) return;
                 const rg = ALL_REGIONS.includes(r[7]) ? r[7] : detectRegionFromUnit(r[2], 'SP');
                 const uN = normalizeUnitKey(r[2]);
@@ -7945,7 +8040,6 @@
                 rawMetaByKey[key] = { dt: r[0] || (STATE.config.dtInicial || '2026-11-01'), chRaw: r[1] || chS, uRaw: r[2] || uN, rg };
             });
 
-            // Restaura todas as linhas nominais (Agentes, Bko, Inside Sales, Digital e Parceiros AA)
             const healed = JSON.parse(JSON.stringify(INITIAL_MOVEL_EMBEDDED));
             const embTotals = {};
             healed.forEach(r => {
@@ -7958,7 +8052,6 @@
                 embTotals[key].a += Number(r[6]) || 0;
             });
 
-            // Preserva eventuais deltas positivos mais recentes por unidade/canal até nova colagem do BI COM 1007
             Object.keys(cloudTotals).forEach(key => {
                 const cT = cloudTotals[key];
                 const eT = embTotals[key] || { v: 0, a: 0 };
@@ -7992,9 +8085,6 @@
 
         return repaired;
     }
-
-
-
     function getMovelPortStats(regsArr, optsFilter = {}) {
         ensureMovelPortSkeleton();
         const mp = STATE.movelPort;
@@ -10627,19 +10717,46 @@
         return { iso: '', ym: '' };
     }
 
+    // Conversor numérico blindado (rejeita qualquer texto alfanumérico como CNPJ + Razão Social!)
     function parsePtBrNumber(rawVal) {
         if (rawVal === null || rawVal === undefined) return 0;
-        let s = String(rawVal).replace(/R\$/gi, '').replace(/\s+/g, '').trim();
-        if (!s) return 0;
+        if (typeof rawVal === 'number') return isFinite(rawVal) ? rawVal : 0;
+        let s = String(rawVal).replace(/R\$/gi, '').replace(/[\s\u00A0]+/g, '').trim();
+        if (!s || s === '-' || s === '—') return 0;
+        // Se contiver qualquer letra (ex: "60656161JOSEVINICIUS..." ou "10GB"), NÃO é número!
+        if (/[A-Za-zÀ-ÿ]/.test(s)) return 0;
         if (s.includes(',') && s.includes('.')) {
-            s = s.replace(/\./g, '').replace(',', '.');
+            if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+                // Padrão PT-BR: 1.234,56
+                s = s.replace(/\./g, '').replace(',', '.');
+            } else {
+                // Padrão US: 1,234.56
+                s = s.replace(/,/g, '');
+            }
         } else if (s.includes(',')) {
             s = s.replace(',', '.');
+        } else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) {
+            // Inteiro PT-BR com separador de milhar (ex: "1.234" -> 1234)
+            s = s.replace(/\./g, '');
         }
-        const n = parseFloat(s);
+        if (!/^-?\d+(\.\d+)?$/.test(s)) return 0;
+        const n = Number(s);
         return isFinite(n) ? n : 0;
     }
 
+    // =========================================================================
+    // QUADRANTE 3 — ESQUEMA OFICIAL MEMORIZADO: BI: COM 1007 (Colunas A..J)
+    //   A [0]: Data
+    //   B [1]: CanalEntrada
+    //   C [2]: Unidade
+    //   D [3]: Região Unidade
+    //   E [4]: Gerente Relacionamento
+    //   F [5]: Fornecedor Venda
+    //   G [6]: Grupo Produto
+    //   H [7]: Produto
+    //   I [8]: Qtd Vendas Ofertas
+    //   J [9]: Qtd Ativações Ofertas
+    // =========================================================================
     function parseProdutosPasteData(rawText) {
         ensureProdutosSkeleton();
         const trimmed = (rawText || '').trim();
@@ -10659,29 +10776,58 @@
             return idx;
         }
 
-        // Detecta colunas dinamicamente pelo cabeçalho (suporta layout 10 colunas completo OU layout 8 colunas só Móvel)
         const firstRow = rows[0] || [];
-        const hNorm = firstRow.map(c => normName(c || ''));
-        const hasHeader = hNorm.some(h => h.includes('DATA') || h === 'MES' || h.includes('CANAL') || h.includes('UNIDADE') || h.includes('PRODUTO') || h.includes('VENDA'));
+        const firstCellDate = parseSmartBiDate(String(firstRow[0] || '').trim(), false, '');
+        const hNorm = firstRow.map(c => normName(c || '').replace(/_/g, ' '));
 
+        // Só é linha de cabeçalho se a célula A[0] NÃO for uma data válida E contiver títulos oficiais do BI COM 1007
+        const hasHeader = !firstCellDate.ym && hNorm.some(h =>
+            h === 'DATA' || h === 'MES' || h === 'CANALENTRADA' || h === 'CANAL ENTRADA' ||
+            h === 'REGIAO UNIDADE' || h === 'GRUPO PRODUTO' || h.includes('QTD VENDAS') || h.includes('QTD ATIVAC')
+        );
+
+        // Posições padrão oficiais do BI: COM 1007 (A=0 .. J=9)
         let idxDt = 0, idxCh = 1, idxUn = 2, idxRg = 3, idxGr = 4, idxFn = 5, idxGp = 6, idxPr = 7, idxVn = 8, idxAt = 9;
+
         if (hasHeader) {
-            const findCol = (pred, defIdx) => {
-                const ix = hNorm.findIndex(pred);
-                return ix !== -1 ? ix : defIdx;
+            const findExactOrPred = (exactList, pred, defIdx, excludeIdxs = []) => {
+                for (const ex of exactList) {
+                    const ix = hNorm.findIndex((h, i) => !excludeIdxs.includes(i) && h === ex);
+                    if (ix !== -1) return ix;
+                }
+                const ix2 = hNorm.findIndex((h, i) => !excludeIdxs.includes(i) && pred(h));
+                return ix2 !== -1 ? ix2 : defIdx;
             };
-            idxDt = findCol(h => h === 'DATA' || h === 'MES' || h.startsWith('COMPET') || h.startsWith('ANO'), 0);
-            idxCh = findCol(h => h.includes('CANAL'), 1);
-            idxUn = findCol(h => h === 'UNIDADE' || h === 'NM UNIDADE' || h.startsWith('UNIDADE'), 2);
-            idxRg = findCol(h => h.includes('REGIAO') || h === 'REGIONAL' || h === 'UF', 3);
-            idxGr = findCol(h => h.includes('GERENTE') || h === 'GR' || h.includes('VENDEDOR') || h.includes('CONSULTOR'), 4);
-            idxFn = findCol(h => h.includes('FORNECEDOR') || h.includes('PARCEIRO'), 5);
-            idxGp = hNorm.findIndex(h => h.includes('GRUPO'));
-            idxPr = hNorm.findIndex(h => h === 'PRODUTO' || h === 'OFERTA' || h === 'NOME OFERTA');
-            idxVn = findCol(h => h.includes('VENDA') || h.includes('PROPOSTA'), idxGp === -1 ? 6 : 8);
-            idxAt = findCol(h => h.includes('ATIVAC') || h.includes('ALTAS') || h.includes('INSTAL'), idxGp === -1 ? 7 : 9);
+
+            idxDt = findExactOrPred(['DATA', 'MES', 'ANO MES', 'COMPETENCIA'], h => h.startsWith('DATA') || h.startsWith('COMPET'), 0);
+            idxCh = findExactOrPred(['CANALENTRADA', 'CANAL ENTRADA', 'CANAL'], h => h.includes('CANAL'), 1, [idxDt]);
+            idxRg = findExactOrPred(['REGIAO UNIDADE', 'REGIONAL', 'REGIAO', 'UF'], h => h.includes('REGIAO') || h === 'REGIONAL', 3, [idxDt, idxCh]);
+            idxUn = findExactOrPred(['UNIDADE', 'NM UNIDADE'], h => h === 'UNIDADE' || (h.startsWith('UNIDADE') && !h.includes('REGIAO')), 2, [idxDt, idxCh, idxRg]);
+            idxGr = findExactOrPred(['GERENTE RELACIONAMENTO', 'GR', 'VENDEDOR'], h => h.includes('GERENTE') || h === 'GR' || h.includes('VENDEDOR'), 4, [idxDt, idxCh, idxUn, idxRg]);
+            idxFn = findExactOrPred(['FORNECEDOR VENDA', 'FORNECEDOR', 'PARCEIRO'], h => h.includes('FORNECEDOR') || h.includes('PARCEIRO'), 5, [idxDt, idxCh, idxUn, idxRg, idxGr]);
+
+            const gpFound = hNorm.findIndex((h, i) => ![idxDt, idxCh, idxUn, idxRg, idxGr, idxFn].includes(i) && (h === 'GRUPO PRODUTO' || h.includes('GRUPO')));
+            idxGp = gpFound !== -1 ? gpFound : (firstRow.length >= 10 ? 6 : -1);
+
+            const prFound = hNorm.findIndex((h, i) => ![idxDt, idxCh, idxUn, idxRg, idxGr, idxFn, idxGp].includes(i) && (h === 'PRODUTO' || h === 'OFERTA' || h === 'NOME OFERTA'));
+            idxPr = prFound !== -1 ? prFound : (firstRow.length >= 10 ? 7 : -1);
+
+            const metaExcluded = [idxDt, idxCh, idxUn, idxRg, idxGr, idxFn, idxGp, idxPr].filter(x => x >= 0);
+
+            // BLINDAGEM CRÍTICA: Qtd Vendas Ofertas [I=8] JAMAIS pode colidir com Fornecedor Venda [F=5]!
+            idxVn = findExactOrPred(
+                ['QTD VENDAS OFERTAS', 'QTD VENDAS', 'QTD PROPOSTAS VENDIDAS', 'VENDAS OFERTAS'],
+                h => (h.includes('QTD') && (h.includes('VENDA') || h.includes('PROPOSTA'))) || (!h.includes('FORNECEDOR') && !h.includes('PARCEIRO') && (h.includes('VENDA') || h.includes('PROPOSTA'))),
+                idxGp === -1 ? 6 : 8,
+                metaExcluded
+            );
+            idxAt = findExactOrPred(
+                ['QTD ATIVACOES OFERTAS', 'QTD ATIVACOES', 'QTD ALTAS', 'ATIVACOES OFERTAS'],
+                h => (h.includes('QTD') && (h.includes('ATIVAC') || h.includes('ALTAS'))) || h.includes('ATIVAC') || h.includes('ALTAS') || h.includes('INSTAL'),
+                idxGp === -1 ? 7 : 9,
+                [...metaExcluded, idxVn]
+            );
         } else if (firstRow.length >= 7 && firstRow.length <= 8) {
-            // Layout direto de 8 colunas do Móvel sem Grupo Produto/Produto
             idxGp = -1;
             idxPr = -1;
             idxVn = firstRow.length === 8 ? 6 : 5;
@@ -10712,7 +10858,8 @@
 
             const grpRaw = idxGp >= 0 ? String(r[idxGp] || '').trim() : 'Móvel';
             if (!grpRaw || grpRaw.toUpperCase() === 'TV') continue;
-            const isMovelGrp = (idxGp === -1) || /m[oóòôõ\ufffd]vel|Ã³vel|^mvel$/i.test(grpRaw);
+            const grpNorm = normName(grpRaw);
+            const isMovelGrp = (idxGp === -1) || grpNorm === 'MOVEL' || /m[oóòôõ\ufffd]vel|Ã³vel|^mvel$/i.test(grpRaw);
             const grp = isMovelGrp ? 'Móvel' : grpRaw;
 
             const prodRaw = idxPr >= 0 ? String(r[idxPr] || '').trim() : 'Amigo Móvel';
@@ -10722,8 +10869,8 @@
             const chRaw = String(r[idxCh] || '').trim();
             const u = normalizeUnitKey(uRaw);
             const ch = mapMovelChannel(chRaw);
-            const v = Math.round(parsePtBrNumber(r[idxVn]));
-            const a = Math.round(parsePtBrNumber(r[idxAt]));
+            const v = Math.max(0, Math.round(parsePtBrNumber(r[idxVn])));
+            const a = Math.max(0, Math.round(parsePtBrNumber(r[idxAt])));
             if (v === 0 && a === 0) continue;
 
             const isCur = (dtInfo.ym === curYmPrefix);
@@ -10731,8 +10878,7 @@
             else hasHistRows = true;
             parsedRecords.push({ ym: dtInfo.ym, isCur, reg, u, ch, grp, prod, v, a });
 
-            // BI COM 1007 (3º quadrante) atualiza TODAS as Vendas & Ativações Móvel:
-            // Regional, Unidades, Canais, Agentes, Bko e Parceiros AA
+            // BI: COM 1007 (3º quadrante) alimenta 100% das Vendas (col I) e Ativações (col J) Móvel do mês vigente
             if (isMovelGrp && isCur) {
                 hasCurMovel = true;
                 const grSeller = idxGr >= 0 ? String(r[idxGr] || '').toUpperCase().trim() : '';
@@ -10792,6 +10938,18 @@
         return { curCount: curCnt, histCount: histCnt, movelCount: movelCurRows.length };
     }
 
+    // =========================================================================
+    // QUADRANTE 4 — ESQUEMA OFICIAL MEMORIZADO: DMV - MÓVEL (Colunas A..AG)
+    //   A [0]: PROPOSTA          | J [9]: TIPO CHIP        | S [18]: STATUS PROPOSTA
+    //   B [1]: TIPO NEGOCIO      | K [10]: VELOCIDADE      | T [19]: STATUS OFERTA
+    //   C [2]: VERSAO ATUAL      | L [11]: GR              | U [20]: ETIQUETA
+    //   D [3]: DATA VENDA        | M [12]: UNIDADE         | V [21]: NOME OFERTA
+    //   E [4]: DATA BAIXA        | N [13]: ESTADO          | W [22]: VALOR OFERTA
+    //   F [5]: MOTIVO BAIXA      | O [14]: PROTOCOLO ATIV. | X [23]: ICCID
+    //   G [6]: DOCUMENTO         | P [15]: STATUS PROT ATIV| Y [24]: STATUS REQUISICAO PORTABILIDADE
+    //   H [7]: CLIENTE           | Q [16]: DATA ABERTURA   | Z [25]: DATA AGENDAMENTO PORTABILIDADE
+    //   I [8]: CANAL ENTRADA     | R [17]: DATA ENCERRAM.  | AA..AG [26..32]: DADOS CELULAR / TITULO
+    // =========================================================================
     function parseMovelDetPasteData(rawText) {
         ensureProdutosSkeleton();
         ensureMovelPortSkeleton();
@@ -10813,34 +10971,42 @@
             return idx;
         }
 
-        function mapRegFromMovelUnit(rawU) {
+        function mapRegFromMovelUnitAndState(rawU, rawUf) {
             const s = String(rawU || '').toUpperCase().trim();
             if (s.startsWith('AMIGO MT') || s.startsWith('AMIGO MS') || s.startsWith('AMIGO CO')) return 'CO';
             if (s.startsWith('AMIGO RJ')) return 'RJ';
             if (s.startsWith('AMIGO RS')) return 'RS';
             if (s.startsWith('AMIGO SP')) return 'SP';
+            const uf = String(rawUf || '').toUpperCase().trim();
+            if (uf === 'MT' || uf === 'MS' || uf === 'GO' || uf === 'DF' || uf === 'CO') return 'CO';
+            if (uf === 'RJ' || uf === 'RS' || uf === 'SP') return uf;
             return detectRegionFromUnit(s, '');
         }
 
-        // Detecta colunas pelo cabeçalho do DMV Móvel (com fallback para posições padrão 3,8,9,10,11,12,15,19,22,24,25)
         const hNorm = (rows[0] || []).map(c => normName(c || '').replace(/_/g, ' '));
-        const hasHeader = hNorm.some(h => h.includes('PROPOSTA') || h.includes('DATA VENDA') || h.includes('PORTABILIDADE') || h.includes('VELOCIDADE'));
-        const findDmvCol = (pred, defIdx) => {
+        const hasHeader = hNorm.some(h => h === 'PROPOSTA' || h === 'DATA VENDA' || h.includes('PORTABILIDADE') || h === 'VELOCIDADE');
+        const findDmvCol = (exactList, pred, defIdx) => {
             if (!hasHeader) return defIdx;
-            const ix = hNorm.findIndex(pred);
-            return ix !== -1 ? ix : defIdx;
+            for (const ex of exactList) {
+                const ix = hNorm.indexOf(ex);
+                if (ix !== -1) return ix;
+            }
+            const ix2 = hNorm.findIndex(pred);
+            return ix2 !== -1 ? ix2 : defIdx;
         };
-        const cDtVenda = findDmvCol(h => h.includes('DATA VENDA'), 3);
-        const cCanal   = findDmvCol(h => h.includes('CANAL'), 8);
-        const cChip    = findDmvCol(h => h.includes('TIPO CHIP') || h === 'CHIP', 9);
-        const cPac     = findDmvCol(h => h.includes('VELOCIDADE') || h.includes('PACOTE'), 10);
-        const cGr      = findDmvCol(h => h === 'GR' || h.includes('GERENTE') || h.includes('VENDEDOR'), 11);
-        const cUnid    = findDmvCol(h => h === 'UNIDADE' || h.startsWith('UNIDADE'), 12);
-        const cStProt  = findDmvCol(h => h.includes('STATUS PROTOCOLO'), 15);
-        const cStOf    = findDmvCol(h => h === 'STATUS OFERTA', 19);
-        const cValOf   = findDmvCol(h => h.includes('VALOR OFERTA'), 22);
-        const cStPort  = findDmvCol(h => h.includes('STATUS REQUISICAO PORTABILIDADE') || (h.includes('STATUS') && h.includes('PORTABILIDADE')), 24);
-        const cDtPort  = findDmvCol(h => h.includes('DATA AGENDAMENTO PORTABILIDADE') || (h.includes('DATA') && h.includes('PORTABILIDADE')), 25);
+
+        const cDtVenda = findDmvCol(['DATA VENDA'], h => h.includes('DATA VENDA'), 3);
+        const cCanal   = findDmvCol(['CANAL ENTRADA', 'CANALENTRADA'], h => h.includes('CANAL'), 8);
+        const cChip    = findDmvCol(['TIPO CHIP'], h => h.includes('TIPO CHIP') || h === 'CHIP', 9);
+        const cPac     = findDmvCol(['VELOCIDADE'], h => h === 'VELOCIDADE' || h.includes('PACOTE'), 10);
+        const cGr      = findDmvCol(['GR', 'GERENTE RELACIONAMENTO'], h => h === 'GR' || h.includes('GERENTE'), 11);
+        const cUnid    = findDmvCol(['UNIDADE', 'NM UNIDADE'], h => h === 'UNIDADE' || h.startsWith('UNIDADE'), 12);
+        const cEstado  = findDmvCol(['ESTADO', 'SG ESTADO', 'UF'], h => h === 'ESTADO' || h === 'UF', 13);
+        const cStProt  = findDmvCol(['STATUS PROTOCOLO ATIVACAO', 'STATUS PROTOCOLO'], h => h.includes('STATUS PROTOCOLO'), 15);
+        const cStOf    = findDmvCol(['STATUS OFERTA'], h => h === 'STATUS OFERTA', 19);
+        const cValOf   = findDmvCol(['VALOR OFERTA'], h => h === 'VALOR OFERTA' || (h.includes('VALOR') && h.includes('OFERTA')), 22);
+        const cStPort  = findDmvCol(['STATUS REQUISICAO PORTABILIDADE'], h => h.includes('STATUS') && h.includes('PORTABILIDADE'), 24);
+        const cDtPort  = findDmvCol(['DATA AGENDAMENTO PORTABILIDADE'], h => h.includes('DATA') && h.includes('PORTABILIDADE'), 25);
 
         const isUsSlash = detectSlashDateOrder(rows, [cDtVenda, cDtPort]);
         const parsedRecs = [];
@@ -10853,9 +11019,10 @@
             const r = rows[i];
             if (!r || r.length <= cUnid) continue;
             const dtStr = String(r[cDtVenda] || '').trim();
-            if (/^data[_\s]?venda/i.test(dtStr)) continue;
+            if (/^(proposta|data[_\s]?venda|total|filtros)/i.test(dtStr) || /^proposta$/i.test(String(r[0] || '').trim())) continue;
 
-            const reg = mapRegFromMovelUnit(r[cUnid]);
+            const ufRaw = (cEstado >= 0 && r.length > cEstado) ? r[cEstado] : '';
+            const reg = mapRegFromMovelUnitAndState(r[cUnid], ufRaw);
             if (!ALL_REGIONS.includes(reg)) continue;
 
             const u = normalizeUnitKey(r[cUnid]);
@@ -10887,7 +11054,7 @@
             const isPortDone = stPortNorm.includes('CONCLUID') || /conclu[ií\ufffd]d|concluÃ­d/i.test(stPortRaw);
             const isPortProg = !isPortDone && (/^(PENDENTE|EM CONFLITO|AGUARDANDO ANALISE|ACEITO|SOLICITADO)$/.test(stPortNorm) || /conflito|aguardando|pendente|aceito|solicitado/i.test(stPortNorm));
 
-            // DMV Móvel (4º quadrante) atualiza SOMENTE as Portabilidades (+ mix pacotes/chip/ticket na aba Produtos)
+            // DMV - MÓVEL (4º quadrante) atualiza SOMENTE as Portabilidades (colunas Y e Z) + Mix/Ticket de pacotes Móvel
             if (isPortDone && ymPort && ymPort >= '2026-01') {
                 const isCurP = (ymPort === curYmPrefix);
                 if (isCurP) hasCurPort = true;
@@ -12247,12 +12414,23 @@
         }
     }
 
+    // =========================================================================
+    // QUADRANTE 2 — ESQUEMA OFICIAL MEMORIZADO: CHURN - BI: OP 1002 (Colunas A..E)
+    //   A [0]: Ano/Mes
+    //   B [1]: Qtd Baixas C/Projeção
+    //   C [2]: NM_UNIDADE
+    //   D [3]: SG_ESTADO
+    //   E [4]: Regional
+    // =========================================================================
     function parseChurnPasteData(rawChurn) {
         ensureChurnSkeleton();
-        const delim = rawChurn.includes('\t') ? '\t' : (rawChurn.includes(';') ? ';' : ',');
-        const rows = Papa.parse(rawChurn, { delimiter: delim, skipEmptyLines: true }).data;
+        const trimmed = (rawChurn || '').trim();
+        if (!trimmed) return { projCount: 0, histCount: 0 };
+        const delim = trimmed.includes('\t') ? '\t' : (trimmed.includes(';') ? ';' : ',');
+        const rows = Papa.parse(trimmed, { delimiter: delim, skipEmptyLines: true }).data;
         if (!Array.isArray(rows) || rows.length === 0) return { projCount: 0, histCount: 0 };
 
+        const curYmPrefix = (STATE.config.dtInicial || '2026-11-01').slice(0, 7); // ex: "2026-11"
         const mesIdxMap = {
             '01': 0, 'JAN': 0, 'JANEIRO': 0,
             '02': 1, 'FEV': 1, 'FEVEREIRO': 1,
@@ -12277,73 +12455,90 @@
             return u;
         }
 
-        function parseNumVal(v) {
-            if (v === null || v === undefined) return 0;
-            const s = String(v).replace(/R\$/g, '').replace(/\s/g, '').replace(',', '.');
-            const n = parseFloat(s);
-            return isFinite(n) ? Math.round(n) : 0;
+        // Detecta colunas pelo cabeçalho oficial A..E (com fallback fixo 0,1,2,3,4)
+        const firstRow = rows[0] || [];
+        const hNorm = firstRow.map(c => normName(c || '').replace(/_/g, ' '));
+        const hasHeader = hNorm.some(h => h.includes('ANO') || h.includes('COMPET') || h.includes('QTD BAIXAS') || h === 'NM UNIDADE' || h === 'SG ESTADO');
+
+        let idxAm = 0, idxQb = 1, idxUn = 2, idxUf = 3, idxRg = 4;
+        if (hasHeader) {
+            const fIdx = (pred, def) => { const ix = hNorm.findIndex(pred); return ix !== -1 ? ix : def; };
+            idxAm = fIdx(h => h.includes('ANO') || h.includes('MES') || h.includes('COMPET') || h === 'DATA', 0);
+            idxQb = fIdx(h => h.includes('QTD') || h.includes('BAIXA') || h.includes('CHURN'), 1);
+            idxUn = fIdx(h => h.includes('UNIDADE'), 2);
+            idxUf = fIdx(h => h.includes('ESTADO') || h === 'UF', 3);
+            idxRg = fIdx(h => h === 'REGIONAL' || h.includes('REGIAO'), 4);
         }
 
+        const isUsSlash = detectSlashDateOrder(rows, [idxAm]);
         let projCount = 0;
         let histCount = 0;
-        const projAgg = {}; // reg -> unit -> sum
-        const histAgg = {}; // reg -> unit -> monthCode -> sum
+        const projAgg = {}; // reg -> unit -> sum (mês vigente)
+        const histAgg = {}; // reg -> unit -> ymCode -> sum (meses históricos anteriores ao vigente)
         const monthCodesFound = new Set();
 
-        rows.forEach(r => {
-            if (!Array.isArray(r) || r.length < 3) return;
-            const c0 = String(r[0] || '').trim();
-            const c1 = String(r[1] || '').trim();
-            const c2 = String(r[2] || '').trim();
-            const c3 = String(r[3] || '').trim().toUpperCase();
-            let c4 = String(r[4] || '').trim().toUpperCase();
-
-            // Ignora cabeçalhos e rodapé de filtros do BI
+        const startIdx = hasHeader ? 1 : 0;
+        for (let i = startIdx; i < rows.length; i++) {
+            const r = rows[i];
+            if (!r || r.length < 3) continue;
+            const c0 = String(r[idxAm] || '').trim();
             const c0Up = c0.toUpperCase();
-            if (!c0 || c0Up.startsWith('ANO/MES') || c0Up.startsWith('COMPET') || c0Up.startsWith('DATA') || c0Up.startsWith('FILTROS') || normName(c4) === 'TOTAL' || normName(c2) === 'TOTAL') {
-                return;
+            if (!c0 || c0Up.startsWith('ANO') || c0Up.startsWith('COMPET') || c0Up.startsWith('DATA') || c0Up.startsWith('TOTAL') || c0Up.startsWith('FILTROS')) {
+                continue;
             }
-            if (c4 === 'MT' || c4 === 'MS') c4 = 'CO';
-            if (!ALL_REGIONS.includes(c4)) {
-                c4 = ALL_REGIONS.includes(c3) ? c3 : detectRegionFromUnit(c2, '');
-            }
-            const curYmSlash = (STATE.config.dtInicial || '2026-11-01').slice(0, 7).replace('-', '/');
-            const mCurSlash = c0.match(/^(\d{1,2})[/-](\d{4})$/);
-            const isCurMmYyyy = mCurSlash && (`${mCurSlash[2]}/${mCurSlash[1].padStart(2, '0')}` === curYmSlash);
-            const isCurDdMmYyyy = /^\d{1,2}[/-]\d{1,2}[/-](\d{2}|\d{4})$/.test(c0);
 
-            // Formato 1: Ano/Mes (ou data do mês vigente) | Qtd Baixas C/Projeção | NM_UNIDADE | SG_ESTADO | Regional
-            if ((/^\d{4}[-/]\d{1,2}/.test(c0) || isCurMmYyyy || isCurDdMmYyyy) && ALL_REGIONS.includes(c4)) {
-                const uKey = normChurnUnit(c2);
-                if (!uKey) return;
-                const val = parseNumVal(c1);
-                if (!projAgg[c4]) projAgg[c4] = {};
-                projAgg[c4][uKey] = (projAgg[c4][uKey] || 0) + val;
+            const uRaw = String(r[idxUn] || '').trim();
+            const ufRaw = idxUf >= 0 && r.length > idxUf ? String(r[idxUf] || '').trim().toUpperCase() : '';
+            let reg = idxRg >= 0 && r.length > idxRg ? String(r[idxRg] || '').trim().toUpperCase() : '';
+            if (normName(reg) === 'TOTAL' || normName(uRaw) === 'TOTAL') continue;
+            if (reg === 'MT' || reg === 'MS' || reg === 'GO' || reg === 'DF') reg = 'CO';
+            if (!ALL_REGIONS.includes(reg)) {
+                if (ufRaw === 'MT' || ufRaw === 'MS' || ufRaw === 'GO' || ufRaw === 'DF') reg = 'CO';
+                else if (ALL_REGIONS.includes(ufRaw)) reg = ufRaw;
+                else reg = detectRegionFromUnit(uRaw, '');
+            }
+            if (!ALL_REGIONS.includes(reg)) continue;
+
+            const uKey = normChurnUnit(uRaw);
+            if (!uKey) continue;
+            const val = Math.max(0, Math.round(parsePtBrNumber(r[idxQb])));
+
+            // Extrai Ano-Mês da coluna A (suporta YYYY/MM, YYYY-MM, MM/YYYY, DD/MM/YYYY, Nov/26, etc.)
+            let ym = '';
+            const mYm1 = c0.match(/^(\d{4})[/-](\d{1,2})$/);
+            const mYm2 = c0.match(/^(\d{1,2})[/-](\d{4})$/);
+            if (mYm1) {
+                ym = `${mYm1[1]}-${mYm1[2].padStart(2, '0')}`;
+            } else if (mYm2) {
+                ym = `${mYm2[2]}-${mYm2[1].padStart(2, '0')}`;
+            } else {
+                const dtInfo = parseSmartBiDate(c0, isUsSlash, '');
+                ym = dtInfo.ym;
+            }
+            if (!ym) continue;
+
+            // Separação exata: se ym === mês vigente (ex: 2026-11) -> Projeção/Real do Mês Vigente; se anterior -> Histórico!
+            if (ym === curYmPrefix) {
+                if (!projAgg[reg]) projAgg[reg] = {};
+                projAgg[reg][uKey] = (projAgg[reg][uKey] || 0) + val;
                 projCount++;
-                return;
-            }
-
-            // Formato 2: COMPETÊNCIA (YYYY/MM ou MM/YYYY) | Qtd Baixas | UNIDADE | UF | Regional
-            const mComp = c0.match(/^(\d{4})[/-](\d{1,2})$/) || c0.match(/^(\d{1,2})[/-](\d{4})$/);
-            if (mComp && ALL_REGIONS.includes(c4)) {
-                const yr = mComp[1].length === 4 ? mComp[1] : mComp[2];
-                const mo = (mComp[1].length === 4 ? mComp[2] : mComp[1]).padStart(2, '0');
-                const mCode = `${yr}/${mo}`;
-                const uKey = normChurnUnit(c2);
-                if (!uKey) return;
-                const val = parseNumVal(c1);
-                if (!histAgg[c4]) histAgg[c4] = {};
-                if (!histAgg[c4][uKey]) histAgg[c4][uKey] = {};
-                histAgg[c4][uKey][mCode] = (histAgg[c4][uKey][mCode] || 0) + val;
+            } else if (ym < curYmPrefix && ym >= '2026-01') {
+                const mCode = ym.replace('-', '/');
+                if (!histAgg[reg]) histAgg[reg] = {};
+                if (!histAgg[reg][uKey]) histAgg[reg][uKey] = {};
+                histAgg[reg][uKey][mCode] = (histAgg[reg][uKey][mCode] || 0) + val;
                 monthCodesFound.add(mCode);
                 histCount++;
             }
-        });
+        }
 
         if (projCount > 0) {
             ALL_REGIONS.forEach(reg => {
-                const rMap = projAgg[reg] || {};
+                const rMap = projAgg[reg];
+                if (!rMap) return; // Preserva regionais não incluídas numa colagem parcial
                 const chReg = STATE.churn[reg];
+                // Zera projeções anteriores da regional que está sendo atualizada para evitar sobras de unidades sem baixa
+                Object.values(chReg.units || {}).forEach(uo => { if (uo) uo.proj = 0; });
                 Object.keys(rMap).forEach(uKey => {
                     if (!chReg.units[uKey]) {
                         const nM = (STATE.historico[reg] && STATE.historico[reg].meses) ? STATE.historico[reg].meses.length : 10;
@@ -12359,9 +12554,10 @@
         if (histCount > 0) {
             const sortedCodes = Array.from(monthCodesFound).sort();
             ALL_REGIONS.forEach(reg => {
+                const rMap = histAgg[reg];
+                if (!rMap) return;
                 const hMeses = (STATE.historico[reg] && STATE.historico[reg].meses) || [];
                 const nM = hMeses.length;
-                const rMap = histAgg[reg] || {};
                 const chReg = STATE.churn[reg];
 
                 Object.keys(rMap).forEach(uKey => {
@@ -12373,7 +12569,7 @@
                     }
                     sortedCodes.forEach((mCode, idx) => {
                         const mm = mCode.split('/')[1];
-                        const targetIdx = (sortedCodes.length === nM) ? idx : (mesIdxMap[mm] !== undefined ? mesIdxMap[mm] : idx);
+                        const targetIdx = mesIdxMap[mm] !== undefined ? mesIdxMap[mm] : idx;
                         if (targetIdx >= 0 && targetIdx < nM) {
                             chReg.units[uKey].hist[targetIdx] = rMap[uKey][mCode] || 0;
                         }
@@ -12636,10 +12832,11 @@
                 const parsed = Papa.parse(rawBi, { delimiter: delim, skipEmptyLines: true }).data;
                 const rawMVRows = [];
 
+                // QUADRANTE 1 — ESQUEMA OFICIAL MEMORIZADO: BI COM 1001 (Colunas A..H)
+                // A[0]: Data | B[1]: CanalEntrada | C[2]: Unidade | D[3]: Região Unidade
+                // E[4]: Gerente Relacionamento | F[5]: Fornecedor Venda | G[6]: Qtd Propostas Vendidas | H[7]: Qtd Altas
                 function parseExcelNum(val) {
-                    if (val === null || val === undefined) return 0;
-                    const s = String(val).replace(/R\$/g, '').replace(/\s/g, '').replace(',', '.');
-                    return Math.round(parseFloat(s)) || 0;
+                    return Math.max(0, Math.round(parsePtBrNumber(val)));
                 }
 
                 function formatData(str) {
