@@ -21,7 +21,6 @@
 
     <style>
 :root {
-/* Paleta Oficial Evo (Inspirada no Organograma Comercial EVO) */
 --bg-page: #E8EEF5;
 --bg-card: #F8FAFC;
 --bg-surface: #FFFFFF;
@@ -33,7 +32,6 @@
 --evo-cyan-soft: rgba(0, 168, 232, 0.12);
 --evo-coral: #F43F5E;
 --evo-orange: #EA580C;
-/* Paleta Institucional Oficial EVO (Memorizada) */
 --evo-pal-cyan: #49C0E3;
 --evo-pal-navy: #002A72;
 --evo-pal-midnight: #011A46;
@@ -70,7 +68,6 @@ flex-direction: column;
 -moz-osx-font-smoothing: grayscale;
 text-rendering: optimizeLegibility;
 }
-/* HEADER DEGRADÊ AZUL EVO (IGUAL AO ORGANOGRAMA COMERCIAL EVO) */
 header {
 display: flex;
 justify-content: space-between;
@@ -103,7 +100,6 @@ color: #FFFFFF;
 letter-spacing: -0.01em;
 }
 .brand-title span { color: #7DD3FC; font-weight: 500; }
-/* REGION SWITCHER */
 .region-group {
 display: flex;
 background: rgba(255, 255, 255, 0.12);
@@ -126,7 +122,6 @@ transition: 0.18s;
 }
 .reg-btn:hover { background: rgba(255, 255, 255, 0.15); color: #FFFFFF; }
 .reg-btn.active { background: var(--evo-cyan); color: #FFFFFF; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
-/* NAV TABS */
 .nav-tabs { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 1px; flex-wrap: wrap; }
 .tab-btn {
 background: rgba(255, 255, 255, 0.09);
@@ -197,7 +192,6 @@ main { flex: 1; padding: 0.85rem 1.35rem 1.75rem; max-width: 1750px; width: 100%
 .panel { display: none; flex-direction: column; gap: 0.8rem; animation: fadeIn 0.2s ease; }
 .panel.active { display: flex; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-/* KPI CARDS COMPACTOS E NÍTIDOS */
 .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem; }
 .kpi-card {
 background: var(--bg-card);
@@ -252,11 +246,9 @@ margin-top: 2px;
 td.val-red, tr.row-total td.val-red, tr.row-sub td.val-red, table.tbl-unidades tr.row-sub-hdr td.val-red { color: var(--red) !important; font-weight: 700; }
 td.val-green, tr.row-total td.val-green, tr.row-sub td.val-green, table.tbl-unidades tr.row-sub-hdr td.val-green { color: var(--green) !important; font-weight: 700; }
 .hist-col { opacity: 0.62; font-size: 0.71rem; }
-/* CORES DE EFICIÊNCIA */
 td.efic-bad, tr.row-total td.efic-bad, tr.row-sub td.efic-bad, table.tbl-unidades tr.row-sub-hdr td.efic-bad { background: #FEE2E2 !important; color: #991B1B !important; font-weight: 700; }
 td.efic-warn, tr.row-total td.efic-warn, tr.row-sub td.efic-warn, table.tbl-unidades tr.row-sub-hdr td.efic-warn { background: #FEF3C7 !important; color: #92400E !important; font-weight: 700; }
 td.efic-good, tr.row-total td.efic-good, tr.row-sub td.efic-good, table.tbl-unidades tr.row-sub-hdr td.efic-good { background: #DCFCE7 !important; color: #166534 !important; font-weight: 700; }
-/* CORES PAINEL DIÁRIO (ABAIXO DA META = FONTE VERMELHA) */
 td.hm-good { color: #15803D !important; font-weight: 600; background: #F0FDF4 !important; }
 td.hm-bad { color: #DC2626 !important; font-weight: 600; background: #FEF2F2 !important; }
 tr.row-total td.hm-good, tr.row-sub td.hm-good { color: #15803D !important; font-weight: 700; }
@@ -288,7 +280,6 @@ align-items: center;
 gap: 7px;
 }
 .box-title i { color: var(--evo-blue); }
-/* TABELAS COM DIVISÓRIAS SUTIS */
 .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border-col); border-radius: 5px; background: var(--bg-surface); }
 table { width: 100%; border-collapse: collapse; font-size: 0.74rem; background: var(--bg-surface); font-variant-numeric: tabular-nums; }
 th, td {
@@ -320,7 +311,6 @@ border-top: 1.5px solid var(--border-grp);
 border-bottom: 1.5px solid var(--border-grp);
 }
 tr.row-sub td { background: #E3ECF7 !important; font-weight: 600; color: var(--evo-blue); }
-/* BOTÕES */
 .filter-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .pill-btn {
 background: #E2E8F0;
@@ -391,7 +381,6 @@ margin-bottom: 8px;
 line-height: 1.55;
 }
 .step-box strong { color: var(--evo-navy); font-weight: 600; }
-/* CARDS DO PÓDIO DE DESTAQUES (COMPACTOS E ASPIRACIONAIS) */
 .podium-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
 .podium-card {
 position: relative;
@@ -483,7 +472,6 @@ box-shadow: 0 2px 5px rgba(245, 158, 11, 0.35);
 .sim-summary-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-top: 10px; }
 .sim-metric-card { background: #FFFFFF; border: 1px solid var(--border-col); border-radius: 5px; padding: 10px; }
 @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } .podium-grid { grid-template-columns: 1fr; } header { padding: 0.5rem; } main { padding: 0.5rem; } }
-/* TABELA UNIDADES & CANAIS COMPACTA, CABEÇALHO CONGELADO E DIVISÃO VENDAS x ALTAS */
 .units-scroll-wrap {
 width: 100%;
 max-height: calc(100vh - 205px);
@@ -531,37 +519,39 @@ table.tbl-unidades td.sticky-col {
 position: sticky;
 left: 0;
 z-index: 6;
-min-width: 96px;
-max-width: 116px;
-padding-left: 0.36rem;
-padding-right: 0.30rem;
+min-width: 156px;
+max-width: 205px;
+padding-left: 0.48rem;
+padding-right: 0.42rem;
 overflow: hidden;
 text-overflow: ellipsis;
 }
 table.tbl-unidades th.th-hist-mes {
-font-size: 0.58rem !important;
-padding: 0.20rem 0.12rem !important;
-min-width: 26px;
+font-size: 0.60rem !important;
+padding: 0.22rem 0.20rem !important;
+min-width: 32px;
 }
 table.tbl-unidades td.hist-col {
-font-size: 0.60rem !important;
-padding: 0.22rem 0.12rem !important;
-opacity: 0.72;
+font-size: 0.62rem !important;
+padding: 0.24rem 0.20rem !important;
+min-width: 32px;
+opacity: 0.76;
 }
 table.tbl-unidades th.col-kpi-std,
 table.tbl-unidades td.col-kpi-std {
-min-width: 36px;
-max-width: 42px;
-width: 39px;
-padding-left: 0.14rem !important;
-padding-right: 0.14rem !important;
+min-width: 54px !important;
+width: auto !important;
+max-width: none !important;
+padding: 0.26rem 0.44rem !important;
+font-size: 0.71rem;
 }
 table.tbl-unidades th.col-kpi-pct,
 table.tbl-unidades td.col-kpi-pct {
-min-width: 42px;
-max-width: 48px;
-padding-left: 0.14rem !important;
-padding-right: 0.14rem !important;
+min-width: 62px !important;
+width: auto !important;
+max-width: none !important;
+padding: 0.26rem 0.46rem !important;
+font-size: 0.71rem;
 }
 table.tbl-unidades thead th.sticky-col {
 z-index: 15;
@@ -628,10 +618,11 @@ color: var(--evo-navy) !important;
 }
 table.tbl-unidades th.col-kpi-end,
 table.tbl-unidades td.col-kpi-end {
-min-width: 58px;
-width: 62px;
-padding-left: 0.28rem !important;
-padding-right: 0.28rem !important;
+min-width: 62px !important;
+width: auto !important;
+max-width: none !important;
+padding: 0.26rem 0.46rem !important;
+font-size: 0.71rem;
 }
 table.tbl-unidades th.block-gap,
 table.tbl-unidades td.block-gap,
@@ -651,7 +642,6 @@ border-bottom: none !important;
 border-left: 1.5px solid #CBD5E1 !important;
 border-right: 1.5px solid #CBD5E1 !important;
 }
-/* TABELA DIÁRIO COMPACTA PARA CABER NA TELA SEM ROLAGEM HORIZONTAL */
 table.tbl-diario {
 font-size: 0.69rem;
 table-layout: auto;
@@ -682,7 +672,6 @@ table.tbl-diario td.col-total {
 padding: 0.30rem 0.34rem;
 min-width: 42px;
 }
-/* COMPACTAÇÃO EXECUTIVA DA ABA ATUALIZAR DADOS (#p10) */
 #p10-unlocked { gap: 0.45rem !important; }
 #p10 .card-box { padding: 0.48rem 0.65rem; gap: 0.38rem; }
 #p10 .box-title { font-size: 0.78rem; }
@@ -793,7 +782,6 @@ overflow: hidden;
 text-overflow: ellipsis;
 white-space: nowrap;
 }
-/* ABA 1 & ABA 3 (VISÃO EXECUTIVA DA UNIDADE): MATRIZ EXECUTIVA & GRÁFICOS */
 #p1, #p3, #p3-exec-wrap { gap: 0.50rem; }
 #p1 .kpi-card, #p3 .kpi-card, #p3-exec-wrap .kpi-card { padding: 0.44rem 0.76rem; }
 #p1 .kpi-value, #p3 .kpi-value, #p3-exec-wrap .kpi-value { font-size: 1.28rem; }
@@ -811,7 +799,6 @@ overflow: hidden;
 @media (max-width: 960px) {
 #p1 .charts-duo-grid, #p3-exec-wrap .charts-duo-grid { grid-template-columns: minmax(0, 1fr); }
 }
-/* SELETOR COMBOBOX INTELIGENTE DE UNIDADES (BUSCA + MULTI-SELEÇÃO + DRILL-DOWN) */
 .unit-combo-wrap { position: relative; display: inline-flex; align-items: center; }
 .unit-combo-btn {
 background: #FFFFFF;
@@ -990,7 +977,6 @@ font-weight: 600;
 color: var(--text-muted);
 margin-top: 1px;
 }
-/* ABA 2: DIÁRIO COMPACTO PARA EXIBIR AS DUAS TABELAS NA MESMA VISÃO */
 #p2 { gap: 0.42rem; }
 #p2 .card-box { padding: 0.42rem 0.65rem; gap: 0.28rem; }
 #p2 .box-title { font-size: 0.78rem; }
@@ -1004,7 +990,6 @@ line-height: 1.02;
 padding: 0.15rem 0.12rem;
 line-height: 1.12;
 }
-/* ABA 5: PAINEL MÓVEL COMPACTO (CARDS MENORES, MENOS ESPAÇOS VAZIOS E TÍTULOS MAIS BAIXOS) */
 #p5 { gap: 0.42rem; }
 #p5 .kpi-grid { gap: 0.50rem; }
 #p5 .kpi-card {
@@ -1036,7 +1021,6 @@ line-height: 1.02;
 #p5 .units-scroll-wrap {
 max-height: calc(100vh - 210px);
 }
-/* ABA 6, 7, 8: RANKINGS COM CABEÇALHO CONGELADO, FONTE E ALTURA DE LINHA COMPACTAS */
 #p6, #p7, #p8 { gap: 0.48rem; }
 #p6 .card-box, #p7 .card-box, #p8 .card-box { padding: 0.52rem 0.72rem; gap: 0.40rem; }
 #p6 .box-title, #p7 .box-title, #p8 .box-title { font-size: 0.82rem; }
@@ -1072,7 +1056,6 @@ border-right: 1px solid var(--border-col);
 }
 table.tbl-rk th:last-child, table.tbl-rk td:last-child { border-right: none; }
 table.tbl-rk .badge { font-size: 0.64rem !important; padding: 1px 5px; }
-/* ABA 11: GUIA & GLOSSÁRIO OPERACIONAL */
 #p11 { gap: 0.65rem; }
 .guide-hero {
 background: linear-gradient(135deg, #00164D 0%, #0038A8 65%, #0052CC 100%);
@@ -1207,7 +1190,6 @@ gap: 6px;
 }
 .guide-tbl th { font-size: 0.67rem; padding: 0.30rem 0.40rem; }
 .guide-tbl td { font-size: 0.72rem; padding: 0.28rem 0.40rem; }
-/* PALETA OFICIAL DE DESTAQUE DAS ABAS PRINCIPAIS (ANEXO 1) */
 .tab-btn.tab-accent-consolidado {
 background: #002A72;
 border-color: rgba(125, 211, 252, 0.45);
@@ -1276,7 +1258,6 @@ border-color: #E2E8F0;
 box-shadow: 0 0 0 2px #E2E8F0, 0 3px 9px rgba(15, 23, 42, 0.24);
 font-weight: 700;
 }
-/* PAINEL MÓVEL (#p5) & PRODUTOS (#p12) — LAYOUT EXECUTIVO ONE-PAGE */
 #p5, #p12 { gap: 0.50rem; }
 #p5 .charts-duo-grid, #p12 .charts-duo-grid {
 display: grid;
@@ -1294,7 +1275,6 @@ overflow: hidden;
 #p12 .kpi-value { font-size: 1.26rem; }
 #p12 .card-box { padding: 0.52rem 0.74rem; gap: 0.42rem; min-width: 0; }
 #p12 .box-title { font-size: 0.83rem; }
-/* FAIXA COMPACTA DE CATÁLOGO E PREÇOS DO MÓVEL (UX LEVE & CONSULTA RÁPIDA) */
 .mv-catalog-strip {
 display: flex;
 align-items: center;
@@ -1398,7 +1378,6 @@ padding: 2px 8px;
 font-size: 0.63rem;
 font-weight: 700;
 }
-/* 4 QUADRANTES SINÉRGICOS (GRADE 2x2 DE MESMO TAMANHO) */
 .p10-quad-grid {
 display: grid;
 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1453,7 +1432,6 @@ white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
 }
-/* BOTÃO DESTACADO OPÇÃO 1 + MODAL LIMPO DE TABELA DE OFERTAS & PREÇOS */
 .btn-ofertas-modal {
 background: linear-gradient(135deg, #EA580C 0%, #DC2626 100%);
 color: #FFFFFF !important;
@@ -1566,7 +1544,6 @@ border-radius: 7px;
 padding: 0.55rem 0.75rem;
 font-size: 0.72rem;
 }
-/* BOTÕES DE CATEGORIAS INTERNAS DA ABA PRODUTOS (#p12-group-bar) — PALETA OFICIAL EVO */
 #p12-group-bar .pill-btn {
 border: 1px solid rgba(255, 255, 255, 0.35);
 font-family: var(--font-hdr);
@@ -1624,7 +1601,6 @@ box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #011A46, 0 4px 11px rgba(1, 26, 70, 0.3
 background: linear-gradient(135deg, #C4182A 0%, #E43F2C 100%);
 box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #D82134, 0 4px 12px rgba(216, 33, 52, 0.38);
 }
-/* BOTÃO DESTACADO DEGRADÊ AZUL/CIANO EVO PARA METAS DE PRODUTIVIDADE (CONSOLIDADA & DIÁRIA) */
 .btn-prod-metas-modal {
 background: linear-gradient(135deg, #021E4E 0%, #115BDB 58%, #49C0E3 100%);
 color: #FFFFFF !important;
@@ -1696,7 +1672,6 @@ font-weight: 800;
 color: #011A46;
 margin-top: 2px;
 }
-/* PÓDIO CLEAN & CLARO EXCLUSIVO DA ABA PRODUTOS (#p12-top-Showcase) */
 .prod-podium-grid {
 display: grid;
 grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1839,9 +1814,6 @@ color: #011A46;
 font-variant-numeric: tabular-nums;
 display: block;
 }
-/* ==========================================================================
-ARQUITETURA STICKY TOP DECK, ONE-PAGE MULTI-TELA, HOMOLOG & SIMULADOR (v23)
-========================================================================== */
 :root {
 --hdr-h: 68px;
 --homolog-bar-h: 0px;
@@ -1849,7 +1821,6 @@ ARQUITETURA STICKY TOP DECK, ONE-PAGE MULTI-TELA, HOMOLOG & SIMULADOR (v23)
 --top-deck-h: 110px;
 --charts-row-h: 285px;
 }
-/* Tarja Global Fixa de Homologação (100% oculta em Produção) */
 #evo-global-homolog-bar {
 position: sticky;
 top: 0;
@@ -1870,8 +1841,6 @@ body.is-homolog-env header {
 top: var(--homolog-bar-h, 23px) !important;
 border-bottom: 3px solid #F59E0B !important;
 }
-/* 1. OTIMIZAÇÃO DO HEADER EM TELAS DE NOTEBOOK/PC (961px..1840px):
-2 linhas limpas e equilibradas em vez de 3 linhas */
 @media (min-width: 961px) and (max-width: 1840px) {
 header {
 padding: 0.42rem 1.15rem 0.44rem !important;
@@ -1887,7 +1856,6 @@ padding-top: 0.34rem;
 padding-bottom: 0;
 }
 }
-/* 2. CONGELAMENTO UNIVERSAL (.sticky-subbar + .sticky-top-deck) & VISÃO ONE-PAGE EM NOTEBOOKS, PCs & TVs */
 @media (min-width: 961px) {
 main {
 padding: 0.52rem 1.2rem 1.05rem !important;
@@ -1918,8 +1886,6 @@ box-shadow: 0 8px 14px -8px rgba(1, 26, 70, 0.14);
 .sticky-top-deck.rk-top-deck {
 gap: 0.34rem;
 }
-/* Dentro do bloco unificado .sticky-top-deck, a barra seletora move-se junto com os cards
-e mantém z-index superior + overflow:visible para que dropdowns de Unidades abram sem cortes */
 .sticky-top-deck > .sticky-subbar {
 position: relative !important;
 top: auto !important;
@@ -1935,7 +1901,6 @@ box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
 position: relative;
 z-index: 1;
 }
-/* Barras seletoras universais em abas sem cards de topo (#p4 Canais, #p10 Atualizar Dados, #p11 Guia) */
 .sticky-subbar:not(.sticky-top-deck .sticky-subbar) {
 position: sticky !important;
 top: calc(var(--hdr-h, 68px) + var(--homolog-bar-h, 0px) + 3px) !important;
@@ -1944,13 +1909,11 @@ overflow: visible !important;
 box-shadow: 0 4px 12px rgba(1, 26, 70, 0.09) !important;
 backdrop-filter: blur(8px);
 }
-/* Rolagem interna exclusiva da matriz executiva inferior com thead fixo (Visão One-Page) */
 .exec-matrix-card > .table-wrap {
 max-height: calc(100dvh - var(--hdr-h, 68px) - var(--homolog-bar-h, 0px) - var(--top-deck-h, 110px) - var(--charts-row-h, 285px) - 68px);
 min-height: 195px;
 overflow-y: auto !important;
 }
-/* Calibragem automática das janelas de rolagem interna de tabelas abaixo dos cards congelados */
 #p4 .units-scroll-wrap {
 max-height: calc(100dvh - var(--hdr-h, 68px) - var(--homolog-bar-h, 0px) - var(--subbar-h, 50px) - 68px) !important;
 min-height: 260px;
@@ -1969,7 +1932,6 @@ max-height: calc(100dvh - var(--hdr-h, 68px) - var(--homolog-bar-h, 0px) - 76px)
 min-height: 280px;
 }
 }
-/* Compactação Automática One-Page para Telas de Notebook (altura <= 820px) */
 @media (min-width: 961px) and (max-height: 820px) {
 main { padding: 0.38rem 1.05rem 0.75rem !important; }
 .panel { gap: 0.42rem !important; }
@@ -2000,7 +1962,6 @@ min-height: 175px;
 }
 .p5-unit-combo-wrap, .unit-combo-wrap { position: relative; z-index: 65; }
 .p5-unit-combo-menu, .unit-combo-menu { z-index: 150 !important; }
-/* 3. CABEÇALHOS CONGELADOS NAS TABELAS E MATRIZES EXECUTIVAS */
 table.tbl-exec-matrix thead th {
 position: sticky;
 top: 0;
@@ -2011,7 +1972,6 @@ position: sticky;
 top: 0;
 z-index: 8;
 }
-/* 4. ALTURA PADRÃO AMPLA PARA GRÁFICOS EM PCs */
 @media (min-width: 961px) and (min-height: 821px) {
 .chart-canvas-wrap {
 position: relative;
@@ -2020,7 +1980,6 @@ height: clamp(234px, 27dvh, 300px) !important;
 min-height: 234px !important;
 }
 }
-/* 5. ESCALA AUTOMÁTICA PARA TVs / WAR ROOM / MONITORES ULTRA-WIDE (>= 2150px) */
 @media (min-width: 2150px) {
 html { font-size: clamp(16px, 0.88vw, 22px); }
 main { max-width: 96vw !important; }
@@ -2029,8 +1988,6 @@ height: clamp(290px, 29dvh, 390px) !important;
 min-height: 290px !important;
 }
 }
-/* 6. RESPONSIVIDADE FLUIDA PARA SMARTPHONES E TABLETS (<= 960px):
-Rolagem natural liberada + .nav-tabs e .sticky-subbar deslizáveis horizontalmente ao toque */
 @media (max-width: 960px) {
 header {
 padding: 0.42rem 0.65rem !important;
@@ -2090,7 +2047,6 @@ scrollbar-width: none;
 gap: 8px;
 }
 .sticky-subbar > .box-header::-webkit-scrollbar { display: none; }
-/* Preserva abertura livre de combobox nas abas com dropdown de unidade */
 #p3-sticky-bar > .box-header,
 #p5-sticky-bar > .box-header {
 flex-wrap: wrap !important;
@@ -2129,9 +2085,6 @@ grid-template-columns: 1fr !important;
 .kpi-badges-stack { width: 92px !important; }
 .mv-offers-dialog, .prod-rules-dialog { padding: 0.75rem 0.85rem !important; }
 }
-/* ==========================================================================
-ABA 9: SIMULADOR EXECUTIVO — LINHAS EQUILIBRADAS & CARD ASPIRACIONAL DE RK
-========================================================================== */
 .sim-controls-bar {
 width: 100%;
 gap: 14px !important;
@@ -2200,7 +2153,6 @@ font-size: 0.78rem !important;
 font-weight: 700 !important;
 border-radius: 6px !important;
 }
-/* Grade Superior do Simulador: Card Aspiracional de RK + 4 Cards de Pilares/Gatilhos */
 #p9-top-deck .sim-summary-box,
 .sim-summary-box {
 display: grid;
@@ -2223,7 +2175,6 @@ display: flex;
 flex-direction: column;
 justify-content: center;
 }
-/* CARD ASPIRACIONAL AUTOMÁTICO DE COLOCAÇÃO NO RK (AGENTES & LÍDERES) */
 .sim-rk-spotlight-card {
 position: relative;
 overflow: hidden;
@@ -2356,7 +2307,6 @@ background: rgba(255, 255, 255, 0.14);
 border: 1px solid rgba(255, 255, 255, 0.28);
 line-height: 1.15;
 }
-/* TABELA DE DETALHAMENTO POR PILAR — PROPORÇÃO EXECUTIVA EQUILIBRADA */
 .sim-table-card {
 padding: 0.62rem 0.88rem 0.78rem !important;
 gap: 0.52rem !important;
@@ -2438,7 +2388,6 @@ padding: 2px 9px !important;
 font-weight: 800 !important;
 border-radius: 5px;
 }
-/* COLUNA + SIMULADO EM DESTAQUE EQUILIBRADO */
 table.tbl-simulador thead th.col-sim-highlight {
 background: linear-gradient(135deg, #002A72 0%, #0052CC 100%) !important;
 color: #FFFFFF !important;
@@ -2492,8 +2441,6 @@ border: 1.5px dashed #93C5FD;
 table.tbl-simulador thead th { font-size: 0.69rem !important; padding: 0.42rem 0.45rem !important; }
 table.tbl-simulador tbody td { font-size: 0.78rem !important; padding: 0.46rem 0.45rem !important; }
 }
-
-/* === v26: ABA METAS (#p13), SENHA MASCARADA, AUDITORIA M-1 & ALERTA VERMELHO UNIDADES === */
 .tab-btn.tab-accent-metas {
 background: linear-gradient(135deg, #B45309 0%, #D97706 55%, #F59E0B 100%);
 border-color: rgba(254, 243, 199, 0.55);
@@ -2602,27 +2549,48 @@ font-size: 0.74rem !important;
 border-top: 2px solid #3B82F6;
 border-bottom: 2px solid #3B82F6;
 }
+#p13 input[type="number"]::-webkit-outer-spin-button,
+#p13 input[type="number"]::-webkit-inner-spin-button {
+-webkit-appearance: none;
+margin: 0;
+}
+#p13 input[type="number"] {
+-moz-appearance: textfield;
+appearance: textfield;
+}
+#p10-agents-crud td input[type="number"],
+#p10-aa-crud td input[type="number"],
+#p13-dig-crud td input[type="number"] {
+width: 52px !important;
+padding: 3px 4px !important;
+text-align: center !important;
+font-weight: 700 !important;
+}
 .meta-inp-unit {
-width: 62px !important;
+width: 78px !important;
+min-width: 74px !important;
 text-align: center !important;
 font-weight: 800 !important;
 font-family: var(--font-hdr) !important;
 background: #FEF9C3 !important;
 border: 1.5px solid #CA8A04 !important;
 color: #0F172A !important;
-padding: 3px 4px !important;
-border-radius: 4px !important;
+padding: 4px 5px !important;
+border-radius: 5px !important;
+font-variant-numeric: tabular-nums;
 }
 .meta-inp-fc {
-width: 62px !important;
+width: 78px !important;
+min-width: 74px !important;
 text-align: center !important;
 font-weight: 800 !important;
 font-family: var(--font-hdr) !important;
 background: #E0F2FE !important;
 border: 1.5px solid #0284C7 !important;
 color: #0C4A6E !important;
-padding: 3px 4px !important;
-border-radius: 4px !important;
+padding: 4px 5px !important;
+border-radius: 5px !important;
+font-variant-numeric: tabular-nums;
 }
 .meta-inp-unit.is-divergent,
 .meta-inp-fc.is-divergent {
@@ -2632,13 +2600,33 @@ color: #991B1B !important;
 box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.16);
 }
 .meta-inp-ch {
-width: 54px !important;
+width: 64px !important;
+min-width: 60px !important;
 text-align: center !important;
 font-weight: 700 !important;
 background: #FFFFFF !important;
 border: 1px solid #94A3B8 !important;
 color: var(--evo-navy) !important;
-padding: 2px 3px !important;
+padding: 3px 4px !important;
+border-radius: 4px !important;
+font-variant-numeric: tabular-nums;
+}
+#cfg-next-mes-lbl {
+width: 154px !important;
+min-width: 146px !important;
+padding: 4px 8px !important;
+font-size: 0.74rem !important;
+font-weight: 800 !important;
+text-align: center !important;
+color: var(--evo-navy) !important;
+border: 1.5px solid #93C5FD !important;
+}
+#cfg-next-du-tt {
+width: 58px !important;
+padding: 4px 6px !important;
+font-size: 0.74rem !important;
+font-weight: 800 !important;
+text-align: center !important;
 }
 .meta-inp-ch:focus, .meta-inp-unit:focus, .meta-inp-fc:focus {
 outline: none;
@@ -2694,7 +2682,6 @@ display: flex;
 flex-direction: column;
 gap: 0.75rem;
 }
-
 </style>
 </head>
 <body>
@@ -3380,8 +3367,8 @@ gap: 0.75rem;
                             <button type="button" class="pill-btn" id="btn-metas-cyc-next" onclick="setMetasCycleMode('next')"><i class="fa-solid fa-calendar-plus"></i> Planejar M+1 (<span id="lbl-metas-next-mes">Próx.</span>)</button>
                         </div>
                         <span id="p13-next-cfg-inline" style="display:none; align-items:center; gap:5px;">
-                            <input type="text" id="cfg-next-mes-lbl" placeholder="Ex: Dezembro/26" style="width:102px; font-weight:700;" onchange="updateNextCycleMetaConfig()">
-                            <label title="Dias Úteis do Próximo Mês"><b>DU M+1:</b> <input type="number" id="cfg-next-du-tt" step="0.5" min="1" style="width:46px; text-align:center; font-weight:700;" onchange="updateNextCycleMetaConfig()"></label>
+                            <input type="text" id="cfg-next-mes-lbl" placeholder="Ex: Dezembro/26" oninput="autoFitInputFont(this)" onchange="updateNextCycleMetaConfig()">
+                            <label title="Dias Úteis do Próximo Mês"><b>DU M+1:</b> <input type="number" id="cfg-next-du-tt" step="0.5" min="1" oninput="autoFitInputFont(this)" onchange="updateNextCycleMetaConfig()"></label>
                         </span>
                     </div>
 
@@ -3399,6 +3386,7 @@ gap: 0.75rem;
                         <button type="button" class="pill-btn" data-msec="equipe" onclick="setMetasSubSection('equipe')"><i class="fa-solid fa-users-gear"></i> 2. Líderes, Rampagem, Agentes &amp; Bko</button>
                         <button type="button" class="pill-btn" data-msec="parceiros" onclick="setMetasSubSection('parceiros')"><i class="fa-solid fa-handshake"></i> 3. Parceiros AA &amp; Digital</button>
                         <button type="button" class="pill-btn" data-msec="catalogo" onclick="setMetasSubSection('catalogo')"><i class="fa-solid fa-sim-card"></i> 4. Catálogo Móvel</button>
+                        <button type="button" class="pill-btn" data-msec="guia" style="border-color:#F59E0B; background:#FFFBEB; color:#92400E;" onclick="setMetasSubSection('guia')"><i class="fa-solid fa-book-bookmark"></i> 5. Guia de Metas &amp; Virada</button>
                     </div>
                     <span id="p13-feedback-lbl" style="font-size:0.67rem; font-weight:700; color:var(--green);"></span>
                 </div>
@@ -3584,6 +3572,152 @@ gap: 0.75rem;
                     </div>
                 </div>
             </div>
+
+            <!-- SUB-SEÇÃO 5: GUIA COMPLETO DE METAS, ESTRUTURA, VIRADA (DIA 02 / D-1) & FECHAMENTO M-1 -->
+            <div id="p13-sec-guia" style="display:none; flex-direction:column; gap:0.65rem;">
+                <div class="guide-hero" style="background: linear-gradient(135deg, #78350F 0%, #B45309 55%, #D97706 100%); border-bottom-color: #FDE047;">
+                    <div>
+                        <h2><i class="fa-solid fa-bullseye"></i> Manual Executivo Oficial — Construção de Metas, Virada (Dia 02 / D-1) &amp; Fechamento M-1</h2>
+                        <p>Passo a passo completo da Regional ao Agente, regras matemáticas de rateio, impactos em cada aba do painel e ritual mensal de virada e consolidação de delay.</p>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <input type="text" id="metas-guide-search" placeholder="Filtrar tópico no guia de metas..." oninput="filterMetasGuideCards()" style="min-width:250px; padding:7px 11px; border:none; border-radius:6px; font-size:0.76rem;">
+                    </div>
+                </div>
+
+                <!-- 1. ARQUITETURA HIERÁRQUICA REGIONAL <- UNIDADES -> CANAIS & FC -->
+                <div class="guide-section-card gold metas-guide-block">
+                    <div class="guide-sec-title"><i class="fa-solid fa-sitemap"></i> 1. Lógica Hierárquica das Metas &amp; Forecast (Regional &larr; Unidades &rarr; Canais)</div>
+                    <div class="guide-formula-box">
+                        <b>Meta Regional (Estática)</b> = &Sigma; Metas de todas as Unidades da Regional<br>
+                        <b>Peso 2M do Canal na Unidade</b> = Média 2 Últimos Meses do Canal na Unidade &divide; Média 2 Últimos Meses da Unidade<br>
+                        <b>Meta Automática do Canal na Unidade</b> = Meta da Unidade &times; Peso 2M do Canal (arredondado pelo maior resto)<br>
+                        <b>Meta Total do Canal no Consolidado / Diário</b> = &Sigma; Metas daquele Canal em todas as Unidades da Regional
+                    </div>
+                    <div class="guide-grid-2">
+                        <div class="guide-step-list">
+                            <div class="guide-step-item rule">
+                                <b>Como Preencher Unidades &amp; Canais (Sub-aba 1):</b><br>
+                                &bull; <b>Passo A:</b> Selecione a <b>Regional</b> (<code>CO</code>, <code>RJ</code>, <code>RS</code> ou <code>SP</code>) e o <b>Ciclo</b>: <code>Mês Vigente</code> (para ajustes imediatos no mês em andamento) ou <code>Planejar M+1</code> (para preparar o próximo mês sem alterar o mês vigente).<br>
+                                &bull; <b>Passo B:</b> Escolha o indicador: <b>Altas Fibra (5 Canais)</b>, <b>Vendas Fibra (5 Canais)</b>, <b>Ativações Móvel (7 Canais)</b> ou <b>Vendas Móvel (7 Canais)</b>.<br>
+                                &bull; <b>Passo C:</b> Na camada <b>META (auto FC)</b>, digite o valor na coluna amarela <b>Meta Unidade</b>. Instantaneamente o sistema: <b>(1)</b> calcula e preenche os canais pelo peso médio dos 2 últimos meses realizados; <b>(2)</b> copia o mesmo valor para o <b>FC (Forecast)</b> da unidade e dos canais; <b>(3)</b> atualiza a linha azul <b>REGIONAL (ESTÁTICO)</b> no topo.
+                            </div>
+                            <div class="guide-step-item warn">
+                                <b>Edição Manual de Canais &amp; Alerta Vermelho Informativo:</b><br>
+                                &bull; Todos os campos de canais são <b>editáveis</b>. Se você ajustar manualmente a meta de um canal e a soma dos canais divergir da Meta da Unidade, o campo da Unidade ficará <b style="color:#DC2626;">vermelho</b> e a coluna <b>Dif. vs Unid.</b> mostrará a diferença exata.<br>
+                                &bull; <b>Importante:</b> Esse destaque vermelho é <b>100% informativo (não bloqueia gravação)</b>. No Consolidado e Unidades prevalece a soma dos canais para garantir consistência matemática entre linhas e totalizadores.
+                            </div>
+                        </div>
+                        <div class="guide-step-list">
+                            <div class="guide-step-item">
+                                <b>Como Usar a Camada FC (Forecast) para Corrigir Discrepâncias:</b><br>
+                                &bull; Sempre que você preenche ou altera uma <b>Meta</b>, o <b>FC</b> recebe automaticamente o mesmo valor.<br>
+                                &bull; Para ajustar o Forecast ao longo do mês sem apagar a Meta original do Planejamento, clique em <b>Camada: FC (Forecast)</b>. Qualquer edição nessa camada altera <b>somente o FC</b> (campos azuis). O botão <b>Igualar FC = Meta</b> restaura a igualdade quando desejado.<br>
+                                &bull; <b>Impacto direto:</b> No <b>Consolidado</b>, <b>Painel Diário</b> e <b>Unidades</b>, os atingimentos <code>% FC</code> e a <code>Meta Dia</code> respondem ao <b>FC</b>.
+                            </div>
+                            <div class="guide-step-item">
+                                <b>Extração e Importação Padrão via Planilha CSV:</b><br>
+                                &bull; Clique em <b>Extrair CSV</b> para baixar a planilha modelo (compatível com Excel PT-BR) contendo Unidades, Canais, Parceiros AA e Fornecedores Digital das 4 regionais.<br>
+                                &bull; Preencha no Excel, salve como CSV e use <b>Importar CSV</b>. Caso deseje recalcular os canais pelos pesos de 2 meses sobre os totais importados das unidades, clique em <b>Ratear 2M</b> e finalize em <b>Publicar Metas na Nuvem</b>.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. REGRAS POR PÚBLICO: RAMPAGEM, LÍDERES, VAGAS, KELVIN AA, IS, PARCEIROS & BKO -->
+                <div class="guide-section-card cyan metas-guide-block">
+                    <div class="guide-sec-title"><i class="fa-solid fa-users-gear"></i> 2. Regras de Metas por Público — Agentes, Rampagem, Líderes, Parceiros AA/Digital, IS &amp; Bko</div>
+                    <div class="guide-grid-2">
+                        <div class="guide-step-list">
+                            <div class="guide-step-item rule">
+                                <b>Agentes de Negócio (Lojas &amp; PaP Próprio) — Rampagem &amp; Regra do Dia 13:</b><br>
+                                &bull; Na sub-aba <b>2. Líderes, Rampagem, Agentes &amp; Bko</b>, edite a régua diária (<code>Vendas/DU</code> e <code>Altas/DU</code>) nas 3 faixas: <b>1º Mês (40%)</b>, <b>2º Mês (70%)</b> e <b>3º+ Mês (100% Cheia)</b>.<br>
+                                &bull; <b>Meta Mensal Automática:</b> <code>Arredondar(Meta Diária da Faixa &times; DU Total do Mês)</code>.<br>
+                                &bull; <b>Regra do Dia 13 (Admissão):</b> Admitidos <b>até o dia 13</b> contam o mês de entrada como <code>1º Mês</code>; admitidos <b>após o dia 13</b> mantêm o restante do mês de entrada <b>e</b> todo o mês seguinte como <code>1º Mês</code>.<br>
+                                &bull; <b>Móvel Agentes:</b> A Meta de Ativações Móvel é editável por agente, e Vendas Móvel é calculada automaticamente como <b>+20%</b> sobre a Meta de Ativações.
+                            </div>
+                            <div class="guide-step-item">
+                                <b>Líderes Comerciais (Lojas &amp; PaP) &amp; Posições Vagas:</b><br>
+                                &bull; <b>Fórmula Automática:</b><br>
+                                &nbsp;&nbsp;<code>Meta Altas Líder = (&Sigma; Meta Altas Liderados Ativos &times; 0,85) + (Vagas Livres &times; 2,5)</code><br>
+                                &nbsp;&nbsp;<code>Meta Ativ. Líder = (&Sigma; Meta Ativ. Liderados Ativos &times; 0,85) + (Vagas Livres &times; 1,0)</code><br>
+                                &bull; Inserir/inativar agentes ou editar vagas livres na tabela <i>Capacidade de Vagas por Líder</i> atualiza na hora o <b>RK Líderes</b> e o <b>Simulador</b> em todas as regionais.
+                            </div>
+                        </div>
+                        <div class="guide-step-list">
+                            <div class="guide-step-item warn">
+                                <b>Exceção Gerente de Canal AA (Kelvin Anzorena / Líder AA Regional):</b><br>
+                                &bull; Recebe <b>100% da Meta/FC de Altas do canal <code>AA</code></b> do Consolidado da regional (sem redutor de 85% e sem regra de vagas).<br>
+                                &bull; <b>Realizado do Líder AA:</b> Altas Fibra vêm do consolidado instalado de <code>AA</code>; Ativações Móvel e Portabilidades somam os analistas de <b>Bko</b> ativos no canal <code>AA</code>.
+                            </div>
+                            <div class="guide-step-item">
+                                <b>Parceiros AA, Fornecedores Digital, Inside Sales &amp; Analistas Bko:</b><br>
+                                &bull; <b>Parceiros AA &amp; Digital (Sub-aba 3):</b> Metas e FCs editáveis por regional, com inclusão/exclusão e De-Para pela Razão Social do BI (ex.: <code>MUNDIALE</code>, <code>JOY TELECOM</code>, <code>VTE TELECOM</code>, <code>STOCHOS</code>).<br>
+                                &bull; <b>Inside Sales:</b> Sem meta individual obrigatória por enquanto, mas <b>contabilizados com realizados e histórico completo (Fibra + Rede Neutra e Móvel) em todas as regionais onde atuarem</b>.<br>
+                                &bull; <b>Analistas Bko:</b> O <b>1º Indicador</b> apura exclusivamente propostas e altas vinculadas ao canal <b>AA</b> (<code>Vendas Porta à Porta Terceiros</code>) contra a meta individual de eficiência; o <b>2º Indicador</b> já está pronto para ativação quando desejado.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. CRONOGRAMA D-1: VIRADA NO DIA 02, DELAY RETROATIVO & AUDITORIA M-1 -->
+                <div class="guide-section-card green metas-guide-block">
+                    <div class="guide-sec-title"><i class="fa-solid fa-calendar-check"></i> 3. Ritual Mensal Completo — Operação D-1, Virada Todo Dia 02, Delay &amp; Auditoria do Mês Fechado</div>
+                    <div class="guide-grid-2">
+                        <div class="guide-step-list">
+                            <div class="guide-step-item rule">
+                                <b>1º Momento — Dia 01 do Mês (Ex.: 01/12/2026): Visão Preliminar de Fechamento (D-1)</b><br>
+                                &bull; Como trabalhamos sempre em <b>D-1</b> (Vendas, Instalações e Ativações), no dia <code>01/12</code> você <b>NÃO executa a virada de mês</b>: basta colar normalmente a produção realizada até <code>30/11</code>. O painel permanece em <code>Novembro/26</code> com <b>DU Cheio (Fator 1,00x)</b>, entregando a visão preliminar de fechamento.<br>
+                                &bull; Caso queira adiantar o planejamento, você já pode alimentar <b>Planejar M+1</b> sem impactar o mês vigente.
+                            </div>
+                            <div class="guide-step-item warn">
+                                <b>2º Momento — Todo Dia 02 (Ex.: 02/12/2026): Publicação das Metas &amp; Virada Dinâmica em Nuvem</b><br>
+                                &bull; <b>Passo 1:</b> No dia <code>02</code>, na aba <b>Metas</b> (modo <code>Planejar M+1</code>), conclua os ajustes das metas das 4 regionais e clique em <b>"Publicar Metas na Nuvem"</b>.<br>
+                                &bull; <b>Passo 2:</b> Vá na aba <b>Atualizar Dados</b> e clique em <b>"Fechar Mês (Virada)"</b>. Confirme o novo mês (ex.: <code>Dezembro/26</code>), data inicial (<code>01/12/2026</code>), <code>DU Total</code> e mantenha marcada <b>"Promover Metas planejadas em M+1"</b>.<br>
+                                &bull; <b>O que acontece na hora:</b> Todos os dispositivos abertos e a Nuvem mudam para <b>Dezembro/26</b>; Novembro passa a ser a coluna <b>Nov (M-1)</b>; e uma fotografia integral de Novembro (com metas, vagas e rampagem daquele mês) é salva na nuvem com status <b>M-1 ABERTO p/ Delay</b>.<br>
+                                &bull; <b>Passo 3:</b> Em seguida, cole nos 4 quadrantes os dados extraídos de <b><code>01/11 até 01/12</code></b> e clique em <b>Processar &amp; Publicar na Nuvem</b>.
+                            </div>
+                        </div>
+                        <div class="guide-step-list">
+                            <div class="guide-step-item">
+                                <b>3º Momento — Dias 02, 03 e 04: Consolidação Automática do Delay (Carga Contínua)</b><br>
+                                &bull; Enquanto subirem altas, ativações e portabilidades retroativas do mês anterior, extraia do BI o intervalo contínuo de <b><code>01 do mês anterior até ontem</code></b> (ex.: <code>01/11 a 02/12</code>, <code>01/11 a 03/12</code>) e cole normalmente nos 4 quadrantes.<br>
+                                &bull; Enquanto o M-1 estiver <b>Aberto p/ Delay</b>, o painel separa tudo pela data: alimenta o mês vigente ao vivo (<code>01/12+</code>) e recalcula simultaneamente <b>a coluna M-1 visível no mês vigente</b> e <b>o snapshot fechado de M-1</b> (RKs, Painel Diário dia a dia e Portabilidades soberanas do DMV, preservando Jan–Out intactos).
+                            </div>
+                            <div class="guide-step-item">
+                                <b>4º Momento — Visualizar Mês Fechado, Gerar PNGs dos RKs &amp; Travar Fechamento:</b><br>
+                                &bull; <b>Para rever o fechamento completo de M-1:</b> Na aba <b>Atualizar Dados</b> (protegida por senha), selecione o mês desejado em <i>Mês Fechado p/ Consulta</i> e clique em <b>"Abrir Visão do Mês Fechado (Sessão Local)"</b>. Somente a sua tela carregará o mês fechado (Consolidado, Diário, Produtividade e RKs fechados), com o botão <b>"Baixar Imagem Oficial (PNG HD)"</b> no topo. Clique em <b>Voltar ao Mês Vigente</b> para sair.<br>
+                                &bull; <b>Para encerrar o delay (~Dia 04/05):</b> Clique em <b>"Travar Fechamento M-1"</b>. O fechamento fica blindado e, nos dias seguintes, basta extrair do BI somente a partir do dia <code>01</code> do mês vigente (fluxo idêntico na virada <b>Dez/2026 &rarr; Jan/2027</b>).
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. MATRIZ DE IMPACTO: ONDE CADA AÇÃO REFLETE NO PAINEL -->
+                <div class="guide-section-card coral metas-guide-block">
+                    <div class="guide-sec-title"><i class="fa-solid fa-bolt"></i> 4. Mapa Rápido de Impacto — Onde Cada Ação Reflete no Dashboard</div>
+                    <div class="table-wrap">
+                        <table class="guide-tbl">
+                            <thead>
+                                <tr>
+                                    <th class="left">Ação na Aba Metas / Atualizar Dados</th>
+                                    <th class="left">Cálculo Automático Disparado</th>
+                                    <th class="left">Abas Impactadas Imediatamente</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="left"><b>Editar Meta da Unidade (Fibra ou Móvel)</b></td><td class="left">Rateia canais pelos 2 últimos meses + preenche FC + soma Regional</td><td class="left">Consolidado, Diário, Unidades e Painel Móvel (ou reserva em M+1)</td></tr>
+                                <tr><td class="left"><b>Editar Camada FC (Forecast)</b></td><td class="left">Ajusta somente o FC mantendo a Meta original intacta</td><td class="left">KPIs de % FC, Meta Dia no Painel Diário e Matriz Executiva</td></tr>
+                                <tr><td class="left"><b>Alterar Régua de Rampagem ou DU Total</b></td><td class="left">Recalcula Meta de Vendas e Altas de todos os Agentes (Lojas/PaP) e Líderes</td><td class="left">Canais &amp; Vendedores, Prod. Consolidada/Diária, RK Agentes, RK Líderes e Simulador</td></tr>
+                                <tr><td class="left"><b>Inserir / Inativar Agente ou Alterar Vagas do Líder</b></td><td class="left">Atualiza ocupadas vs. livres (85% equipe + 2,5 altas / 1 ativ. por vaga)</td><td class="left">Canais &amp; Vendedores, Painel Móvel, RK Agentes, RK Líderes e Simulador</td></tr>
+                                <tr><td class="left"><b>Editar Parceiros AA / Fornecedores Digital</b></td><td class="left">Atualiza De-Para BI, Meta/FC regional e Móvel automático (AA = 20% Altas)</td><td class="left">Canais &amp; Vendedores (AA / Digital), Painel Móvel e Meta Kelvin (AA)</td></tr>
+                                <tr><td class="left"><b>Configurar Indicadores Bko (1º AA + 2º Ind.)</b></td><td class="left">Filtra propostas/altas exclusivas do canal AA e calcula score ponderado</td><td class="left">RK Bko (Aba 8) e realizado Móvel/Portab. do Líder AA</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </section>
 
@@ -3591,106 +3725,48 @@ gap: 0.75rem;
     <section class="panel" id="p11">
         <div class="guide-hero">
             <div>
-                <h2><i class="fa-solid fa-book-open"></i> Guia Operacional, Regras de Negócio & Glossário Oficial EVO</h2>
-                <p>Manual completo para operação diária, atualização em nuvem, cálculo de metas, rampagem, vagas abertas, rankings, gatilhos e premiações.</p>
+                <h2><i class="fa-solid fa-book-open"></i> Guia Operacional Diário, Rankings &amp; Glossário Oficial EVO</h2>
+                <p>Manual para operação diária dos 4 quadrantes em nuvem, regras dos rankings/premiações e glossário oficial de siglas e indicadores.</p>
             </div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <input type="text" id="guide-search-input" placeholder="Buscar regra, fórmula, indicador ou cargo..." oninput="filterGuideCards()" style="min-width:260px; padding:7px 11px; border:none; border-radius:6px; font-size:0.78rem;">
+                <input type="text" id="guide-search-input" placeholder="Buscar indicador, gatilho ou rotina..." oninput="filterGuideCards()" style="min-width:250px; padding:7px 11px; border:none; border-radius:6px; font-size:0.78rem;">
             </div>
         </div>
 
         <div class="guide-nav-bar sticky-subbar" id="p11-sticky-bar">
             <span style="font-size:0.71rem; font-weight:700; color:var(--evo-navy); margin-right:4px;"><i class="fa-solid fa-compass"></i> Acesso Rápido:</span>
             <button class="pill-btn active" onclick="filterGuideSection('ALL', this)">Tudo</button>
-            <button class="pill-btn" onclick="filterGuideSection('operacao', this)"><i class="fa-solid fa-cloud-arrow-up"></i> 1. Como Atualizar (Nuvem & Virada)</button>
-            <button class="pill-btn" onclick="filterGuideSection('lideres', this)"><i class="fa-solid fa-crown"></i> 2. Metas Líderes, Vagas & AA (Kelvin)</button>
-            <button class="pill-btn" onclick="filterGuideSection('rankings', this)"><i class="fa-solid fa-medal"></i> 3. RKs, Gatilhos & Aceleradores</button>
-            <button class="pill-btn" onclick="filterGuideSection('rampagem', this)"><i class="fa-solid fa-stairs"></i> 4. Rampagem & Produtividade</button>
-            <button class="pill-btn" onclick="filterGuideSection('glossario', this)"><i class="fa-solid fa-spell-check"></i> 5. Glossário & Abas do Painel</button>
+            <button class="pill-btn" onclick="filterGuideSection('operacao', this)"><i class="fa-solid fa-cloud-arrow-up"></i> 1. Rotina Diária (4 Quadrantes &amp; Nuvem)</button>
+            <button class="pill-btn" onclick="filterGuideSection('rankings', this)"><i class="fa-solid fa-medal"></i> 2. RKs, Gatilhos &amp; Premiações</button>
+            <button class="pill-btn" onclick="filterGuideSection('glossario', this)"><i class="fa-solid fa-spell-check"></i> 3. Glossário &amp; Mapa das Abas</button>
         </div>
 
-        <!-- BLOCO 1: ROTINA OPERACIONAL (COMO ATUALIZAR O PAINEL) -->
         <div class="guide-section-card cyan guide-block" data-sec="operacao">
-            <div class="guide-sec-title"><i class="fa-solid fa-cloud-arrow-up"></i> 1. Rotina Operacional — Passo a Passo de Atualização (Modo Nuvem Tempo Real)</div>
+            <div class="guide-sec-title"><i class="fa-solid fa-cloud-arrow-up"></i> 1. Rotina Operacional Diária — Alimentação dos 4 Quadrantes em Nuvem (D-1)</div>
             <div class="guide-grid-2">
                 <div class="guide-step-list">
                     <div class="guide-step-item">
-                        <b>1. Atualização Diária da Base (BD Geral — Sem Exportar Arquivo):</b><br>
-                        &bull; Acesse a aba <b>Atualizar Dados</b> (senha de gestão), abra a planilha <b>BD Geral</b> no Excel/BI, selecione tudo (<code>Ctrl + A</code>), copie (<code>Ctrl + C</code>) e cole (<code>Ctrl + V</code>) na caixa de texto principal.<br>
-                        &bull; Confira <b>1º Dia Mês</b> e <b>DU Total</b> e clique em <b>"Processar & Publicar na Nuvem"</b>. O banco em nuvem (<i>Firebase Realtime</i>) é atualizado imediatamente e reflete em até <b>6 segundos</b> para toda a equipe (e no <code>F5</code> o painel já aguarda a Nuvem antes de carregar, evitando qualquer dado antigo).
-                    </div>
-                    <div class="guide-step-item">
-                        <b>2. Lançamento Manual de Portabilidades (Móvel):</b><br>
-                        &bull; Como o BI não exporta a portabilidade consolidada por colaborador, na aba <b>Atualizar Dados</b> &rarr; quadro <b>Metas, Admissão & Portabilidade — Vendedores</b>, localize o Agente (<code>Lojas</code>/<code>PaP</code>) ou Assistente <code>Bko</code> (<code>AA</code>) e digite o total acumulado do mês na coluna <b>Portab.</b>.<br>
-                        &bull; Ao sair do campo (<code>Tab</code> ou clique fora), o valor é salvo automaticamente na Nuvem e recalcula na hora o <b>RK Agentes</b>, <b>RK Líderes</b> e <b>Simulador</b>.
+                        <b>1. Carga Diária nos 4 Quadrantes (Aba Atualizar Dados):</b><br>
+                        &bull; Acesse a aba <b>Atualizar Dados</b> (senha oculta de gestão) e cole os relatórios extraídos do BI:<br>
+                        &nbsp;&nbsp;&ndash; <b>1º Quadrante (BI COM 1001 — BD_Geral):</b> Vendas e Altas de Banda Larga Fixa.<br>
+                        &nbsp;&nbsp;&ndash; <b>2º Quadrante (BI OP 1002 — Churn):</b> Baixas com projeção por Unidade/Regional.<br>
+                        &nbsp;&nbsp;&ndash; <b>3º Quadrante (BI COM 1007 — Produtos &amp; Móvel):</b> Portfólio de Produtos + Vendas e Ativações Móvel.<br>
+                        &nbsp;&nbsp;&ndash; <b>4º Quadrante (DMV - Móvel):</b> Base soberana de Portabilidades (concluídas e em andamento) + Mix/Ticket de pacotes.<br>
+                        &bull; Clique em <b>"Processar &amp; Publicar na Nuvem"</b>: o Firebase atualiza instantaneamente todas as telas conectadas.
                     </div>
                 </div>
                 <div class="guide-step-list">
-                    <div class="guide-step-item">
-                        <b>3. Inclusão, Alteração e Exclusão de Colaboradores e Parceiros AA:</b><br>
-                        &bull; <b>Novo Vendedor ou Bko:</b> Preencha <i>Nome Exato BI</i> (idêntico ao relatório), <i>Regional (SP/RJ)</i>, <i>Unidade</i>, <i>Canal</i> (<code>Lojas</code>, <code>PaP</code>, <code>Inside Sales</code> ou <code>Bko</code>), <i>Líder</i>, <i>Data de Admissão</i> e <i>Metas (Altas e Ativ.)</i>, e clique em <b>Inserir</b>. Caso um colaborador inativo retorne com o mesmo nome, o sistema o reativa sem duplicar histórico.<br>
-                        &bull; <b>Exclusão / Desligamento:</b> Clique no botão vermelho da lixeira ao lado do colaborador. Ele passa para status <code>Inativo</code>, saindo imediatamente das visões individuais e liberando sua cadeira no cálculo de <b>Posições Vagas</b> do líder (sem apagar o histórico fechado dos meses anteriores).<br>
-                        &bull; <b>Parceiros AA:</b> No quadro <i>Parceiros AA</i>, cadastre o <i>Nome Fantasia</i> (exibido no painel), a <i>Razão Social BI</i> (de-para exato da planilha) e as metas de Vendas, Altas e Ativações.
-                    </div>
                     <div class="guide-step-item warn">
-                        <b>4. Virada de Mês (Fechamento Mensal — Executar no 1º Dia Útil do Novo Mês):</b><br>
-                        &bull; Clique em <b>"Fechar Mês (Virada)"</b> na aba <i>Atualizar Dados</i>, informe o nome do novo mês (ex: <code>Dezembro/26</code>) e o <b>DU Total</b> do novo mês.<br>
-                        &bull; O sistema automaticamente: <b>(a)</b> arquiva todo o realizado do mês encerrado como o novo <b>M-1</b> em todos os painéis (Consolidado, Unidades, Canais e Móvel); <b>(b)</b> <b>zera as Portabilidades</b> de todos os agentes e Bkos; <b>(c)</b> ajusta a data inicial para o dia <code>01</code> do novo mês. Em seguida, atualize as metas individuais/canais e cole a nova <i>BD Geral</i>.
+                        <b>2. Sessão Corporativa Diária &amp; Virada Todo Dia 02 (Regra D-1):</b><br>
+                        &bull; <b>Login Google até 23:59:59:</b> Todo colaborador autentica com sua conta Google corporativa ao iniciar o dia e permanece conectado até às <code>23:59:59</code> (renovando após as <code>00:00h</code>).<br>
+                        &bull; <b>Operação D-1 no Dia 01 e Virada no Dia 02:</b> No dia <code>01</code> de cada mês o painel permanece no mês que se encerrou exibindo a produção D-1 até o último dia do mês. A publicação das metas ajustadas e a <b>Virada de Mês</b> ocorrem sempre no <b>dia 02</b> (manual completo de metas e virada disponível dentro da aba restrita <b>Metas &rarr; 5. Guia de Metas &amp; Virada</b>).
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- BLOCO 2: METAS DOS LÍDERES, POSIÇÕES VAGAS E GERENTE DE CANAL AA (KELVIN) -->
-        <div class="guide-grid-2 guide-block" data-sec="lideres">
-            <div class="guide-section-card">
-                <div class="guide-sec-title"><i class="fa-solid fa-crown"></i> 2A. Regra Automática de Metas dos Líderes & Posições Vagas</div>
-                <div class="guide-step-list">
-                    <div class="guide-step-item rule">
-                        <b>Cálculo 100% Dinâmico (Sem Tabela Manual):</b><br>
-                        A meta oficial de cada líder de <b>Lojas (AR)</b> e <b>PaP Próprio</b> é recalculada automaticamente sempre que um agente entra, sai ou tem sua meta alterada:
-                    </div>
-                    <div class="guide-formula-box">
-                        <b>Meta Altas Líder</b> = (&Sigma; Meta Altas Liderados Ativos &times; <b>0,85</b>) + (Vagas Abertas &times; <b>2,5</b>)<br>
-                        <b>Meta Ativ. Líder</b> = (&Sigma; Meta Ativ. Liderados Ativos &times; <b>0,85</b>) + (Vagas Abertas &times; <b>1,0</b>)
-                    </div>
-                    <div class="guide-step-item">
-                        <b>Regra das Posições Vagas (Incentivo à Contratação Rápida):</b><br>
-                        &bull; Cada posição vaga na estrutura do líder contabiliza <b>50% da meta inicial de rampagem</b> de um agente iniciante.<br>
-                        &bull; Como um iniciante tem meta inicial de <b>5 Altas</b> e <b>2 Ativações</b>, cada cadeira vazia soma <b>+2,5 Altas</b> e <b>+1,0 Ativação</b> na meta do líder.<br>
-                        &bull; <b>Exemplo Prático (Natasha Silva):</b> Capacidade total de <b>9 posições</b>. Com <b>7 consultoras ativas</b> (soma = <code>84</code> Altas &rarr; <code>84 &times; 0,85 = 71,40</code>), restam <b>2 vagas abertas</b> (<code>2 &times; 2,5 = +5,00</code>), resultando em meta final de <b>76,40 Altas</b>. Ao contratar e inserir a 8ª consultora, o painel abate automaticamente 1 vaga aberta e recalcula tudo na Nuvem.
-                    </div>
-                </div>
-
-            </div>
-
-            <div class="guide-section-card gold">
-                <div class="guide-sec-title"><i class="fa-solid fa-handshake"></i> 2B. Regra Exclusiva — Gerente de Canal AA (Kelvin Anzorena)</div>
-                <div class="guide-step-list">
-                    <div class="guide-step-item warn">
-                        <b>Exceção do Canal Terceiros (<code>Vendas Porta à Porta Terceiros</code> / <code>AA</code>):</b><br>
-                        Por gerir parceiros terceirizados (AA) e não vendedores CLT diretos, o Gerente de Canal AA (<b>Kelvin Anzorena</b>) não utiliza redutor de <code>0,85</code> nem regra de vagas abertas. Suas metas e realizados seguem vínculos diretos com o Consolidado e a equipe de Backoffice (Bko):
-                    </div>
-                    <div class="guide-formula-box">
-                        <b>Meta Vendas & Altas (Kelvin)</b> = Meta/FC do <b>Consolidado</b> no canal <code>AA</code><br>
-                        <b>Meta Ativações (Kelvin & Todos os Parceiros AA)</b> = <b>20%</b> da Meta de Altas<br>
-                        <b>Meta Vendas Móvel (Todos os Vendedores & AAs)</b> = <b>+20%</b> acima da Meta de Ativações<br>
-                        <b>Realizado Altas</b> = Total de Altas instaladas do canal <code>AA</code> no Consolidado<br>
-                        <b>Realizado Ativ. & Portab.</b> = &Sigma; Assistentes de <b>Bko</b> ativos (canal <code>AA</code>)
-                    </div>
-                    <div class="guide-step-item">
-                        <b>Vínculo com os Assistentes de Bko:</b><br>
-                        &bull; <b>Ativações Móvel do Kelvin:</b> Somadas automaticamente a partir de todas as ativações móveis registradas no BI para os assistentes cadastrados com cargo <code>Bko</code> oriundas do canal <code>Vendas Porta à Porta Terceiros</code> (<code>AA</code>).<br>
-                        &bull; <b>Portabilidades do Kelvin:</b> Somadas automaticamente a partir das portabilidades lançadas manualmente na coluna <b>Portab.</b> dos assistentes de <code>Bko</code> ativos na aba <i>Atualizar Dados</i>.<br>
-                        &bull; Se um assistente de Bko for incluído ou inativado, o realizado de Ativações e Portabilidades do Kelvin e o <b>RK Bko</b> são atualizados instantaneamente.
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- BLOCO 3: RANKINGS, EFICIÊNCIA GLOBAL, GATILHOS, ACELERADORES E PREMIAÇÕES -->
         <div class="guide-section-card coral guide-block" data-sec="rankings">
-            <div class="guide-sec-title"><i class="fa-solid fa-medal"></i> 3. Regras dos Rankings (RK Agentes, RK Líderes, RK Bko), Gatilhos & Premiações</div>
+            <div class="guide-sec-title"><i class="fa-solid fa-medal"></i> 2. Regras dos Rankings (RK Agentes, RK Líderes, RK Bko), Gatilhos &amp; Premiações</div>
             <div class="guide-formula-box">
                 <b>Fórmula Oficial — Eficiência (% Global):</b><br>
                 <b>% Global</b> = (<b>% Proj. Altas</b> &times; 50%) + (<b>% Proj. Ativações</b> &times; 20%) + (<b>% Portabilidade</b> &times; <b>Peso Portab. [30% ou 60%]</b>) + <b>Acelerador [0, +3, +5 ou +8 p.p.]</b>
@@ -3700,129 +3776,73 @@ gap: 0.75rem;
                     <b>Composição dos 3 Pilares (% Global):</b><br>
                     &bull; <b>1. Altas Banda Larga (Peso 50%):</b> <code>(Projeção Altas &divide; Meta Altas) &times; 100</code>.<br>
                     &bull; <b>2. Ativações Móvel (Peso 20%):</b> <code>(Projeção Ativações &divide; Meta Ativ.) &times; 100</code>.<br>
-                    &bull; <b>3. Portabilidade Móvel (Peso 30% ou 60%):</b> <code>(Portabilidades Reais &divide; Ativações Reais) &times; 100</code>. <i>(Mede a conversão de portabilidade sobre o que foi ativado no mês).</i>
+                    &bull; <b>3. Portabilidade Móvel (Peso 30% ou 60%):</b> <code>(Portabilidades Concluídas DMV &divide; Ativações Reais) &times; 100</code>.
                 </div>
                 <div class="guide-step-item">
-                    <b>Os 4 Gatilhos & Aceleradores:</b><br>
-                    &bull; <b>Gatilho 1 (Trava Eficiência):</b> Exige <b>% Global &ge; 80,0%</b> para ser elegível ao prêmio.<br>
-                    &bull; <b>Gatilho 2 (Trava Volume Altas):</b> Exige <b>Proj. Altas &ge; 100,0%</b> para ser elegível ao prêmio.<br>
+                    <b>Os 4 Gatilhos &amp; Aceleradores:</b><br>
+                    &bull; <b>Gatilho 1 (Trava Eficiência):</b> Exige <b>% Global &ge; 80,0%</b> para elegibilidade ao prêmio.<br>
+                    &bull; <b>Gatilho 2 (Trava Volume Altas):</b> Exige <b>Proj. Altas &ge; 100,0%</b> para elegibilidade ao prêmio.<br>
                     &bull; <b>Gatilho 3 (Portabilidade em Dobro = 60%):</b> Se atingir simultaneamente <b>Proj. Altas &ge; 80%</b> <b>E</b> <b>Proj. Ativações &ge; 70%</b>, o peso da Portabilidade dobra de <b>30% para 60%</b> (tag <code>x2</code>).<br>
-                    &bull; <b>Gatilho 4 (Acelerador de Altas):</b> Soma pontos percentuais diretos na Eficiência Global:<br>
-                    &nbsp;&nbsp;&ndash; Altas <code>105,0% a 109,9%</code>: <b>+3 p.p.</b><br>
-                    &nbsp;&nbsp;&ndash; Altas <code>110,0% a 114,9%</code>: <b>+5 p.p.</b><br>
-                    &nbsp;&nbsp;&ndash; Altas <code>&ge; 115,0%</code>: <b>+8 p.p.</b>
+                    &bull; <b>Gatilho 4 (Acelerador de Altas):</b> Soma pontos diretos na Eficiência Global: <code>105–109,9%</code> (<b>+3 p.p.</b>) | <code>110–114,9%</code> (<b>+5 p.p.</b>) | <code>&ge;115%</code> (<b>+8 p.p.</b>).
                 </div>
                 <div class="guide-step-item warn">
-                    <b>Premiações & Regras de Elegibilidade:</b><br>
-                    &bull; <b>RK Agentes (Lojas & PaP Próprio):</b> Os 5 primeiros colocados que cumprirem <b>Gatilho 1 (&ge;80% Global)</b> + <b>Gatilho 2 (&ge;100% Altas)</b> ganham:<br>
-                    &nbsp;&nbsp;<b>1º Lugar:</b> R$ 700,00 &bull; <b>2º Lugar:</b> R$ 600,00 &bull; <b>3º Lugar:</b> R$ 500,00 &bull; <b>4º Lugar:</b> R$ 300,00 &bull; <b>5º Lugar:</b> R$ 100,00.<br>
-                    &bull; <b>RK Líderes:</b> Prêmio único de <b>R$ 600,00</b> para o <b>1º colocado</b> elegível (Gatilho 1 + Gatilho 2).<br>
-                    &bull; <b>RK Bko:</b> Mede eficiência operacional de instalação (<code>Instaladas &divide; Propostas</code>).<br>
-                    &bull; <b>Simulador (Aba 9):</b> Sessão isolada por usuário para simular quanto falta em Altas, Ativações ou Portabilidade para destravar gatilhos e subir no ranking.
+                    <b>Premiações &amp; RK Bko:</b><br>
+                    &bull; <b>RK Agentes (Lojas &amp; PaP):</b> Top 5 elegíveis (Gatilho 1 + Gatilho 2): <b>1º</b> R$ 700 | <b>2º</b> R$ 600 | <b>3º</b> R$ 500 | <b>4º</b> R$ 300 | <b>5º</b> R$ 100.<br>
+                    &bull; <b>RK Líderes:</b> Prêmio único de <b>R$ 600,00</b> para o <b>1º colocado</b> elegível.<br>
+                    &bull; <b>RK Bko:</b> Mede a eficiência operacional sobre o canal <b>AA</b> (<code>Instaladas AA &divide; Propostas AA</code>).<br>
+                    &bull; <b>Simulador (Aba 9):</b> Sessão individual isolada para simular ganhos de posição e destravamento de gatilhos.
                 </div>
             </div>
         </div>
 
-        <!-- BLOCO 4: RAMPAGEM & PRODUTIVIDADE DIÁRIA -->
-        <div class="guide-section-card green guide-block" data-sec="rampagem">
-            <div class="guide-sec-title"><i class="fa-solid fa-stairs"></i> 4. Premissas de Rampagem (3 Meses) & Régua de Produtividade Diária</div>
-            <div class="guide-grid-2">
-                <div class="guide-step-list">
-                    <div class="guide-step-item">
-                        <b>Como Funciona a Rampagem Automática & Regra do Dia 13:</b><br>
-                        &bull; As metas de <b>Altas e Vendas</b> dos agentes de Lojas e PaP são calculadas dinamicamente: <code>Matriz de Produtividade Diária (abaixo) &times; DU Total do mês</code>.<br>
-                        &bull; O sistema enquadra o colaborador na faixa com base na <b>Data de Admissão</b> e na <b>Regra do Dia 13</b>:<br>
-                        &nbsp;&nbsp;&ndash; <b>Admissão ATÉ o dia 13:</b> O mês de entrada já é considerado o <b>1º Mês</b>.<br>
-                        &nbsp;&nbsp;&ndash; <b>Admissão APÓS o dia 13:</b> O restante do mês atual <b>e</b> todo o mês seguinte contam ambos como o <b>1º Mês</b> (o 2º Mês só inicia no mês subsequente).<br>
-                        &nbsp;&nbsp;&ndash; <b>Arredondamento:</b> Valores fracionados são arredondados automaticamente para cima (&ge;0,5) ou para baixo (&lt;0,5).<br>
-                        &bull; <b>Líderes:</b> As metas dos líderes refletem a <b>Soma das Metas dos Agentes Ativos</b> + a <b>penalidade de Vagas Abertas</b>, tudo em tempo real.<br>
-                        &bull; <b>Projeção (DU Individual):</b> Se o colaborador entrou após o dia <code>01</code>, os <code>DU Corridos</code> dele contam somente a partir da data de admissão para não distorcer o seu atingimento.
-                    </div>
-                </div>
-                <div class="table-wrap">
-                    <table class="guide-tbl">
-                        <thead>
-                            <tr>
-                                <th rowspan="2" style="background:#DCE7F5; color:var(--evo-navy);">Faixa Rampagem</th>
-                                <th rowspan="2" class="grp-sep" style="background:#DCE7F5; color:var(--evo-navy);">% Meta Cheia</th>
-                                <th colspan="2" class="th-vendas-grp grp-sep">VENDAS / DU (Meta Diária)</th>
-                                <th colspan="2" class="th-altas-grp">ALTAS / DU (Meta Diária)</th>
-                            </tr>
-                            <tr>
-                                <th class="th-vendas-sub">PaP Próprio</th>
-                                <th class="th-vendas-sub grp-sep">AR (Lojas)</th>
-                                <th class="th-altas-sub">PaP Próprio</th>
-                                <th class="th-altas-sub">AR (Lojas)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td><b>1º Mês (Admissão)</b></td><td class="grp-sep"><b>40%</b></td><td>0,31</td><td class="grp-sep">0,27</td><td>0,26</td><td>0,23</td></tr>
-                            <tr><td><b>2º Mês</b></td><td class="grp-sep"><b>70%</b></td><td>0,54</td><td class="grp-sep">0,47</td><td>0,46</td><td>0,40</td></tr>
-                            <tr class="row-sub"><td><b>3º+ Mês (Cheia)</b></td><td class="grp-sep"><b>100%</b></td><td><b>0,77</b></td><td class="grp-sep"><b>0,67</b></td><td><b>0,65</b></td><td><b>0,57</b></td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- BLOCO 5: GLOSSÁRIO COMPLETO DE TERMOS, SIGLAS E ABAS -->
         <div class="guide-section-card guide-block" data-sec="glossario">
-            <div class="guide-sec-title"><i class="fa-solid fa-spell-check"></i> 5. Glossário Completo de Indicadores, Siglas & Estrutura das Abas</div>
+            <div class="guide-sec-title"><i class="fa-solid fa-spell-check"></i> 3. Glossário Completo de Indicadores, Siglas &amp; Estrutura das Abas</div>
             <div class="guide-grid-3">
                 <div class="guide-glossary-item">
-                    <div class="guide-glossary-term"><span>DU Total / DU Corridos / Fator DU</span><span class="badge badge-cyan">Calendário</span></div>
-                    <b>DU Total:</b> Total de dias úteis do mês (Seg–Sex = <code>1,0</code>; Sáb = <code>0,5</code>; Dom/Feriado = <code>0</code>).<br>
-                    <b>DU Corridos:</b> Dias úteis já transcorridos até a última data importada na base.<br>
-                    <b>Fator DU:</b> <code>DU Total &divide; DU Corridos</code> (multiplicador de tendência).
+                    <div class="guide-glossary-term"><span>DU Total / DU Corridos / Fator DU</span><span class="badge badge-cyan">Calendário D-1</span></div>
+                    <b>DU Total:</b> Dias úteis do mês (Seg–Sex = <code>1,0</code>; Sáb = <code>0,5</code>; Dom/Feriado = <code>0</code>).<br>
+                    <b>DU Corridos:</b> Dias úteis transcorridos até a última data da base D-1.<br>
+                    <b>Fator DU:</b> <code>DU Total &divide; DU Corridos</code> (multiplicador linear de tendência).
                 </div>
                 <div class="guide-glossary-item">
-                    <div class="guide-glossary-term"><span>Vendas vs. Altas</span><span class="badge badge-cyan">Banda Larga</span></div>
-                    <b>Vendas:</b> Volume bruto de pedidos/propostas imputados no sistema.<br>
+                    <div class="guide-glossary-term"><span>Vendas vs. Altas (Fibra + RN)</span><span class="badge badge-cyan">Banda Larga</span></div>
+                    <b>Vendas:</b> Propostas brutas imputadas (Internet B2C, B2S e Rede Neutra).<br>
                     <b>Altas:</b> Contratos efetivamente instalados e ativos no cliente final.
                 </div>
                 <div class="guide-glossary-item">
                     <div class="guide-glossary-term"><span>Projeção (Proj. / Tendência)</span><span class="badge badge-cyan">Tendência</span></div>
-                    Estimativa de fechamento do mês mantendo o ritmo atual: <code>Realizado &times; Fator DU</code>. Comparada contra o Forecast (<code>% FC</code>) ou Meta (<code>% Proj.</code>).
+                    Estimativa de fechamento mantendo o ritmo atual: <code>Realizado &times; Fator DU</code>.
                 </div>
                 <div class="guide-glossary-item">
                     <div class="guide-glossary-term"><span>Meta vs. FC (Forecast)</span><span class="badge badge-cyan">Orçamento</span></div>
                     <b>Meta:</b> Objetivo original definido na abertura do mês.<br>
-                    <b>FC:</b> Forecast revisado do mês. No Consolidado e Unidades, o atingimento percentual (<code>% FC</code>) é medido sobre o Forecast.
+                    <b>FC:</b> Forecast ativo para acompanhamento diário e atingimento (<code>% FC</code>).
                 </div>
                 <div class="guide-glossary-item">
-                    <div class="guide-glossary-term"><span>Eficiência Operacional (Altas / Vendas)</span><span class="badge badge-good">Conversão</span></div>
-                    Percentual de propostas vendidas que viraram instalação: <code>(Altas &divide; Vendas) &times; 100</code>.<br>
-                    <b>Cores:</b> &lt;85% Vermelho | 85%–89,9% Amarelo | &ge;90% Verde.
+                    <div class="guide-glossary-term"><span>Eficiência Operacional</span><span class="badge badge-good">Conversão</span></div>
+                    Conversão de vendas em instalações/ativações: <code>(Altas &divide; Vendas) &times; 100</code>.<br>
+                    <b>Régua:</b> &lt;85% Vermelho | 85%–89,9% Amarelo | &ge;90% Verde.
                 </div>
                 <div class="guide-glossary-item">
                     <div class="guide-glossary-term"><span>M-1 (Comparativo Mês Anterior)</span><span class="badge badge-cyan">Histórico</span></div>
-                    Variação percentual da <b>Projeção atual</b> comparada ao <b>Realizado fechado do mês anterior</b>: <code>((Projeção &divide; M-1) - 1) &times; 100</code>.
+                    Evolução da <b>Projeção atual</b> frente ao <b>Realizado fechado do mês anterior</b>: <code>((Projeção &divide; M-1) - 1) &times; 100</code>.
                 </div>
                 <div class="guide-glossary-item">
                     <div class="guide-glossary-term"><span>Canais Presenciais vs. Remotos</span><span class="badge badge-cyan">Estrutura</span></div>
-                    <b>Presenciais:</b> <code>Lojas</code> (Unidades/AR), <code>PaP</code> (Agentes Próprios) e <code>AA</code> (Parceiros Terceiros).<br>
-                    <b>Remotos:</b> <code>Inside Sales</code> (Televendas) e <code>Digital</code> (Terceiros Digitais).
+                    <b>Presenciais:</b> <code>Lojas</code> (Unidades/AR), <code>PaP</code> (Próprio) e <code>AA</code> (Terceiros).<br>
+                    <b>Remotos:</b> <code>Inside Sales</code> e <code>Digital</code>.
                 </div>
                 <div class="guide-glossary-item">
-                    <div class="guide-glossary-term"><span>Meta Dia & Sábado (Painel Diário)</span><span class="badge badge-cyan">Ritmo</span></div>
-                    <code>Meta Dia = Meta Canal &divide; DU Total</code>. De Seg a Sex exige <code>100%</code> da Meta Dia; aos <b>Sábados exige 50% (0,5x)</b> da Meta Dia.
+                    <div class="guide-glossary-term"><span>Meta Dia &amp; Sábado (Painel Diário)</span><span class="badge badge-cyan">Ritmo</span></div>
+                    <code>Meta Dia = FC Canal &divide; DU Total</code>. Seg–Sex exige <code>100%</code>; Sábados exigem <code>50% (0,5x)</code>.
                 </div>
                 <div class="guide-glossary-item">
-                    <div class="guide-glossary-term"><span>Mapa das 11 Abas do Painel</span><span class="badge badge-gold">Navegação</span></div>
-                    <b>1. Consolidado:</b> Visão executiva e gráficos.<br>
-                    <b>2. Diário:</b> Ritmo dia a dia por canal.<br>
-                    <b>3. Unidades:</b> Performance por praça (GRS, IAQ, SPO, etc.).<br>
-                    <b>4. Canais & Vendedores:</b> Individual, AA e Produtividade/Rampagem.<br>
-                    <b>5. Painel Móvel:</b> Vendas e Ativações Móvel.<br>
-                    <b>6–8. RKs:</b> Agentes, Líderes e Bko.<br>
-                    <b>9. Simulador:</b> Projeção individual de pontos.<br>
-                    <b>10. Atualizar Dados:</b> Gestão (restrito).<br>
-                    <b>11. Guia & Glossário:</b> Este manual.
+                    <div class="guide-glossary-term"><span>Mapa Geral das Abas</span><span class="badge badge-gold">Navegação</span></div>
+                    <b>1. Consolidado</b> &bull; <b>2. Diário</b> &bull; <b>3. Unidades</b> &bull; <b>4. Canais &amp; Vendedores</b> &bull; <b>5. Painel Móvel</b> &bull; <b>6. Produtos</b> &bull; <b>7–9. RKs (Agentes, Líderes, Bko)</b> &bull; <b>10. Simulador</b> &bull; <b>11. Metas (Restrito)</b> &bull; <b>12. Atualizar Dados (Restrito)</b> &bull; <b>13. Guia &amp; Glossário</b>.
                 </div>
             </div>
         </div>
     </section>
-
 </main>
 
 <!-- MODAL TABELA DE OFERTAS & PREÇOS MÓVEL (OPÇÃO 1) -->
@@ -4977,6 +4997,7 @@ gap: 0.75rem;
             if (cached.unitsHist) STATE.unitsHist = cached.unitsHist;
             if (cached.movelHist) STATE.movelHist = cached.movelHist;
             if (cached.movelUnitsHist) STATE.movelUnitsHist = cached.movelUnitsHist;
+            if (cached.metasNext && cached.metasNext.byReg) STATE.metasNext = cached.metasNext;
             if (cached.movelSellerHist) STATE.movelSellerHist = cached.movelSellerHist;
             if (cached.sellerHist) STATE.sellerHist = cached.sellerHist;
             if (cached.churn) STATE.churn = cached.churn;
@@ -5245,12 +5266,104 @@ gap: 0.75rem;
     const INITIAL_MOVEL_DET = JSON.parse(JSON.stringify(STATE.movelDet || {}));
     const INITIAL_MOVEL_CATALOG = JSON.parse(JSON.stringify((STATE.config && STATE.config.movelCatalog) || {}));
     const INITIAL_MOVEL_EMBEDDED = JSON.parse(JSON.stringify(STATE.movel || []));
+    const INITIAL_DIGITAL_MAP = JSON.parse(JSON.stringify((STATE.config && STATE.config.digitalMap) || {}));
+    const INITIAL_DIGITAL_METAS = JSON.parse(JSON.stringify((STATE.config && STATE.config.digitalMetas) || {}));
+    const INITIAL_BKO_CONFIG = JSON.parse(JSON.stringify((STATE.config && STATE.config.bkoConfig) || {}));
+    const INITIAL_HIST_YM = JSON.parse(JSON.stringify((STATE.config && STATE.config.histYm) || ['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10']));
+    const INITIAL_FERIADOS = JSON.parse(JSON.stringify((STATE.config && STATE.config.feriados) || []));
+    const INITIAL_METAS_NEXT = JSON.parse(JSON.stringify(STATE.metasNext || {}));
     const ALL_REGIONS = ['CO', 'RJ', 'RS', 'SP'];
+
+    function mergeSellerHistTreeFromInitial(targetTree, initTree) {
+        let changed = false;
+        if (!initTree || typeof initTree !== 'object') return false;
+        Object.keys(initTree).forEach(reg => {
+            if (!targetTree[reg]) { targetTree[reg] = {}; changed = true; }
+            const initReg = initTree[reg] || {};
+            Object.keys(initReg).forEach(ch => {
+                const initCh = initReg[ch];
+                if (!initCh || !initCh.byKey) return;
+                if (!targetTree[reg][ch]) {
+                    targetTree[reg][ch] = JSON.parse(JSON.stringify(initCh));
+                    changed = true;
+                    return;
+                }
+                if (!targetTree[reg][ch].byKey) {
+                    targetTree[reg][ch].byKey = {};
+                    changed = true;
+                }
+                const dstMap = targetTree[reg][ch].byKey;
+                Object.keys(initCh.byKey).forEach(sk => {
+                    const baseRec = initCh.byKey[sk];
+                    const curRec = dstMap[sk];
+                    if (!curRec) {
+                        dstMap[sk] = JSON.parse(JSON.stringify(baseRec));
+                        changed = true;
+                    } else {
+                        ['vHist', 'aHist'].forEach(f => {
+                            const bArr = Array.isArray(baseRec[f]) ? baseRec[f] : [];
+                            if (!Array.isArray(curRec[f])) {
+                                curRec[f] = [...bArr];
+                                changed = true;
+                            } else {
+                                for (let i = 0; i < bArr.length; i++) {
+                                    const bVal = bArr[i];
+                                    const cVal = curRec[f][i];
+                                    if ((cVal === null || cVal === undefined || (cVal === 0 && Number(bVal) > 0 && curRec[f].slice(0, bArr.length).every(x => !x))) && bVal !== null && bVal !== undefined) {
+                                        curRec[f][i] = bVal;
+                                        changed = true;
+                                    }
+                                }
+                            }
+                        });
+                    }
+                });
+            });
+        });
+        return changed;
+    }
 
     function mergeEmbeddedHistDefaults() {
         let updated = false;
         const blChs = ['Inside Sales', 'Digital', 'Lojas', 'PaP', 'AA'];
         const mvChs = ['Inside Sales', 'Digital', 'Lojas', 'PaP', 'AA', 'Fidelização', 'Venda Direta'];
+
+        // 0. Remove stubs antigos de Inside Sales Inativo que bloqueavam multi-regional e garante feriados 2026-2027 + histYm
+        if (Array.isArray(STATE.agents)) {
+            const beforeLen = STATE.agents.length;
+            STATE.agents = STATE.agents.filter(a => !(a && a[4] === 'Inside Sales' && a[7] === 'Inativo'));
+            if (STATE.agents.length !== beforeLen) updated = true;
+        }
+        if (STATE.config) {
+            if (!Array.isArray(STATE.config.feriados)) STATE.config.feriados = [];
+            INITIAL_FERIADOS.forEach(fd => {
+                if (!STATE.config.feriados.includes(fd)) { STATE.config.feriados.push(fd); updated = true; }
+            });
+            if (!Array.isArray(STATE.config.histYm) || STATE.config.histYm.length === 0) {
+                const refLen = (STATE.historico && STATE.historico.SP && Array.isArray(STATE.historico.SP.meses)) ? STATE.historico.SP.meses.length : INITIAL_HIST_YM.length;
+                STATE.config.histYm = INITIAL_HIST_YM.slice(0, refLen);
+                while (STATE.config.histYm.length < refLen) {
+                    const lastYm = STATE.config.histYm[STATE.config.histYm.length - 1] || '2026-10';
+                    const [ly, lm] = lastYm.split('-').map(Number);
+                    const nd = new Date(ly, lm, 1);
+                    STATE.config.histYm.push(`${nd.getFullYear()}-${String(nd.getMonth() + 1).padStart(2, '0')}`);
+                }
+                updated = true;
+            }
+            if (!STATE.config.digitalMap || Object.keys(STATE.config.digitalMap).length === 0) {
+                STATE.config.digitalMap = JSON.parse(JSON.stringify(INITIAL_DIGITAL_MAP));
+                updated = true;
+            }
+            if (!STATE.config.digitalMetas || Object.keys(STATE.config.digitalMetas).length === 0) {
+                STATE.config.digitalMetas = JSON.parse(JSON.stringify(INITIAL_DIGITAL_METAS));
+                updated = true;
+            }
+            if (!STATE.config.bkoConfig || !STATE.config.bkoConfig.byAgent) {
+                STATE.config.bkoConfig = JSON.parse(JSON.stringify(INITIAL_BKO_CONFIG));
+                updated = true;
+            }
+        }
+
         ALL_REGIONS.forEach(r => {
             const initH = INITIAL_HISTORICO[r];
             if (initH && STATE.historico && STATE.historico[r]) {
@@ -5263,7 +5376,6 @@ gap: 0.75rem;
                     STATE.historico[r].realAltasHist   = [...(initH.realAltasHist || [])];
                     updated = true;
                 }
-                // Popula histórico mensal por canal (Jan-Out) para CO/RS/RJ caso esteja zerado na nuvem/cache
                 const initChSum = blChs.reduce((s, c) => s + ((initH.vendas && initH.vendas[c]) ? initH.vendas[c].reduce((a, b) => a + (Number(b) || 0), 0) : 0), 0);
                 const curChSum  = blChs.reduce((s, c) => s + ((STATE.historico[r].vendas && STATE.historico[r].vendas[c]) ? STATE.historico[r].vendas[c].reduce((a, b) => a + (Number(b) || 0), 0) : 0), 0);
                 if (initChSum > 0 && curChSum === 0) {
@@ -5279,7 +5391,6 @@ gap: 0.75rem;
                     });
                     updated = true;
                 }
-                // Corrige metas de Agosto/2026 (índice 7) de CO e RS caso ainda estejam com o valor duplicado antigo
                 if (r === 'CO' && Array.isArray(STATE.historico.CO.metasAltasHist) && STATE.historico.CO.metasAltasHist[7] === 8796) {
                     STATE.historico.CO.metasAltasHist[7] = 4400;
                     STATE.historico.CO.metasVendasHist[7] = 5116.51;
@@ -5290,7 +5401,6 @@ gap: 0.75rem;
                     STATE.historico.RS.metasVendasHist[7] = 2953.4;
                     updated = true;
                 }
-                // Popula metas por canal de Nov/2026 para CO e RS se zeradas, e atualiza RJ se ainda estiver na base antiga (511)
                 if (initH.metasNov && STATE.historico[r].metasNov) {
                     const curChAltas = Object.values(STATE.historico[r].metasNov.altas || {}).reduce((a, b) => a + (Number(b) || 0), 0);
                     const isOldRj = (r === 'RJ' && Number(STATE.historico.RJ.metasNov.altas && STATE.historico.RJ.metasNov.altas['Inside Sales']) === 511);
@@ -5307,7 +5417,8 @@ gap: 0.75rem;
                     updated = true;
                 }
             }
-            // Popula histórico de Unidades BL (Jan-Out) para CO/RS/RJ caso ainda vazio na nuvem/cache
+
+            // Unidades BL (Jan-Out) + semeação de metas inteiras caso CO/RJ/RS ainda estejam zeradas ou SP tenha decimais antigos
             if (INITIAL_UNITS_HIST && INITIAL_UNITS_HIST[r] && Object.keys(INITIAL_UNITS_HIST[r]).length > 0) {
                 if (!STATE.unitsHist) STATE.unitsHist = { unitOrder: {} };
                 if (!STATE.unitsHist[r] || Object.keys(STATE.unitsHist[r]).length === 0) {
@@ -5315,9 +5426,56 @@ gap: 0.75rem;
                     if (!STATE.unitsHist.unitOrder) STATE.unitsHist.unitOrder = {};
                     STATE.unitsHist.unitOrder[r] = [...((INITIAL_UNITS_HIST.unitOrder && INITIAL_UNITS_HIST.unitOrder[r]) || Object.keys(INITIAL_UNITS_HIST[r]))];
                     updated = true;
+                } else {
+                    const curRegUMetaSum = Object.values(STATE.unitsHist[r]).reduce((s, uo) => s + Number((uo && uo.Geral && uo.Geral.A_Meta) || 0), 0);
+                    const initRegUMetaSum = Object.values(INITIAL_UNITS_HIST[r]).reduce((s, uo) => s + Number((uo && uo.Geral && uo.Geral.A_Meta) || 0), 0);
+                    const isNov26Cur = String((STATE.config && STATE.config.mesVigente) || '').toUpperCase().startsWith('NOV');
+                    if (isNov26Cur && curRegUMetaSum === 0 && initRegUMetaSum > 0) {
+                        Object.keys(INITIAL_UNITS_HIST[r]).forEach(uk => {
+                            if (!STATE.unitsHist[r][uk]) {
+                                STATE.unitsHist[r][uk] = JSON.parse(JSON.stringify(INITIAL_UNITS_HIST[r][uk]));
+                            } else {
+                                const ig = INITIAL_UNITS_HIST[r][uk].Geral || {};
+                                STATE.unitsHist[r][uk].Geral.V_Meta = ig.V_Meta || 0;
+                                STATE.unitsHist[r][uk].Geral.V_FC   = ig.V_FC || 0;
+                                STATE.unitsHist[r][uk].Geral.A_Meta = ig.A_Meta || 0;
+                                STATE.unitsHist[r][uk].Geral.A_FC   = ig.A_FC || 0;
+                                Object.entries(INITIAL_UNITS_HIST[r][uk].Canais || {}).forEach(([ck, icn]) => {
+                                    if (!STATE.unitsHist[r][uk].Canais[ck]) STATE.unitsHist[r][uk].Canais[ck] = JSON.parse(JSON.stringify(icn));
+                                    else {
+                                        STATE.unitsHist[r][uk].Canais[ck].V_Meta = icn.V_Meta || 0;
+                                        STATE.unitsHist[r][uk].Canais[ck].V_FC   = icn.V_FC || 0;
+                                        STATE.unitsHist[r][uk].Canais[ck].A_Meta = icn.A_Meta || 0;
+                                        STATE.unitsHist[r][uk].Canais[ck].A_FC   = icn.A_FC || 0;
+                                    }
+                                });
+                            }
+                        });
+                        updated = true;
+                    }
+                    // Arredonda decimais legados (ex: 190.8 -> 191, 321.348 -> 321) para evitar falsos alertas vermelhos
+                    Object.values(STATE.unitsHist[r]).forEach(uo => {
+                        if (!uo || !uo.Geral) return;
+                        ['V_Meta', 'A_Meta', 'V_FC', 'A_FC'].forEach(fk => {
+                            if (uo.Geral[fk] !== undefined) {
+                                const rv = Math.round(Number(uo.Geral[fk]) || 0);
+                                if (uo.Geral[fk] !== rv) { uo.Geral[fk] = rv; updated = true; }
+                            }
+                        });
+                        Object.values(uo.Canais || {}).forEach(cn => {
+                            if (!cn) return;
+                            ['V_Meta', 'A_Meta', 'V_FC', 'A_FC'].forEach(fk => {
+                                if (cn[fk] !== undefined) {
+                                    const rv = Math.round(Number(cn[fk]) || 0);
+                                    if (cn[fk] !== rv) { cn[fk] = rv; updated = true; }
+                                }
+                            });
+                        });
+                    });
                 }
             }
-            // Popula histórico Móvel por canal (Jan-Out) para CO/RS/RJ caso esteja zerado na nuvem/cache
+
+            // Móvel por canal (Jan-Out)
             const initMv = INITIAL_MOVEL_HIST[r];
             if (initMv && STATE.movelHist && STATE.movelHist[r]) {
                 const initMvSum = Array.isArray(initMv.realVendasHist) ? initMv.realVendasHist.reduce((a, b) => a + (Number(b) || 0), 0) : 0;
@@ -5343,7 +5501,8 @@ gap: 0.75rem;
                     updated = true;
                 }
             }
-            // Popula histórico de Unidades Móvel (Jan-Out) para CO/RS/RJ caso ainda vazio na nuvem/cache
+
+            // Unidades Móvel (Jan-Out)
             if (INITIAL_MOVEL_UNITS_HIST && INITIAL_MOVEL_UNITS_HIST[r] && Object.keys(INITIAL_MOVEL_UNITS_HIST[r]).length > 0) {
                 if (!STATE.movelUnitsHist) STATE.movelUnitsHist = { unitOrder: {} };
                 if (!STATE.movelUnitsHist[r] || Object.keys(STATE.movelUnitsHist[r]).length === 0) {
@@ -5351,10 +5510,40 @@ gap: 0.75rem;
                     if (!STATE.movelUnitsHist.unitOrder) STATE.movelUnitsHist.unitOrder = {};
                     STATE.movelUnitsHist.unitOrder[r] = [...((INITIAL_MOVEL_UNITS_HIST.unitOrder && INITIAL_MOVEL_UNITS_HIST.unitOrder[r]) || Object.keys(INITIAL_MOVEL_UNITS_HIST[r]))];
                     updated = true;
+                } else {
+                    Object.values(STATE.movelUnitsHist[r]).forEach(uo => {
+                        if (!uo || !uo.Geral) return;
+                        ['V_Meta', 'A_Meta', 'V_FC', 'A_FC'].forEach(fk => {
+                            const baseV = fk.startsWith('V') ? Number(uo.Geral.V_Meta || 0) : Number(uo.Geral.A_Meta || 0);
+                            const rv = Math.round(Number(uo.Geral[fk] != null ? uo.Geral[fk] : baseV) || 0);
+                            if (uo.Geral[fk] !== rv) { uo.Geral[fk] = rv; updated = true; }
+                        });
+                        Object.values(uo.Canais || {}).forEach(cn => {
+                            if (!cn) return;
+                            ['V_Meta', 'A_Meta', 'V_FC', 'A_FC'].forEach(fk => {
+                                const baseV = fk.startsWith('V') ? Number(cn.V_Meta || 0) : Number(cn.A_Meta || 0);
+                                const rv = Math.round(Number(cn[fk] != null ? cn[fk] : baseV) || 0);
+                                if (cn[fk] !== rv) { cn[fk] = rv; updated = true; }
+                            });
+                        });
+                    });
                 }
             }
         });
-                if ((!STATE.produtos || !Array.isArray(STATE.produtos.rows) || STATE.produtos.rows.length === 0) && INITIAL_PRODUTOS && Array.isArray(INITIAL_PRODUTOS.rows) && INITIAL_PRODUTOS.rows.length > 0) {
+
+        // Mescla profunda de sellerHist e movelSellerHist (garante histórico Jan-Out de IS e Digital mesmo sobre cache/nuvem anterior!)
+        if (!STATE.sellerHist) STATE.sellerHist = {};
+        if (mergeSellerHistTreeFromInitial(STATE.sellerHist, INITIAL_SELLER_HIST)) updated = true;
+
+        if (!STATE.movelSellerHist) STATE.movelSellerHist = {};
+        if (mergeSellerHistTreeFromInitial(STATE.movelSellerHist, INITIAL_MOVEL_SELLER_HIST)) updated = true;
+
+        if ((!STATE.metasNext || !STATE.metasNext.byReg || Object.keys(STATE.metasNext.byReg).length === 0) && INITIAL_METAS_NEXT && INITIAL_METAS_NEXT.byReg) {
+            STATE.metasNext = JSON.parse(JSON.stringify(INITIAL_METAS_NEXT));
+            updated = true;
+        }
+
+        if ((!STATE.produtos || !Array.isArray(STATE.produtos.rows) || STATE.produtos.rows.length === 0) && INITIAL_PRODUTOS && Array.isArray(INITIAL_PRODUTOS.rows) && INITIAL_PRODUTOS.rows.length > 0) {
             STATE.produtos = JSON.parse(JSON.stringify(INITIAL_PRODUTOS));
             updated = true;
         }
@@ -5694,6 +5883,11 @@ gap: 0.75rem;
         return 'badge-good';
     }
 
+    function formatLocalIsoDate(dObj) {
+        const p2 = n => String(n).padStart(2, '0');
+        return `${dObj.getFullYear()}-${p2(dObj.getMonth() + 1)}-${p2(dObj.getDate())}`;
+    }
+
     function computeBusinessDays() {
         const dtIniStr = STATE.config.dtInicial || '2026-11-01';
         const duTotal = Number(STATE.config.duTotal) || 21;
@@ -5702,12 +5896,27 @@ gap: 0.75rem;
         const start = new Date(parts[0], parts[1] - 1, parts[2]);
         const endMonth = new Date(parts[0], parts[1], 0);
 
+        if (typeof auditClosedMonthActive !== 'undefined' && auditClosedMonthActive) {
+            return {
+                duTotal,
+                duCorridos: duTotal,
+                fator: 1,
+                endMonth,
+                maxDayNum: endMonth.getDate(),
+                isBdOutdatedForToday: false,
+                maxBlDateBr: `${String(endMonth.getDate()).padStart(2, '0')}/${String(endMonth.getMonth() + 1).padStart(2, '0')}`,
+                bdDuCorridos: duTotal,
+                bdFator: 1
+            };
+        }
+
         let maxDataDate = null;
         let maxDayNum = 0;
+        const ymCur = dtIniStr.slice(0, 7);
         const allData = (STATE.bl || []).concat(STATE.movel || []);
         allData.forEach(r => {
-            if (r[0] && r[0].startsWith(dtIniStr.slice(0, 7))) {
-                const p = r[0].split('-').map(Number);
+            if (r && r[0] && String(r[0]).startsWith(ymCur)) {
+                const p = String(r[0]).slice(0, 10).split('-').map(Number);
                 const d = new Date(p[0], p[1] - 1, p[2]);
                 if (!maxDataDate || d > maxDataDate) {
                     maxDataDate = d;
@@ -5718,7 +5927,7 @@ gap: 0.75rem;
 
         const yesterday = new Date();
         yesterday.setDate(yesterday.getDate() - 1);
-        yesterday.setHours(0,0,0,0);
+        yesterday.setHours(0, 0, 0, 0);
         let refDate = maxDataDate || yesterday;
         if (refDate > endMonth) refDate = endMonth;
         if (refDate < start) refDate = start;
@@ -5728,7 +5937,7 @@ gap: 0.75rem;
         let cur = new Date(start);
         while (cur <= refDate) {
             const dow = cur.getDay();
-            const iso = cur.toISOString().slice(0, 10);
+            const iso = formatLocalIsoDate(cur);
             if (!holidays.has(iso)) {
                 if (dow !== 0 && dow !== 6) duCorridos += 1;
                 else if (dow === 6) duCorridos += 0.5;
@@ -5736,12 +5945,12 @@ gap: 0.75rem;
             cur.setDate(cur.getDate() + 1);
         }
 
-        duCorridos = Math.min(duTotal, Math.max(1, duCorridos));
+        duCorridos = Math.min(duTotal, Math.max(0.5, duCorridos));
 
         let maxBlDateStr = '';
         let maxBlDateObj = null;
         (STATE.bl || []).forEach(r => {
-            if (r && r[0] && String(r[0]).startsWith(dtIniStr.slice(0, 7))) {
+            if (r && r[0] && String(r[0]).startsWith(ymCur)) {
                 const ds = String(r[0]).slice(0, 10);
                 if (!maxBlDateStr || ds > maxBlDateStr) maxBlDateStr = ds;
             }
@@ -5755,14 +5964,14 @@ gap: 0.75rem;
             const bLimit = maxBlDateObj > endMonth ? endMonth : maxBlDateObj;
             while (bCur <= bLimit) {
                 const dow = bCur.getDay();
-                const iso = bCur.toISOString().slice(0, 10);
+                const iso = formatLocalIsoDate(bCur);
                 if (!holidays.has(iso)) {
                     if (dow !== 0 && dow !== 6) bDu += 1;
                     else if (dow === 6) bDu += 0.5;
                 }
                 bCur.setDate(bCur.getDate() + 1);
             }
-            bdDuCorridos = Math.min(duTotal, Math.max(1, bDu));
+            bdDuCorridos = Math.min(duTotal, Math.max(0.5, bDu));
         }
 
         const todayNow = new Date();
@@ -5947,11 +6156,9 @@ gap: 0.75rem;
             safeRenderFn(renderRankings);
             dirtyPanels.delete(6); dirtyPanels.delete(7); dirtyPanels.delete(8);
         }
-        else if (n === 9 || n === 10 || n === 13) {
-            safeRenderFn(renderAdminAndSim);
-            safeRenderFn(renderMetasPanel);
-            dirtyPanels.delete(9); dirtyPanels.delete(10); dirtyPanels.delete(13);
-        }
+        else if (n === 9) { safeRenderFn(renderSimuladorOnly); dirtyPanels.delete(9); }
+        else if (n === 10) { safeRenderFn(renderP10AdminOnly); dirtyPanels.delete(10); }
+        else if (n === 13) { safeRenderFn(renderMetasPanel); dirtyPanels.delete(13); }
     }
 
     function updateHeaderIndicatorsFast() {
@@ -6093,10 +6300,10 @@ gap: 0.75rem;
         const targetEl = document.getElementById('p' + activePanelIdx);
         if (targetEl) targetEl.classList.add('active');
         syncHeaderContextualControls(activePanelIdx);
-        if (dirtyPanels.has(activePanelIdx) || activePanelIdx === 1 || activePanelIdx === 3 || activePanelIdx === 5 || activePanelIdx === 9 || activePanelIdx === 10 || activePanelIdx === 12) {
+        if (dirtyPanels.has(activePanelIdx) || activePanelIdx === 1 || activePanelIdx === 3 || activePanelIdx === 5 || activePanelIdx === 9 || activePanelIdx === 10 || activePanelIdx === 12 || activePanelIdx === 13) {
             renderPanelByIdx(activePanelIdx);
         }
-        if (activePanelIdx === 10) refreshQuadrantUpdateBadges();
+        if (activePanelIdx === 10) { refreshQuadrantUpdateBadges(); if (adminUnlocked) loadAccessLogsForDate().catch(() => {}); }
         if (window.innerWidth > 960 && activePanelIdx !== 10 && activePanelIdx !== 11) { try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); } }
         syncAdaptiveViewportMetrics(true);
         setTimeout(() => window.dispatchEvent(new Event('resize')), 20);
@@ -7999,7 +8206,7 @@ gap: 0.75rem;
         let cur = new Date(start);
         while (cur <= refDate) {
             const dow = cur.getDay();
-            const iso = cur.toISOString().slice(0, 10);
+            const iso = formatLocalIsoDate(cur);
             if (!holidays.has(iso)) {
                 if (dow !== 0 && dow !== 6) duAg += 1;
                 else if (dow === 6) duAg += 0.5;
@@ -8286,6 +8493,38 @@ gap: 0.75rem;
         document.getElementById('p4-sellers-table').innerHTML = h;
     }
 
+    function resolveDigitalPartnerName(rawForn) {
+        const rawUp = String(rawForn || '').toUpperCase().trim();
+        const normF = normName(rawUp);
+        if (!rawUp || normF === 'NAO IDENTIFICADO' || normF === 'N IDENTIFICADO' || normF.startsWith('INSIDE ')) {
+            return 'Ñ Identificado';
+        }
+        const dMap = (STATE.config && STATE.config.digitalMap) || {};
+        if (dMap[rawUp]) return dMap[rawUp];
+        const hitK = Object.keys(dMap).find(k => normName(k) === normF);
+        if (hitK) return dMap[hitK];
+        if (normF.includes('MUNDIALE')) return 'MUNDIALE';
+        if (normF.includes('JOY')) return 'JOY TELECOM';
+        return rawUp;
+    }
+
+    function resolveHistEntryBySellerKey(byKeyMap, rawKeyNorm) {
+        if (!byKeyMap || !rawKeyNorm) return null;
+        if (byKeyMap[rawKeyNorm]) return byKeyMap[rawKeyNorm];
+        const parts = rawKeyNorm.split(' ').filter(Boolean);
+        if (parts.length >= 2) {
+            const f = parts[0], l = parts[parts.length - 1];
+            const keys = Object.keys(byKeyMap);
+            for (let i = 0; i < keys.length; i++) {
+                const hk = keys[i];
+                if (hk.startsWith(rawKeyNorm + ' ') || rawKeyNorm.startsWith(hk + ' ')) return byKeyMap[hk];
+                const hp = hk.split(' ').filter(Boolean);
+                if (hp.length >= 2 && hp[0] === f && hp[hp.length - 1] === l) return byKeyMap[hk];
+            }
+        }
+        return null;
+    }
+
     function renderCanaisPanel() {
         const { du, blReg, realVendas, realAltas } = getRegionMetrics();
         const query = normName(document.getElementById('search-seller').value);
@@ -8394,6 +8633,58 @@ gap: 0.75rem;
             };
         }
 
+        // Include Digital Suppliers with Regional Goals & Historical Series
+        if (channelFilter === 'Digital') {
+            const digMetas = (STATE.config && STATE.config.digitalMetas) || {};
+            Object.keys(digMetas).forEach(fantasia => {
+                const info = digMetas[fantasia];
+                const k = normName(fantasia);
+                const hRec = resolveHistEntryBySellerKey(byKeyHist, k) || {};
+                const hasHist = (Array.isArray(hRec.vHist) && hRec.vHist.some(x => x !== null && x > 0)) ||
+                                (Array.isArray(hRec.aHist) && hRec.aHist.some(x => x !== null && x > 0));
+                const regG = getDigitalRegionGoals(info, currentRegion);
+                if (info.status === 'Inativo' && !hasHist && regG.mV === 0 && regG.mA === 0) return;
+                pM[k] = {
+                    key: k,
+                    nome: fantasia,
+                    apelido: fantasia,
+                    un: '-',
+                    ch: 'Digital',
+                    ar: 'Digital',
+                    mV: regG.mV,
+                    mA: regG.mA,
+                    hasHist: hasHist,
+                    v: 0,
+                    a: 0,
+                    vHist: Array.isArray(hRec.vHist) ? hRec.vHist : Array(totalMeses).fill(null),
+                    aHist: Array.isArray(hRec.aHist) ? hRec.aHist : Array(totalMeses).fill(null)
+                };
+            });
+            Object.keys(byKeyHist).forEach(hk => {
+                if (pM[hk]) return;
+                const hRec = byKeyHist[hk];
+                if (!hRec) return;
+                const hasHist = (Array.isArray(hRec.vHist) && hRec.vHist.some(x => x !== null && x > 0)) ||
+                                (Array.isArray(hRec.aHist) && hRec.aHist.some(x => x !== null && x > 0));
+                if (!hasHist) return;
+                pM[hk] = {
+                    key: hk,
+                    nome: hRec.nome || hk,
+                    apelido: hRec.nome || hk,
+                    un: '-',
+                    ch: 'Digital',
+                    ar: 'Digital',
+                    mV: 0,
+                    mA: 0,
+                    hasHist: true,
+                    v: 0,
+                    a: 0,
+                    vHist: Array.isArray(hRec.vHist) ? hRec.vHist : Array(totalMeses).fill(null),
+                    aHist: Array.isArray(hRec.aHist) ? hRec.aHist : Array(totalMeses).fill(null)
+                };
+            });
+        }
+
         // Aggregate current month realized from BD Geral
         blReg.forEach(r => {
             const ch = mapChannel(r[1]).short;
@@ -8412,21 +8703,21 @@ gap: 0.75rem;
                     rawKey = mapped || rawRS;
                 }
             } else if (ch === 'Digital') {
-                rawKey = (r[5] || 'FORNECEDOR DIGITAL').toUpperCase().trim();
+                rawKey = resolveDigitalPartnerName(r[5]);
             } else {
                 rawKey = r[4] || '';
             }
             const k = normName(rawKey);
             if (!k) return;
-            if (ch !== 'AA' && (k === 'NAO IDENTIFICADO' || k === 'N IDENTIFICADO')) return;
+            if (ch !== 'AA' && ch !== 'Digital' && (k === 'NAO IDENTIFICADO' || k === 'N IDENTIFICADO')) return;
             if (!pM[k]) {
-                if (ch === 'PaP' || ch === 'Lojas') return; // Ignora agentes não cadastrados
-                if (ch !== 'Inside Sales') {
+                if (ch === 'PaP' || ch === 'Lojas') return;
+                if (ch !== 'Inside Sales' && ch !== 'Digital') {
                     const isInactive = STATE.agents.some(a => normName(a[0]) === k && a[7] === 'Inativo');
                     if (isInactive) return;
                 }
 
-                const hRec = byKeyHist[k] || {};
+                const hRec = resolveHistEntryBySellerKey(byKeyHist, k) || {};
                 pM[k] = {
                     nome: rawKey.toUpperCase().trim(),
                     apelido: rawKey.trim(),
@@ -8447,8 +8738,11 @@ gap: 0.75rem;
 
         const channelItems = Object.values(pM).filter(i => {
             if (i.ch !== channelFilter) return false;
-            if (channelFilter === 'AA' && i.key !== 'N IDENTIFICADO') {
+            if ((channelFilter === 'AA' || channelFilter === 'Digital') && i.key !== 'N IDENTIFICADO') {
                 return (i.mV > 0 || i.mA > 0 || i.v > 0 || i.a > 0 || i.hasHist);
+            }
+            if (i.key === 'N IDENTIFICADO' && (channelFilter === 'AA' || channelFilter === 'Digital')) {
+                return (i.v > 0 || i.a > 0 || i.hasHist);
             }
             return true;
         });
@@ -9936,7 +10230,7 @@ gap: 0.75rem;
                 const k = normName(a[0]);
                 const kp = k.split(' ').filter(Boolean);
                 pMKeysList.push({ key: k, first: kp[0] || '', last: kp[kp.length - 1] || '' });
-                const hRec = byKeyMvHist[k] || {};
+                const hRec = resolveHistEntryBySellerKey(byKeyMvHist, k) || {};
                 const agMAtiv = Number(a[10]) || 0;
                 const agMVMovel = Math.round((agMAtiv * 1.20) + 1e-9);
                 const pCnt = getAgentPortCount(a, currentRegion);
@@ -9950,8 +10244,9 @@ gap: 0.75rem;
             });
             mvReg.forEach(r => {
                 const mCh = mapMovelChannel(r[1]);
+                if (chTarget === 'Inside Sales' && mCh !== 'Inside Sales') return;
                 let k = normName(r[3]);
-                if (!k) return;
+                if (!k || k === 'NAO IDENTIFICADO' || k === 'N IDENTIFICADO') return;
                 if (!pM[k]) {
                     const rp = k.split(' ').filter(Boolean);
                     if (rp.length >= 2) {
@@ -9963,10 +10258,10 @@ gap: 0.75rem;
                     pM[k].v += Number(r[5]) || 0;
                     pM[k].a += Number(r[6]) || 0;
                 } else {
-                    const knownAg = STATE.agents.find(ag => normName(ag[0]) === k);
-                    if (knownAg) {
+                    const knownAg = STATE.agents.find(ag => normName(ag[0]) === k && ag[2] === currentRegion);
+                    if (knownAg && chTarget !== 'Inside Sales') {
                         if (knownAg[4] === chTarget && knownAg[7] !== 'Inativo') {
-                            const hRec = byKeyMvHist[k] || {};
+                            const hRec = resolveHistEntryBySellerKey(byKeyMvHist, k) || {};
                             const knMAtiv = Number(knownAg[10]) || 0;
                             const knMVMovel = Math.round((knMAtiv * 1.20) + 1e-9);
                             const pCnt = getAgentPortCount(knownAg, currentRegion);
@@ -9979,12 +10274,13 @@ gap: 0.75rem;
                             };
                         }
                     } else if (mCh === chTarget && chTarget !== 'PaP' && chTarget !== 'Lojas') {
-                        const hRec = byKeyMvHist[k] || {};
-                        const sP = portBySellerReg[k];
+                        const hRec = resolveHistEntryBySellerKey(byKeyMvHist, k) || {};
+                        const sP = resolveSellerPortEntry(r[3], currentRegion);
+                        const portChVal = sP ? Number((chTarget === 'Inside Sales' && sP.byCh && sP.byCh['Inside Sales'] != null) ? sP.byCh['Inside Sales'] : (sP.total || 0)) : 0;
                         pM[k] = {
                             key: k, nome: (r[3] || '').toUpperCase().trim(), apelido: (r[3] || '').trim(),
                             un: r[2] || '-', ar: chTarget, mV: 0, mA: 0,
-                            v: Number(r[5]) || 0, a: Number(r[6]) || 0, port: sP ? Number(sP.total || 0) : 0,
+                            v: Number(r[5]) || 0, a: Number(r[6]) || 0, port: portChVal,
                             vHist: Array.isArray(hRec.vHist) ? hRec.vHist : Array(nM).fill(null),
                             aHist: Array.isArray(hRec.aHist) ? hRec.aHist : Array(nM).fill(null)
                         };
@@ -9996,7 +10292,7 @@ gap: 0.75rem;
             Object.keys(aaMetas).forEach(fantasia => {
                 const info = aaMetas[fantasia];
                 const k = normName(fantasia);
-                const hRec = byKeyMvHist[k] || {};
+                const hRec = resolveHistEntryBySellerKey(byKeyMvHist, k) || {};
                 const hasHist = (Array.isArray(hRec.vHist) && hRec.vHist.some(x => x !== null && x > 0)) ||
                                 (Array.isArray(hRec.aHist) && hRec.aHist.some(x => x !== null && x > 0));
                 const regGoals = getAaRegionGoals(info, currentRegion);
@@ -10010,61 +10306,75 @@ gap: 0.75rem;
                     aHist: Array.isArray(hRec.aHist) ? hRec.aHist : Array(nM).fill(null)
                 };
             });
-            if (!pM['N IDENTIFICADO']) {
-                const hRecNId = byKeyMvHist['N IDENTIFICADO'] || {};
-                const sPNId = portBySellerReg['N IDENTIFICADO'];
-                pM['N IDENTIFICADO'] = {
-                    key: 'N IDENTIFICADO', nome: 'Ñ Identificado', apelido: 'Ñ Identificado',
-                    un: '-', ar: 'Parceiro AA', mV: 0, mA: 0, v: 0, a: 0,
-                    port: sPNId ? Number(sPNId.total || 0) : 0,
-                    vHist: Array.isArray(hRecNId.vHist) ? hRecNId.vHist : Array(nM).fill(null),
-                    aHist: Array(nM).fill(null)
-                };
-            }
             mvReg.forEach(r => {
                 if (mapMovelChannel(r[1]) !== 'AA') return;
                 const rawRS = (r[4] || '').toUpperCase().trim();
                 const normRS = normName(rawRS);
-                let rawKey = (!rawRS || normRS === 'NAO IDENTIFICADO' || normRS === 'N IDENTIFICADO')
-                    ? 'Ñ Identificado'
-                    : ((STATE.config.aaMap && STATE.config.aaMap[rawRS]) || rawRS);
-                if (rawKey === rawRS && STATE.config.aaMap) {
-                    const foundAk = Object.keys(STATE.config.aaMap).find(ak => normName(ak) === normRS);
-                    if (foundAk) rawKey = STATE.config.aaMap[foundAk];
+                let rawKey = '';
+                if (!rawRS || normRS === 'NAO IDENTIFICADO' || normRS === 'N IDENTIFICADO') {
+                    rawKey = 'Ñ Identificado';
+                } else {
+                    let mapped = STATE.config.aaMap && STATE.config.aaMap[rawRS];
+                    if (!mapped && STATE.config.aaMap) {
+                        const foundKey = Object.keys(STATE.config.aaMap).find(ak => normName(ak) === normRS);
+                        if (foundKey) mapped = STATE.config.aaMap[foundKey];
+                    }
+                    rawKey = mapped || rawRS;
                 }
                 const k = normName(rawKey);
                 if (!k) return;
                 if (!pM[k]) {
-                    const hRec = byKeyMvHist[k] || {};
+                    const hRec = resolveHistEntryBySellerKey(byKeyMvHist, k) || {};
                     const sP = portBySellerReg[k];
                     pM[k] = {
-                        key: k, nome: rawKey.toUpperCase().trim(), apelido: rawKey.trim(),
-                        un: '-', ar: 'Parceiro AA', mV: 0, mA: 0, hasHist: false, v: 0, a: 0,
-                        port: sP ? Number(sP.total || 0) : 0,
+                        key: k, nome: rawKey, apelido: rawKey, un: '-', ar: 'Parceiro AA',
+                        mV: 0, mA: 0, v: 0, a: 0, port: sP ? Number(sP.total || 0) : 0,
                         vHist: Array.isArray(hRec.vHist) ? hRec.vHist : Array(nM).fill(null),
-                        aHist: Array(nM).fill(null)
+                        aHist: Array.isArray(hRec.aHist) ? hRec.aHist : Array(nM).fill(null)
                     };
                 }
                 pM[k].v += Number(r[5]) || 0;
                 pM[k].a += Number(r[6]) || 0;
             });
         } else if (chTarget === 'Digital') {
+            const digMetas = (STATE.config && STATE.config.digitalMetas) || {};
+            Object.keys(digMetas).forEach(fantasia => {
+                const info = digMetas[fantasia];
+                const k = normName(fantasia);
+                const hRec = resolveHistEntryBySellerKey(byKeyMvHist, k) || {};
+                const hasHist = (Array.isArray(hRec.vHist) && hRec.vHist.some(x => x !== null && x > 0)) ||
+                                (Array.isArray(hRec.aHist) && hRec.aHist.some(x => x !== null && x > 0));
+                const regG = getDigitalRegionGoals(info, currentRegion);
+                if (info.status === 'Inativo' && !hasHist && regG.mVMovel === 0 && regG.mAtiv === 0 && regG.mA === 0) return;
+                pM[k] = {
+                    key: k, nome: fantasia, apelido: fantasia, un: '-', ar: 'Digital',
+                    mV: regG.mVMovel || Math.round(regG.mAtiv * 1.2), mA: regG.mAtiv, hasHist,
+                    v: 0, a: 0, port: 0,
+                    vHist: Array.isArray(hRec.vHist) ? hRec.vHist : Array(nM).fill(null),
+                    aHist: Array.isArray(hRec.aHist) ? hRec.aHist : Array(nM).fill(null)
+                };
+            });
             Object.keys(byKeyMvHist).forEach(hk => {
+                if (pM[hk]) return;
                 const hRec = byKeyMvHist[hk];
+                if (!hRec) return;
+                const hasHist = (Array.isArray(hRec.vHist) && hRec.vHist.some(x => x !== null && x > 0)) ||
+                                (Array.isArray(hRec.aHist) && hRec.aHist.some(x => x !== null && x > 0));
+                if (!hasHist) return;
                 pM[hk] = {
                     key: hk, nome: hRec.nome || hk, apelido: hRec.nome || hk, un: '-', ar: 'Digital',
-                    mV: 0, mA: 0, v: 0, a: 0, port: 0,
+                    mV: 0, mA: 0, hasHist: true, v: 0, a: 0, port: 0,
                     vHist: Array.isArray(hRec.vHist) ? hRec.vHist : Array(nM).fill(null),
                     aHist: Array.isArray(hRec.aHist) ? hRec.aHist : Array(nM).fill(null)
                 };
             });
             mvReg.forEach(r => {
                 if (mapMovelChannel(r[1]) !== 'Digital') return;
-                const rawKey = (r[4] || 'FORNECEDOR DIGITAL').toUpperCase().trim();
+                const rawKey = resolveDigitalPartnerName(r[4]);
                 const k = normName(rawKey);
                 if (!k) return;
                 if (!pM[k]) {
-                    const hRec = byKeyMvHist[k] || {};
+                    const hRec = resolveHistEntryBySellerKey(byKeyMvHist, k) || {};
                     pM[k] = {
                         key: k, nome: rawKey, apelido: rawKey, un: '-', ar: 'Digital',
                         mV: 0, mA: 0, v: 0, a: 0, port: 0,
@@ -10074,6 +10384,10 @@ gap: 0.75rem;
                 }
                 pM[k].v += Number(r[5]) || 0;
                 pM[k].a += Number(r[6]) || 0;
+            });
+            Object.keys(pM).forEach(k => {
+                const it = pM[k];
+                if (k === 'N IDENTIFICADO' && it.v === 0 && it.a === 0 && !it.hasHist) delete pM[k];
             });
         }
 
@@ -11706,6 +12020,25 @@ gap: 0.75rem;
         return idx;
     }
 
+    function resolveHistMonthIndex(ymStr) {
+        if (!ymStr || typeof ymStr !== 'string') return -1;
+        const cleanYm = ymStr.slice(0, 7);
+        const histYmArr = (STATE.config && Array.isArray(STATE.config.histYm)) ? STATE.config.histYm : [];
+        const exactIdx = histYmArr.indexOf(cleanYm);
+        if (exactIdx !== -1) return exactIdx;
+        if (cleanYm.startsWith('2026-')) {
+            const mNum = parseInt(cleanYm.split('-')[1], 10) - 1;
+            const nM = (STATE.historico && STATE.historico.SP && Array.isArray(STATE.historico.SP.meses)) ? STATE.historico.SP.meses.length : 10;
+            if (mNum >= 0 && mNum < nM) return mNum;
+        }
+        return -1;
+    }
+
+    function isClosedMonthLocked(ymStr) {
+        const meta = STATE.config && STATE.config.closedMonthsMeta && STATE.config.closedMonthsMeta[ymStr];
+        return !!(meta && meta.locked);
+    }
+
     function parseProdutosPasteData(rawText) {
         ensureProdutosSkeleton();
         const trimmed = (rawText || '').trim();
@@ -11780,9 +12113,13 @@ gap: 0.75rem;
         }
 
         const isUsSlash = detectSlashDateOrder(rows, [idxDt]);
+        const prevYmPrefix = getPrevMonthYmStr(STATE.config.dtInicial || '2026-11-01');
+        const m1Locked = isClosedMonthLocked(prevYmPrefix);
         const parsedRecords = [];
         const movelCurRows = [];
-        let hasCurRows = false, hasHistRows = false, hasCurMovel = false;
+        const movelM1Rows = [];
+        const touchedHistIdxs = new Set();
+        let hasCurRows = false, hasHistRows = false, hasCurMovel = false, hasM1EarlyDay = false;
 
         const startRow = hasHeader ? 1 : 0;
         for (let i = startRow; i < rows.length; i++) {
@@ -11793,6 +12130,7 @@ gap: 0.75rem;
 
             const dtInfo = parseSmartBiDate(c0, isUsSlash, curYmPrefix);
             if (!dtInfo.ym) continue;
+            if (dtInfo.ym === prevYmPrefix && m1Locked) continue;
 
             const uRaw = String(r[idxUn] || '').trim();
             let reg = idxRg >= 0 ? String(r[idxRg] || '').trim().toUpperCase() : '';
@@ -11818,28 +12156,40 @@ gap: 0.75rem;
             if (v === 0 && a === 0) continue;
 
             const isCur = (dtInfo.ym === curYmPrefix);
+            const hIdx = isCur ? -1 : resolveHistMonthIndex(dtInfo.ym);
             if (isCur) hasCurRows = true;
-            else hasHistRows = true;
-            parsedRecords.push({ ym: dtInfo.ym, isCur, reg, u, ch, grp, prod, v, a });
+            else if (hIdx >= 0 && hIdx < nM) {
+                hasHistRows = true;
+                touchedHistIdxs.add(hIdx);
+            } else {
+                continue;
+            }
+            parsedRecords.push({ ym: dtInfo.ym, isCur, hIdx, reg, u, ch, grp, prod, v, a });
 
-            // BI: COM 1007 (3º quadrante) alimenta 100% das Vendas (col I) e Ativações (col J) Móvel do mês vigente
+            const grSeller = idxGr >= 0 ? String(r[idxGr] || '').toUpperCase().trim() : '';
+            const fornVend = idxFn >= 0 ? String(r[idxFn] || '').toUpperCase().trim() : '';
             if (isMovelGrp && isCur) {
                 hasCurMovel = true;
-                const grSeller = idxGr >= 0 ? String(r[idxGr] || '').toUpperCase().trim() : '';
-                const fornVend = idxFn >= 0 ? String(r[idxFn] || '').toUpperCase().trim() : '';
                 movelCurRows.push([dtInfo.iso || `${curYmPrefix}-01`, chRaw, uRaw || u, grSeller, fornVend, v, a, reg]);
+            } else if (isMovelGrp && dtInfo.ym === prevYmPrefix && !m1Locked) {
+                const isoM1 = dtInfo.iso || `${prevYmPrefix}-01`;
+                const dNum = parseInt(isoM1.slice(8, 10) || '1', 10);
+                if (dNum >= 1 && dNum <= 7) hasM1EarlyDay = true;
+                movelM1Rows.push([isoM1, chRaw, uRaw || u, grSeller, fornVend, v, a, reg]);
             }
         }
 
-        if (parsedRecords.length === 0) return { curCount: 0, histCount: 0, movelCount: 0 };
+        if (parsedRecords.length === 0) return { curCount: 0, histCount: 0, movelCount: 0, m1MovelRows: [] };
 
         const cubeMap = {};
         (pr.rows || []).forEach(er => {
             const k = `${er[0]}|${er[1]}|${er[2]}|${er[3]}|${er[4]}`;
+            const prevVH = Array.from({ length: nM }, (_, ix) => touchedHistIdxs.has(ix) ? 0 : Number((er[5] && er[5][ix]) || 0));
+            const prevAH = Array.from({ length: nM }, (_, ix) => touchedHistIdxs.has(ix) ? 0 : Number((er[6] && er[6][ix]) || 0));
             cubeMap[k] = {
                 ids: [er[0], er[1], er[2], er[3], er[4]],
-                vH: hasHistRows ? Array(nM).fill(0) : [...(er[5] || Array(nM).fill(0))],
-                aH: hasHistRows ? Array(nM).fill(0) : [...(er[6] || Array(nM).fill(0))],
+                vH: prevVH,
+                aH: prevAH,
                 cv: hasCurRows ? 0 : (Number(er[7]) || 0),
                 ca: hasCurRows ? 0 : (Number(er[8]) || 0)
             };
@@ -11860,13 +12210,10 @@ gap: 0.75rem;
                 cubeMap[k].cv += rec.v;
                 cubeMap[k].ca += rec.a;
                 curCnt++;
-            } else {
-                const mNum = parseInt(rec.ym.split('-')[1], 10) - 1;
-                if (mNum >= 0 && mNum < nM) {
-                    cubeMap[k].vH[mNum] += rec.v;
-                    cubeMap[k].aH[mNum] += rec.a;
-                    histCnt++;
-                }
+            } else if (rec.hIdx >= 0 && rec.hIdx < nM) {
+                cubeMap[k].vH[rec.hIdx] += rec.v;
+                cubeMap[k].aH[rec.hIdx] += rec.a;
+                histCnt++;
             }
         });
 
@@ -11877,12 +12224,12 @@ gap: 0.75rem;
         if (hasCurMovel) {
             STATE.movel = movelCurRows;
         }
-        if (hasHistRows) {
+        if (hasHistRows && touchedHistIdxs.size >= 6) {
             syncMovelUnitsHistFromProdutos(true);
         }
 
         pr.lastUpdate = formatNowBrTimestamp();
-        return { curCount: curCnt, histCount: histCnt, movelCount: movelCurRows.length };
+        return { curCount: curCnt, histCount: histCnt, movelCount: movelCurRows.length, m1MovelRows: hasM1EarlyDay ? movelM1Rows : [] };
     }
 
     // =========================================================================
@@ -11951,9 +12298,13 @@ gap: 0.75rem;
         const cDtPort  = findDmvCol(['DATA AGENDAMENTO PORTABILIDADE'], h => h.includes('DATA') && h.includes('PORTABILIDADE'), 25);
 
         const isUsSlash = detectSlashDateOrder(rows, [cDtVenda, cDtPort]);
+        const prevYmPrefix = getPrevMonthYmStr(STATE.config.dtInicial || '2026-11-01');
+        const m1Locked = isClosedMonthLocked(prevYmPrefix);
         const parsedRecs = [];
         const portRecs   = [];
-        let hasCurVenda = false, hasHistVenda = false;
+        const touchedVendaIdxs = new Set();
+        const touchedPortIdxs  = new Set();
+        let hasCurVenda = false, hasHistVenda = false, hasM1EarlyVenda = false;
         let hasCurPort  = false, hasHistPort  = false;
 
         const startIdx = hasHeader ? 1 : 0;
@@ -11983,11 +12334,21 @@ gap: 0.75rem;
             const dvInfo = parseSmartBiDate(dtStr, isUsSlash, '');
             const ymVenda = dvInfo.ym;
 
-            if (ymVenda && ymVenda >= '2026-01') {
+            if (ymVenda && ymVenda >= '2026-01' && !(ymVenda === prevYmPrefix && m1Locked)) {
                 const isCurV = (ymVenda === curYmPrefix);
-                if (isCurV) hasCurVenda = true;
-                else hasHistVenda = true;
-                parsedRecs.push({ ym: ymVenda, isCur: isCurV, reg, u, ch, pac, chip, isAtiv, valPos: valNum > 0 ? valNum : 0, valCnt: valNum > 0 ? 1 : 0 });
+                const hIdxV = isCurV ? -1 : resolveHistMonthIndex(ymVenda);
+                if (isCurV || (hIdxV >= 0 && hIdxV < nM)) {
+                    if (isCurV) hasCurVenda = true;
+                    else {
+                        hasHistVenda = true;
+                        touchedVendaIdxs.add(hIdxV);
+                        if (ymVenda === prevYmPrefix && dvInfo.iso) {
+                            const dN = parseInt(dvInfo.iso.slice(8, 10) || '1', 10);
+                            if (dN >= 1 && dN <= 7) hasM1EarlyVenda = true;
+                        }
+                    }
+                    parsedRecs.push({ ym: ymVenda, isCur: isCurV, hIdx: hIdxV, reg, u, ch, pac, chip, isAtiv, valPos: valNum > 0 ? valNum : 0, valCnt: valNum > 0 ? 1 : 0 });
+                }
             }
 
             const dpInfo = parseSmartBiDate(dtPortRaw, isUsSlash, '');
@@ -11996,15 +12357,17 @@ gap: 0.75rem;
             const isPortDone = stPortNorm.includes('CONCLUID') || /conclu[ií\ufffd]d|concluÃ­d/i.test(stPortRaw);
             const isPortProg = !isPortDone && (/^(PENDENTE|EM CONFLITO|AGUARDANDO ANALISE|ACEITO|SOLICITADO)$/.test(stPortNorm) || /conflito|aguardando|pendente|aceito|solicitado/i.test(stPortNorm));
 
-            // DMV - MÓVEL (4º quadrante) atualiza SOMENTE as Portabilidades (colunas Y e Z) + Mix/Ticket de pacotes Móvel
-            if (isPortDone && ymPort && ymPort >= '2026-01') {
+            if (isPortDone && ymPort && ymPort >= '2026-01' && !(ymPort === prevYmPrefix && m1Locked)) {
                 const isCurP = (ymPort === curYmPrefix);
-                if (isCurP) hasCurPort = true;
-                else hasHistPort = true;
-                portRecs.push({ kind: 'done', ym: ymPort, isCur: isCurP, reg, u, ch, pac, grNorm });
+                const hIdxP = isCurP ? -1 : resolveHistMonthIndex(ymPort);
+                if (isCurP || (hIdxP >= 0 && hIdxP < nM)) {
+                    if (isCurP) hasCurPort = true;
+                    else { hasHistPort = true; touchedPortIdxs.add(hIdxP); }
+                    portRecs.push({ kind: 'done', ym: ymPort, isCur: isCurP, hIdx: hIdxP, reg, u, ch, pac, grNorm });
+                }
             } else if (isPortProg && (ymPort === curYmPrefix || ymVenda === curYmPrefix)) {
                 hasCurPort = true;
-                portRecs.push({ kind: 'prog', ym: curYmPrefix, isCur: true, reg, u, ch, pac, grNorm });
+                portRecs.push({ kind: 'prog', ym: curYmPrefix, isCur: true, hIdx: -1, reg, u, ch, pac, grNorm });
             }
         }
 
@@ -12016,10 +12379,10 @@ gap: 0.75rem;
                 const k = `${er[0]}|${er[1]}|${er[2]}|${er[3]}|${er[4]}|${er[5]}`;
                 mMap[k] = {
                     ids: [er[0], er[1], er[2], er[3], er[4], er[5]],
-                    vH: hasHistVenda ? Array(nM).fill(0) : [...(er[6] || Array(nM).fill(0))],
-                    aH: hasHistVenda ? Array(nM).fill(0) : [...(er[7] || Array(nM).fill(0))],
-                    revH: hasHistVenda ? Array(nM).fill(0) : [...(er[8] || Array(nM).fill(0))],
-                    cntH: hasHistVenda ? Array(nM).fill(0) : [...(er[9] || Array(nM).fill(0))],
+                    vH: Array.from({ length: nM }, (_, ix) => touchedVendaIdxs.has(ix) ? 0 : Number((er[6] && er[6][ix]) || 0)),
+                    aH: Array.from({ length: nM }, (_, ix) => touchedVendaIdxs.has(ix) ? 0 : Number((er[7] && er[7][ix]) || 0)),
+                    revH: Array.from({ length: nM }, (_, ix) => touchedVendaIdxs.has(ix) ? 0 : Number((er[8] && er[8][ix]) || 0)),
+                    cntH: Array.from({ length: nM }, (_, ix) => touchedVendaIdxs.has(ix) ? 0 : Number((er[9] && er[9][ix]) || 0)),
                     cv: hasCurVenda ? 0 : (Number(er[10]) || 0),
                     ca: hasCurVenda ? 0 : (Number(er[11]) || 0),
                     crev: hasCurVenda ? 0 : (Number(er[12]) || 0),
@@ -12043,14 +12406,11 @@ gap: 0.75rem;
                     mMap[k].ca += rec.isAtiv;
                     mMap[k].crev = +(mMap[k].crev + rec.valPos).toFixed(2);
                     mMap[k].ccnt += rec.valCnt;
-                } else {
-                    const mNum = parseInt(rec.ym.split('-')[1], 10) - 1;
-                    if (mNum >= 0 && mNum < nM) {
-                        mMap[k].vH[mNum] += 1;
-                        mMap[k].aH[mNum] += rec.isAtiv;
-                        mMap[k].revH[mNum] = +(mMap[k].revH[mNum] + rec.valPos).toFixed(2);
-                        mMap[k].cntH[mNum] += rec.valCnt;
-                    }
+                } else if (rec.hIdx >= 0 && rec.hIdx < nM) {
+                    mMap[k].vH[rec.hIdx] += 1;
+                    mMap[k].aH[rec.hIdx] += rec.isAtiv;
+                    mMap[k].revH[rec.hIdx] = +(mMap[k].revH[rec.hIdx] + rec.valPos).toFixed(2);
+                    mMap[k].cntH[rec.hIdx] += rec.valCnt;
                 }
             });
 
@@ -12066,7 +12426,7 @@ gap: 0.75rem;
                 const k = `${pr[0]}|${pr[1]}|${pr[2]}|${pr[3]}`;
                 pMap[k] = {
                     ids: [pr[0], pr[1], pr[2], pr[3]],
-                    pH: hasHistPort ? Array(nM).fill(0) : [...(pr[4] || Array(nM).fill(0))],
+                    pH: Array.from({ length: nM }, (_, ix) => touchedPortIdxs.has(ix) ? 0 : Number((pr[4] && pr[4][ix]) || 0)),
                     done: hasCurPort ? 0 : (Number(pr[5]) || 0),
                     prog: hasCurPort ? 0 : (Number(pr[6]) || 0)
                 };
@@ -12096,6 +12456,8 @@ gap: 0.75rem;
             }
 
             const sellerCur = { CO: {}, RJ: {}, RS: {}, SP: {} };
+            const sellerM1  = { CO: {}, RJ: {}, RS: {}, SP: {} };
+            let m1PortDoneCnt = 0;
             portRecs.forEach(prRec => {
                 const rId = getOrAddIdx(mp.regs, prRec.reg);
                 const uId = getOrAddIdx(mp.units, prRec.u);
@@ -12115,9 +12477,18 @@ gap: 0.75rem;
                             sn[resolvedKey].total += 1;
                             sn[resolvedKey].byCh[prRec.ch] = (sn[resolvedKey].byCh[prRec.ch] || 0) + 1;
                         }
-                    } else {
-                        const mNum = parseInt(prRec.ym.split('-')[1], 10) - 1;
-                        if (mNum >= 0 && mNum < nM) pMap[k].pH[mNum] += 1;
+                    } else if (prRec.hIdx >= 0 && prRec.hIdx < nM) {
+                        pMap[k].pH[prRec.hIdx] += 1;
+                        if (prRec.ym === prevYmPrefix && !m1Locked) {
+                            m1PortDoneCnt++;
+                            const resolvedKeyM1 = resolvePortSellerKey(prRec.grNorm, prRec.reg);
+                            if (resolvedKeyM1) {
+                                const snM1 = sellerM1[prRec.reg];
+                                if (!snM1[resolvedKeyM1]) snM1[resolvedKeyM1] = { total: 0, byCh: {} };
+                                snM1[resolvedKeyM1].total += 1;
+                                snM1[resolvedKeyM1].byCh[prRec.ch] = (snM1[resolvedKeyM1].byCh[prRec.ch] || 0) + 1;
+                            }
+                        }
                     }
                 } else if (prRec.kind === 'prog' && prRec.isCur) {
                     pMap[k].prog += 1;
@@ -12162,7 +12533,7 @@ gap: 0.75rem;
         mp.lastUpdate = tsLbl;
         const curCnt = parsedRecs.filter(x => x.isCur).length;
         const histCnt = parsedRecs.length - curCnt;
-        return { curCount: curCnt, histCount: histCnt, portCount: portRecs.filter(x => x.kind === 'done' && x.isCur).length };
+        return { curCount: curCnt, histCount: histCnt, portCount: portRecs.filter(x => x.kind === 'done' && x.isCur).length, m1SellerPort: (hasM1EarlyVenda && m1PortDoneCnt > 0) ? sellerM1 : null };
     }
 
     function renderMovelCatalogCrud() {
@@ -12966,9 +13337,10 @@ gap: 0.75rem;
         tblEl.innerHTML = hAa;
     }
 
-    function renderAdminAndSim() {
+    function renderSimuladorOnly() {
         const { combinedSimList } = computeRankings();
         const sel = document.getElementById('sim-agent-select');
+        if (!sel) return;
         const prev = sel.value;
 
         let optHtml = '<optgroup label="Agentes de Negócio (Lojas & PaP)">';
@@ -12986,16 +13358,21 @@ gap: 0.75rem;
         optHtml += '</optgroup>';
         sel.innerHTML = optHtml;
         if (prev && sel.querySelector(`option[value="${prev}"]`)) sel.value = prev;
-        runSimulator();
+        runSimulator(combinedSimList);
+    }
 
+    function renderP10AdminOnly() {
         refreshQuadrantUpdateBadges();
         if (!adminUnlocked) {
             syncAdminUnlockUI();
             return;
         }
-        refreshClosedMonthsAdminUI();
-        document.getElementById('cfg-dt-ini').value = STATE.config.dtInicial;
-        document.getElementById('cfg-du-tt').value = STATE.config.duTotal;
+        syncAdminUnlockUI();
+        if (typeof refreshClosedMonthsAdminUI === 'function') refreshClosedMonthsAdminUI();
+        const dtInp = document.getElementById('cfg-dt-ini');
+        const duInp = document.getElementById('cfg-du-tt');
+        if (dtInp) dtInp.value = STATE.config.dtInicial;
+        if (duInp) duInp.value = STATE.config.duTotal;
         if (document.getElementById('cfg-cloud-url')) {
             document.getElementById('cfg-cloud-url').value = STATE.config.cloudSyncUrl || '';
         }
@@ -13006,7 +13383,7 @@ gap: 0.75rem;
             document.getElementById('cfg-fb-authdomain').value = STATE.config.firebaseAuthDomain || '';
         }
         if (document.getElementById('cfg-session-days')) {
-            document.getElementById('cfg-session-days').value = 1;
+            document.getElementById('cfg-session-days').value = '23:59:59';
         }
         const modeBadge = document.getElementById('sec-auth-mode-badge');
         if (modeBadge) {
@@ -13017,18 +13394,15 @@ gap: 0.75rem;
                 : '<i class="fa-solid fa-triangle-exclamation"></i> Cole a API Key para ativar Login Google';
         }
         renderBlockedEmailsList();
-        if (typeof renderMovelCatalogCrud === 'function') renderMovelCatalogCrud();
-
-        renderProdRulesEditor();
-        renderAgentsCrudTable();
-        renderAaCrudTable();
-        renderCapacityTable();
         const cLbl = document.getElementById('churn-last-load-lbl');
         if (cLbl && STATE.churn) {
             cLbl.textContent = `Churn vigente: ${STATE.churn.lastChurnUpdate || 'Base Inicial'} (78 un. — sem projeção DU)`;
         }
-        refreshQuadrantUpdateBadges();
-        loadAccessLogsForDate();
+    }
+
+    function renderAdminAndSim() {
+        if (activePanelIdx === 9) renderSimuladorOnly();
+        renderP10AdminOnly();
     }
 
     function resetSimulator() {
@@ -13038,8 +13412,8 @@ gap: 0.75rem;
         runSimulator();
     }
 
-    function runSimulator() {
-        const { agentsRk, leadersRk, combinedSimList } = computeRankings();
+    function runSimulator(precomputedList) {
+        const combinedSimList = Array.isArray(precomputedList) ? precomputedList : computeRankings().combinedSimList;
         const idx = Number(document.getElementById('sim-agent-select').value) || 0;
         const item = combinedSimList[idx];
         if (!item) {
@@ -13596,12 +13970,13 @@ gap: 0.75rem;
             if (!ym) continue;
 
             // Separação exata: se ym === mês vigente (ex: 2026-11) -> Projeção/Real do Mês Vigente; se anterior -> Histórico!
+            const prevYmChurn = getPrevMonthYmStr(STATE.config.dtInicial || '2026-11-01');
             if (ym === curYmPrefix) {
                 if (!projAgg[reg]) projAgg[reg] = {};
                 projAgg[reg][uKey] = (projAgg[reg][uKey] || 0) + val;
                 projCount++;
-            } else if (ym < curYmPrefix && ym >= '2026-01') {
-                const mCode = ym.replace('-', '/');
+            } else if (ym < curYmPrefix && ym >= '2026-01' && !(ym === prevYmChurn && isClosedMonthLocked(prevYmChurn))) {
+                const mCode = ym;
                 if (!histAgg[reg]) histAgg[reg] = {};
                 if (!histAgg[reg][uKey]) histAgg[reg][uKey] = {};
                 histAgg[reg][uKey][mCode] = (histAgg[reg][uKey][mCode] || 0) + val;
@@ -13645,9 +14020,9 @@ gap: 0.75rem;
                     if (!Array.isArray(chReg.units[uKey].hist) || chReg.units[uKey].hist.length !== nM) {
                         chReg.units[uKey].hist = Array(nM).fill(0);
                     }
-                    sortedCodes.forEach((mCode, idx) => {
-                        const mm = mCode.split('/')[1];
-                        const targetIdx = mesIdxMap[mm] !== undefined ? mesIdxMap[mm] : idx;
+                    sortedCodes.forEach((mCode) => {
+                        const normYm = mCode.replace('/', '-');
+                        const targetIdx = resolveHistMonthIndex(normYm);
                         if (targetIdx >= 0 && targetIdx < nM) {
                             chReg.units[uKey].hist[targetIdx] = rMap[uKey][mCode] || 0;
                         }
@@ -14085,13 +14460,44 @@ gap: 0.75rem;
                     }
                 });
 
-                if (newBL.length > 0) {
-                    STATE.bl = newBL;
+                const curYmBl = (STATE.config.dtInicial || '2026-11-01').slice(0, 7);
+                const prevYmBl = getPrevMonthYmStr(STATE.config.dtInicial || '2026-11-01');
+                const curBlRows = newBL.filter(r => String(r[0] || '').startsWith(curYmBl));
+                const m1BlRows  = newBL.filter(r => String(r[0] || '').startsWith(prevYmBl));
+                const hasM1BlEarly = m1BlRows.some(r => {
+                    const d = parseInt(String(r[0] || '').slice(8, 10) || '99', 10);
+                    return d >= 1 && d <= 7;
+                });
+
+                if (curBlRows.length > 0 || (newBL.length > 0 && m1BlRows.length === 0)) {
+                    STATE.bl = curBlRows.length > 0 ? curBlRows : newBL;
+                    STATE.config.quadUpdates.bl = stampNow;
+                    blOk = true;
+                } else if (m1BlRows.length > 0 && !isClosedMonthLocked(prevYmBl)) {
                     STATE.config.quadUpdates.bl = stampNow;
                     blOk = true;
                 }
                 if (newMV.length > 0 && !prodOk) {
-                    STATE.movel = newMV;
+                    const curMvFallback = newMV.filter(r => String(r[0] || '').startsWith(curYmBl));
+                    if (curMvFallback.length > 0) STATE.movel = curMvFallback;
+                }
+                if (!isClosedMonthLocked(prevYmBl) && (hasM1BlEarly || (prodRes.m1MovelRows && prodRes.m1MovelRows.length > 0) || mdetRes.m1SellerPort)) {
+                    await applyRetroactiveM1DelayConsolidation(
+                        prevYmBl,
+                        hasM1BlEarly ? m1BlRows : null,
+                        (prodRes.m1MovelRows && prodRes.m1MovelRows.length > 0) ? prodRes.m1MovelRows : null,
+                        mdetRes.m1SellerPort || null
+                    );
+                }
+            } else {
+                const prevYmOnly = getPrevMonthYmStr(STATE.config.dtInicial || '2026-11-01');
+                if (!isClosedMonthLocked(prevYmOnly) && ((prodRes.m1MovelRows && prodRes.m1MovelRows.length > 0) || mdetRes.m1SellerPort)) {
+                    await applyRetroactiveM1DelayConsolidation(
+                        prevYmOnly,
+                        null,
+                        (prodRes.m1MovelRows && prodRes.m1MovelRows.length > 0) ? prodRes.m1MovelRows : null,
+                        mdetRes.m1SellerPort || null
+                    );
                 }
             }
 
@@ -14273,7 +14679,7 @@ gap: 0.75rem;
             const id = scr.id || '';
             const src = scr.getAttribute('src') || '';
             if (id === 'embedded-state') return;
-            if (!src) return; // preserva o <script> principal inline
+            if (!src) return; // preserva o bloco script principal inline
             const isAllowedVendor = /jsdelivr\.net|cdnjs\.cloudflare\.com|gstatic\.com\/firebasejs/i.test(src);
             if (!isAllowedVendor) scr.remove();
         });
@@ -14291,9 +14697,20 @@ gap: 0.75rem;
             delete exportState.config.rollbackSnapshot;
         }
         if (cloudOnly) {
+            if (window.location.protocol !== 'file:' && STATE.config && STATE.config.lastUpdate && STATE.config.lastUpdate !== '00/00/0000 00:00:00') {
+                pushCloudState(false).catch(() => {});
+            }
             exportState.bl = [];
             exportState.movel = [];
             exportState.agents = [];
+            exportState.historico = {};
+            exportState.movelHist = {};
+            exportState.churn = {};
+            exportState.unitsHist = {};
+            exportState.sellerHist = {};
+            exportState.movelUnitsHist = {};
+            exportState.movelSellerHist = {};
+            exportState.metasNext = {};
             if (exportState.produtos) exportState.produtos.rows = [];
             if (exportState.movelDet) exportState.movelDet.rows = [];
             if (exportState.movelPort) {
@@ -14702,6 +15119,7 @@ gap: 0.75rem;
             needsCloudMigrationPush = true;
         }
         if (remote.movelUnitsHist) STATE.movelUnitsHist = remote.movelUnitsHist;
+        if (remote.metasNext && remote.metasNext.byReg) STATE.metasNext = remote.metasNext;
         if (remote.churn) {
             STATE.churn = remote.churn;
             ensureChurnSkeleton();
@@ -15329,6 +15747,75 @@ gap: 0.75rem;
         renderMetasPanel();
     }
 
+    let curMonthUnitChFastCache = { sig: '', bl: {}, mv: {}, fator: 1 };
+
+    function getCurMonthUnitChannelFastCache() {
+        const blArr = STATE.bl || [];
+        const mvArr = STATE.movel || [];
+        const sig = `${STATE.config && STATE.config.lastUpdate}|${STATE.config && STATE.config.dtInicial}|${STATE.config && STATE.config.duTotal}|${blArr.length}|${mvArr.length}`;
+        if (curMonthUnitChFastCache.sig === sig) return curMonthUnitChFastCache;
+
+        const du = computeBusinessDays();
+        const blMap = { CO: {}, RJ: {}, RS: {}, SP: {} };
+        const mvMap = { CO: {}, RJ: {}, RS: {}, SP: {} };
+
+        for (let i = 0; i < blArr.length; i++) {
+            const r = blArr[i];
+            const rg = r[3];
+            if (!blMap[rg]) continue;
+            const u = normalizeUnitKey(r[2]);
+            const sc = mapChannel(r[1]).short;
+            const ck = sc === 'PaP' ? 'PaP Próprio' : sc;
+            if (!blMap[rg][u]) blMap[rg][u] = {};
+            if (!blMap[rg][u][ck]) blMap[rg][u][ck] = [0, 0];
+            blMap[rg][u][ck][0] += Number(r[6]) || 0;
+            blMap[rg][u][ck][1] += Number(r[7]) || 0;
+        }
+        for (let i = 0; i < mvArr.length; i++) {
+            const r = mvArr[i];
+            const rg = ALL_REGIONS.includes(r[7]) ? r[7] : detectRegionFromUnit(r[2], 'SP');
+            if (!mvMap[rg]) continue;
+            const u = normalizeUnitKey(r[2]);
+            const mc = mapMovelChannel(r[1]);
+            const ck = mc === 'PaP' ? 'PaP Próprio' : mc;
+            if (!mvMap[rg][u]) mvMap[rg][u] = {};
+            if (!mvMap[rg][u][ck]) mvMap[rg][u][ck] = [0, 0];
+            mvMap[rg][u][ck][0] += Number(r[5]) || 0;
+            mvMap[rg][u][ck][1] += Number(r[6]) || 0;
+        }
+        curMonthUnitChFastCache = { sig, bl: blMap, mv: mvMap, fator: du.fator };
+        return curMonthUnitChFastCache;
+    }
+
+    function autoFitInputFont(inpEl) {
+        if (!inpEl) return;
+        const len = String(inpEl.value || '').trim().length;
+        const isCh = inpEl.classList && inpEl.classList.contains('meta-inp-ch');
+        const isTextLbl = inpEl.id === 'cfg-next-mes-lbl';
+        if (isTextLbl) {
+            inpEl.style.fontSize = len > 13 ? '0.66rem' : (len > 10 ? '0.71rem' : '0.75rem');
+            return;
+        }
+        if (isCh) {
+            inpEl.style.fontSize = len >= 5 ? '0.61rem' : (len === 4 ? '0.67rem' : '0.73rem');
+        } else {
+            inpEl.style.fontSize = len >= 6 ? '0.62rem' : (len === 5 ? '0.68rem' : (len === 4 ? '0.74rem' : '0.80rem'));
+        }
+    }
+
+    function getDynamicMetaFontSize(val, isChannelBox = false) {
+        const len = String(Math.round(Number(val) || 0)).length;
+        if (isChannelBox) return len >= 5 ? '0.61rem' : (len === 4 ? '0.67rem' : '0.73rem');
+        return len >= 6 ? '0.62rem' : (len === 5 ? '0.68rem' : (len === 4 ? '0.74rem' : '0.80rem'));
+    }
+
+    function filterMetasGuideCards() {
+        const q = normName((document.getElementById('metas-guide-search') && document.getElementById('metas-guide-search').value) || '');
+        document.querySelectorAll('#p13-sec-guia .metas-guide-block').forEach(card => {
+            card.style.display = (!q || normName(card.textContent || '').includes(q)) ? '' : 'none';
+        });
+    }
+
     function getUnitChannelPairHist2M(reg, uKey, chKey, isMovel, isNextCycle) {
         const isMv = !!isMovel;
         const bkt = isMv
@@ -15342,33 +15829,12 @@ gap: 0.75rem;
         const h2Idx = Math.max(0, n - 1);
 
         if (isNextCycle) {
-            const { du } = getRegionMetrics();
-            let curV = 0, curA = 0;
-            if (isMv) {
-                (STATE.movel || []).forEach(r => {
-                    const rg = ALL_REGIONS.includes(r[7]) ? r[7] : detectRegionFromUnit(r[2], 'SP');
-                    if (rg === reg && normalizeUnitKey(r[2]) === uKey) {
-                        const mc = mapMovelChannel(r[1]);
-                        if ((mc === 'PaP' ? 'PaP Próprio' : mc) === chKey) {
-                            curV += Number(r[5]) || 0;
-                            curA += Number(r[6]) || 0;
-                        }
-                    }
-                });
-            } else {
-                (STATE.bl || []).forEach(r => {
-                    if (r[3] === reg && normalizeUnitKey(r[2]) === uKey) {
-                        const sc = mapChannel(r[1]).short;
-                        if ((sc === 'PaP' ? 'PaP Próprio' : sc) === chKey) {
-                            curV += Number(r[6]) || 0;
-                            curA += Number(r[7]) || 0;
-                        }
-                    }
-                });
-            }
+            const fc = getCurMonthUnitChannelFastCache();
+            const mapSrc = isMv ? fc.mv : fc.bl;
+            const pairCur = (mapSrc[reg] && mapSrc[reg][uKey] && mapSrc[reg][uKey][chKey]) || [0, 0];
             return {
-                v2m: [Number(vH[h2Idx] || 0), Math.round((curV * du.fator) + 1e-9)],
-                a2m: [Number(aH[h2Idx] || 0), Math.round((curA * du.fator) + 1e-9)]
+                v2m: [Number(vH[h2Idx] || 0), Math.round((pairCur[0] * fc.fator) + 1e-9)],
+                a2m: [Number(aH[h2Idx] || 0), Math.round((pairCur[1] * fc.fator) + 1e-9)]
             };
         }
 
@@ -15852,13 +16318,13 @@ gap: 0.75rem;
         if (nextCfgInline) nextCfgInline.style.display = isNext ? 'inline-flex' : 'none';
         const nLblInp = document.getElementById('cfg-next-mes-lbl');
         const nDuInp  = document.getElementById('cfg-next-du-tt');
-        if (nLblInp && document.activeElement !== nLblInp) nLblInp.value = STATE.metasNext.targetLabel || 'Dezembro/26';
+        if (nLblInp && document.activeElement !== nLblInp) { nLblInp.value = STATE.metasNext.targetLabel || 'Dezembro/26'; autoFitInputFont(nLblInp); }
         if (nDuInp && document.activeElement !== nDuInp) nDuInp.value = STATE.metasNext.duTotal || 22;
 
         document.querySelectorAll('#p13-subsec-pills .pill-btn').forEach(b => {
             b.classList.toggle('active', b.getAttribute('data-msec') === metasSubSection);
         });
-        ['unidades', 'equipe', 'parceiros', 'catalogo'].forEach(sec => {
+        ['unidades', 'equipe', 'parceiros', 'catalogo', 'guia'].forEach(sec => {
             const el = document.getElementById(`p13-sec-${sec}`);
             if (el) el.style.display = (metasSubSection === sec) ? 'flex' : 'none';
         });
@@ -15980,8 +16446,8 @@ gap: 0.75rem;
 
             uOrder.forEach(uKey => {
                 const uNode = getUnitTargetNode(reg, uKey, metasMatrixMetric, isNext);
-                const uMeta = uNode ? Number((isAlt ? uNode.A_Meta : uNode.V_Meta) || 0) : 0;
-                const uFc   = uNode ? Number((isAlt ? (uNode.A_FC != null ? uNode.A_FC : uMeta) : (uNode.V_FC != null ? uNode.V_FC : uMeta)) || 0) : 0;
+                const uMeta = uNode ? Math.round(Number((isAlt ? uNode.A_Meta : uNode.V_Meta) || 0)) : 0;
+                const uFc   = uNode ? Math.round(Number((isAlt ? (uNode.A_FC != null ? uNode.A_FC : uMeta) : (uNode.V_FC != null ? uNode.V_FC : uMeta)) || 0)) : 0;
                 const mainVal = metasMatrixLayer === 'fc' ? uFc : uMeta;
                 const pairVal = metasMatrixLayer === 'fc' ? uMeta : uFc;
 
@@ -15989,15 +16455,16 @@ gap: 0.75rem;
                 let chSum = 0;
                 const chCellsHtml = chList.map((ch, idx) => {
                     const cn = getUnitChannelTargetNode(reg, uKey, ch, metasMatrixMetric, isNext);
-                    const cMeta = cn ? Number((isAlt ? cn.A_Meta : cn.V_Meta) || 0) : 0;
-                    const cFc   = cn ? Number((isAlt ? (cn.A_FC != null ? cn.A_FC : cMeta) : (cn.V_FC != null ? cn.V_FC : cMeta)) || 0) : 0;
+                    const cMeta = cn ? Math.round(Number((isAlt ? cn.A_Meta : cn.V_Meta) || 0)) : 0;
+                    const cFc   = cn ? Math.round(Number((isAlt ? (cn.A_FC != null ? cn.A_FC : cMeta) : (cn.V_FC != null ? cn.V_FC : cMeta)) || 0)) : 0;
                     const cVal  = metasMatrixLayer === 'fc' ? cFc : cMeta;
                     chSum += cVal;
                     const pStr  = ((weights[ch] || 0) * 100).toFixed(1).replace('.', ',') + '%';
                     const encU  = encodeURIComponent(uKey);
                     const encC  = encodeURIComponent(ch);
+                    const cFnt  = getDynamicMetaFontSize(cVal, true);
                     return `<td class="${idx === chList.length - 1 ? 'grp-sep' : ''}">
-                        <input type="number" min="0" class="meta-inp-ch" value="${cVal}" onchange="onMetasChannelInput('${reg}', decodeURIComponent('${encU}'), decodeURIComponent('${encC}'), '${metasMatrixMetric}', this.value)">
+                        <input type="number" min="0" step="1" class="meta-inp-ch" style="font-size:${cFnt};" value="${cVal}" oninput="autoFitInputFont(this)" onchange="onMetasChannelInput('${reg}', decodeURIComponent('${encU}'), decodeURIComponent('${encC}'), '${metasMatrixMetric}', this.value)">
                         <span class="meta-peso-sub">${pStr}</span>
                     </td>`;
                 }).join('');
@@ -16006,10 +16473,11 @@ gap: 0.75rem;
                 const isDiv = (diff !== 0);
                 const encU = encodeURIComponent(uKey);
                 const mainInpCls = metasMatrixLayer === 'fc' ? 'meta-inp-fc' : 'meta-inp-unit';
+                const uFnt = getDynamicMetaFontSize(mainVal, false);
 
                 h += `<tr>
                     <td class="left grp-sep"><b>${uKey}</b></td>
-                    <td class="grp-sep"><input type="number" min="0" class="${mainInpCls} ${isDiv ? 'is-divergent' : ''}" value="${mainVal}" title="${isDiv ? 'Atenção: soma dos canais (' + chSum + ') difere da unidade (' + mainVal + ')' : 'Soma dos canais confere com a unidade'}" onchange="onMetasUnitTotalInput('${reg}', decodeURIComponent('${encU}'), '${metasMatrixMetric}', this.value)"></td>
+                    <td class="grp-sep"><input type="number" min="0" step="1" class="${mainInpCls} ${isDiv ? 'is-divergent' : ''}" style="font-size:${uFnt};" value="${mainVal}" title="${isDiv ? 'Atenção: soma dos canais (' + chSum + ') difere da unidade (' + mainVal + ')' : 'Soma dos canais confere com a unidade'}" oninput="autoFitInputFont(this)" onchange="onMetasUnitTotalInput('${reg}', decodeURIComponent('${encU}'), '${metasMatrixMetric}', this.value)"></td>
                     <td class="grp-sep" style="font-weight:700; color:var(--text-muted);">${fmtInt(pairVal)}</td>
                     ${chCellsHtml}
                     <td><b>${fmtInt(chSum)}</b></td>
@@ -16222,6 +16690,237 @@ gap: 0.75rem;
         return { ym: closedYm, label: closedLabel, locked: !!isLocked, closedAt: formatNowBrTimestamp(), state: snapState };
     }
 
+    function saveClosedMonthSnapshotLocalIdb(closedYm, snapObj) {
+        if (!closedYm || !snapObj) return;
+        openEvoIdb().then(db => {
+            if (!db) return;
+            try {
+                const tx = db.transaction('states', 'readwrite');
+                tx.objectStore('states').put(snapObj, (IS_HOMOLOG_MODE ? 'closed_homolog_' : 'closed_') + closedYm);
+            } catch (e) {}
+        });
+    }
+
+    async function loadClosedMonthSnapshotLocalIdb(closedYm) {
+        try {
+            const db = await Promise.race([openEvoIdb(), new Promise(r => setTimeout(() => r(null), 250))]);
+            if (!db) return null;
+            return await new Promise(resolve => {
+                try {
+                    const tx = db.transaction('states', 'readonly');
+                    const req = tx.objectStore('states').get((IS_HOMOLOG_MODE ? 'closed_homolog_' : 'closed_') + closedYm);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                } catch (e) { resolve(null); }
+            });
+        } catch (e) { return null; }
+    }
+
+    async function applyRetroactiveM1DelayConsolidation(prevYm, m1BlRows, m1MovelRows, m1SellerPort) {
+        const m1Idx = resolveHistMonthIndex(prevYm);
+        if (m1Idx !== -1) {
+            if (Array.isArray(m1BlRows) && m1BlRows.length > 0) {
+                ALL_REGIONS.forEach(reg => {
+                    const hist = STATE.historico[reg];
+                    if (!hist) return;
+                    const blR = m1BlRows.filter(r => r[3] === reg);
+                    if (blR.length === 0) return;
+                    const chV = { 'Inside Sales': 0, 'Digital': 0, 'Lojas': 0, 'PaP': 0, 'AA': 0 };
+                    const chA = { 'Inside Sales': 0, 'Digital': 0, 'Lojas': 0, 'PaP': 0, 'AA': 0 };
+                    const uMap = {};
+                    const sellerMap = { 'Inside Sales': {}, 'Digital': {}, 'Lojas': {}, 'PaP': {}, 'AA': {} };
+
+                    blR.forEach(r => {
+                        const ch = mapChannel(r[1]).short;
+                        const u = normalizeUnitKey(r[2]);
+                        const v = Number(r[6]) || 0, a = Number(r[7]) || 0;
+                        if (chV[ch] !== undefined) { chV[ch] += v; chA[ch] += a; }
+                        if (!uMap[u]) uMap[u] = { v: 0, a: 0, c: { 'Inside Sales': {v:0,a:0}, 'Digital': {v:0,a:0}, 'Lojas': {v:0,a:0}, 'PaP': {v:0,a:0}, 'AA': {v:0,a:0} } };
+                        uMap[u].v += v; uMap[u].a += a;
+                        if (uMap[u].c[ch]) { uMap[u].c[ch].v += v; uMap[u].c[ch].a += a; }
+
+                        let rawKey = '';
+                        if (ch === 'AA') {
+                            const rawRS = (r[5] || '').toUpperCase().trim();
+                            const normRS = normName(rawRS);
+                            rawKey = (!rawRS || normRS === 'NAO IDENTIFICADO' || normRS === 'N IDENTIFICADO') ? 'Ñ Identificado' : ((STATE.config.aaMap && STATE.config.aaMap[rawRS]) || rawRS);
+                        } else if (ch === 'Digital') {
+                            rawKey = resolveDigitalPartnerName(r[5]);
+                        } else {
+                            rawKey = r[4] || '';
+                        }
+                        const sk = normName(rawKey);
+                        if (sk && sellerMap[ch]) {
+                            if (!sellerMap[ch][sk]) sellerMap[ch][sk] = { v: 0, a: 0, nome: rawKey.toUpperCase() };
+                            sellerMap[ch][sk].v += v; sellerMap[ch][sk].a += a;
+                        }
+                    });
+
+                    ['Inside Sales', 'Digital', 'Lojas', 'PaP', 'AA'].forEach(c => {
+                        if (Array.isArray(hist.vendas[c]) && m1Idx < hist.vendas[c].length) hist.vendas[c][m1Idx] = chV[c];
+                        if (Array.isArray(hist.altas[c]) && m1Idx < hist.altas[c].length)  hist.altas[c][m1Idx]  = chA[c];
+                    });
+                    if (Array.isArray(hist.realVendasHist) && m1Idx < hist.realVendasHist.length) hist.realVendasHist[m1Idx] = Object.values(chV).reduce((s, x) => s + x, 0);
+                    if (Array.isArray(hist.realAltasHist) && m1Idx < hist.realAltasHist.length)  hist.realAltasHist[m1Idx]  = Object.values(chA).reduce((s, x) => s + x, 0);
+
+                    const regU = (STATE.unitsHist && STATE.unitsHist[reg]) || {};
+                    const histChMap = { 'Inside Sales': 'Inside Sales', 'Digital': 'Digital', 'Lojas': 'Lojas', 'PaP': 'PaP Próprio', 'AA': 'AA' };
+                    Object.keys(regU).forEach(u => {
+                        const curU = uMap[u] || { v: 0, a: 0, c: {} };
+                        if (Array.isArray(regU[u].Geral.V_Hist) && m1Idx < regU[u].Geral.V_Hist.length) regU[u].Geral.V_Hist[m1Idx] = curU.v;
+                        if (Array.isArray(regU[u].Geral.A_Hist) && m1Idx < regU[u].Geral.A_Hist.length) regU[u].Geral.A_Hist[m1Idx] = curU.a;
+                        Object.keys(histChMap).forEach(ch => {
+                            const hKey = histChMap[ch];
+                            if (regU[u].Canais && regU[u].Canais[hKey]) {
+                                const cVal = curU.c[ch] || { v: 0, a: 0 };
+                                if (Array.isArray(regU[u].Canais[hKey].V_Hist) && m1Idx < regU[u].Canais[hKey].V_Hist.length) regU[u].Canais[hKey].V_Hist[m1Idx] = cVal.v;
+                                if (Array.isArray(regU[u].Canais[hKey].A_Hist) && m1Idx < regU[u].Canais[hKey].A_Hist.length) regU[u].Canais[hKey].A_Hist[m1Idx] = cVal.a;
+                            }
+                        });
+                    });
+
+                    ['Lojas', 'PaP', 'AA', 'Inside Sales', 'Digital'].forEach(ch => {
+                        const sNode = STATE.sellerHist && STATE.sellerHist[reg] && STATE.sellerHist[reg][ch];
+                        if (!sNode || !sNode.byKey) return;
+                        Object.keys(sellerMap[ch]).forEach(sk => {
+                            if (!sNode.byKey[sk]) {
+                                const nLen = (hist.meses || []).length;
+                                sNode.byKey[sk] = { nome: sellerMap[ch][sk].nome, vHist: Array(nLen).fill(0), aHist: Array(nLen).fill(0) };
+                            }
+                        });
+                        Object.keys(sNode.byKey).forEach(sk => {
+                            const prod = sellerMap[ch][sk] || { v: 0, a: 0 };
+                            if (Array.isArray(sNode.byKey[sk].vHist) && m1Idx < sNode.byKey[sk].vHist.length) sNode.byKey[sk].vHist[m1Idx] = prod.v;
+                            if (Array.isArray(sNode.byKey[sk].aHist) && m1Idx < sNode.byKey[sk].aHist.length) sNode.byKey[sk].aHist[m1Idx] = prod.a;
+                        });
+                    });
+                });
+            }
+
+            if (Array.isArray(m1MovelRows) && m1MovelRows.length > 0) {
+                ALL_REGIONS.forEach(reg => {
+                    const mvH = STATE.movelHist && STATE.movelHist[reg];
+                    const mvR = m1MovelRows.filter(r => r[7] === reg);
+                    if (!mvH || mvR.length === 0) return;
+                    const chMvV = {}, chMvA = {}, uMv = {};
+                    const sMvMap = { 'Inside Sales': {}, 'Digital': {}, 'Lojas': {}, 'PaP': {}, 'AA': {} };
+                    (mvH.channels || []).forEach(c => { chMvV[c] = 0; chMvA[c] = 0; });
+
+                    mvR.forEach(r => {
+                        const ch = mapMovelChannel(r[1]);
+                        const u = normalizeUnitKey(r[2]);
+                        const v = Number(r[5]) || 0, a = Number(r[6]) || 0;
+                        if (chMvV[ch] !== undefined) { chMvV[ch] += v; chMvA[ch] += a; }
+                        if (!uMv[u]) uMv[u] = { v: 0, a: 0, c: {} };
+                        uMv[u].v += v; uMv[u].a += a;
+                        const uChKey = ch === 'PaP' ? 'PaP Próprio' : ch;
+                        if (!uMv[u].c[uChKey]) uMv[u].c[uChKey] = { v: 0, a: 0 };
+                        uMv[u].c[uChKey].v += v; uMv[u].c[uChKey].a += a;
+
+                        if (sMvMap[ch]) {
+                            const rawK = ch === 'Digital' ? resolveDigitalPartnerName(r[4]) : (ch === 'AA' ? ((STATE.config.aaMap && STATE.config.aaMap[r[4]]) || r[4] || 'Ñ Identificado') : (r[3] || ''));
+                            const sk = normName(rawK);
+                            if (sk) {
+                                if (!sMvMap[ch][sk]) sMvMap[ch][sk] = { v: 0, a: 0, nome: rawK };
+                                sMvMap[ch][sk].v += v; sMvMap[ch][sk].a += a;
+                            }
+                        }
+                    });
+
+                    (mvH.channels || []).forEach(c => {
+                        if (Array.isArray(mvH.vHist[c]) && m1Idx < mvH.vHist[c].length) mvH.vHist[c][m1Idx] = chMvV[c] || 0;
+                        if (Array.isArray(mvH.aHist[c]) && m1Idx < mvH.aHist[c].length) mvH.aHist[c][m1Idx] = chMvA[c] || 0;
+                    });
+                    if (Array.isArray(mvH.realVendasHist) && m1Idx < mvH.realVendasHist.length) mvH.realVendasHist[m1Idx] = Object.values(chMvV).reduce((s, x) => s + x, 0);
+                    if (Array.isArray(mvH.realAltasHist) && m1Idx < mvH.realAltasHist.length)  mvH.realAltasHist[m1Idx]  = Object.values(chMvA).reduce((s, x) => s + x, 0);
+
+                    const regMvU = (STATE.movelUnitsHist && STATE.movelUnitsHist[reg]) || {};
+                    Object.keys(regMvU).forEach(u => {
+                        const curU = uMv[u] || { v: 0, a: 0, c: {} };
+                        if (Array.isArray(regMvU[u].Geral.V_Hist) && m1Idx < regMvU[u].Geral.V_Hist.length) regMvU[u].Geral.V_Hist[m1Idx] = curU.v;
+                        if (Array.isArray(regMvU[u].Geral.A_Hist) && m1Idx < regMvU[u].Geral.A_Hist.length) regMvU[u].Geral.A_Hist[m1Idx] = curU.a;
+                        Object.keys(regMvU[u].Canais || {}).forEach(chLabel => {
+                            const cVal = curU.c[chLabel] || { v: 0, a: 0 };
+                            if (Array.isArray(regMvU[u].Canais[chLabel].V_Hist) && m1Idx < regMvU[u].Canais[chLabel].V_Hist.length) regMvU[u].Canais[chLabel].V_Hist[m1Idx] = cVal.v;
+                            if (Array.isArray(regMvU[u].Canais[chLabel].A_Hist) && m1Idx < regMvU[u].Canais[chLabel].A_Hist.length) regMvU[u].Canais[chLabel].A_Hist[m1Idx] = cVal.a;
+                        });
+                    });
+
+                    Object.keys(sMvMap).forEach(ch => {
+                        const msNode = STATE.movelSellerHist && STATE.movelSellerHist[reg] && STATE.movelSellerHist[reg][ch];
+                        if (!msNode || !msNode.byKey) return;
+                        Object.keys(msNode.byKey).forEach(sk => {
+                            const prod = sMvMap[ch][sk] || { v: 0, a: 0 };
+                            if (Array.isArray(msNode.byKey[sk].vHist) && m1Idx < msNode.byKey[sk].vHist.length) msNode.byKey[sk].vHist[m1Idx] = prod.v;
+                            if (Array.isArray(msNode.byKey[sk].aHist) && m1Idx < msNode.byKey[sk].aHist.length) msNode.byKey[sk].aHist[m1Idx] = prod.a;
+                        });
+                    });
+                });
+            }
+
+            if (m1SellerPort && STATE.movelPort && STATE.movelPort.bySeller) {
+                ALL_REGIONS.forEach(rg => {
+                    const mapLive = STATE.movelPort.bySeller[rg] || {};
+                    const mapM1 = m1SellerPort[rg] || {};
+                    Object.keys(mapM1).forEach(sk => {
+                        if (!mapLive[sk]) mapLive[sk] = { total: 0, byCh: {}, hist: [] };
+                        if (!Array.isArray(mapLive[sk].hist)) mapLive[sk].hist = [];
+                        if (m1Idx < mapLive[sk].hist.length) mapLive[sk].hist[m1Idx] = mapM1[sk].total;
+                    });
+                });
+            }
+        }
+
+        // Atualiza também o Snapshot Fechado de M-1 (RKs, Painel Diário dia a dia e Móvel de M-1) preservando metas/rampagem de M-1!
+        let closedSnap = await loadClosedMonthSnapshotFromCloud(prevYm);
+        if (closedSnap && closedSnap.state && !closedSnap.locked) {
+            const stM1 = closedSnap.state;
+            if (Array.isArray(m1BlRows) && m1BlRows.length > 0) stM1.bl = m1BlRows;
+            if (Array.isArray(m1MovelRows) && m1MovelRows.length > 0) stM1.movel = m1MovelRows;
+            if (m1SellerPort) {
+                if (!stM1.movelPort) stM1.movelPort = { regs:['CO','RJ','RS','SP'], units:[], canais:[], pacs:[], rows:[], bySeller:{CO:{},RJ:{},RS:{},SP:{}} };
+                if (!stM1.movelPort.bySeller) stM1.movelPort.bySeller = { CO:{}, RJ:{}, RS:{}, SP:{} };
+                ALL_REGIONS.forEach(rg => {
+                    const prevS = stM1.movelPort.bySeller[rg] || {};
+                    const curS  = m1SellerPort[rg] || {};
+                    const merged = {};
+                    Object.keys(prevS).forEach(sk => {
+                        merged[sk] = { total: (curS[sk] && curS[sk].total) || 0, byCh: (curS[sk] && curS[sk].byCh) || {}, hist: prevS[sk].hist || [] };
+                    });
+                    Object.keys(curS).forEach(sk => {
+                        if (!merged[sk]) merged[sk] = { total: curS[sk].total, byCh: curS[sk].byCh, hist: [] };
+                    });
+                    stM1.movelPort.bySeller[rg] = merged;
+                });
+                (stM1.agents || []).forEach(ag => {
+                    if (!ag || ag[7] === 'Inativo') return;
+                    const rg = ag[2];
+                    const nk = normName(ag[0]);
+                    const sInfo = stM1.movelPort.bySeller[rg] && stM1.movelPort.bySeller[rg][nk];
+                    if (ag[4] === 'Bko') ag[12] = sInfo ? Number((sInfo.byCh && sInfo.byCh['AA']) || 0) : 0;
+                    else if (ag[4] === 'Lojas' || ag[4] === 'PaP' || ag[4] === 'Inside Sales') ag[12] = sInfo ? Number(sInfo.total || 0) : 0;
+                });
+            }
+            if (m1Idx !== -1 && STATE.churn) {
+                ALL_REGIONS.forEach(rg => {
+                    if (stM1.churn && stM1.churn[rg] && STATE.churn[rg]) {
+                        let sumP = 0;
+                        Object.keys(STATE.churn[rg].units || {}).forEach(uk => {
+                            const hVal = Number((STATE.churn[rg].units[uk].hist && STATE.churn[rg].units[uk].hist[m1Idx]) || 0);
+                            if (!stM1.churn[rg].units[uk]) stM1.churn[rg].units[uk] = { hist: [], proj: 0 };
+                            stM1.churn[rg].units[uk].proj = hVal;
+                            sumP += hVal;
+                        });
+                        stM1.churn[rg].projAtualTotal = sumP;
+                    }
+                });
+            }
+            stM1.config.lastUpdate = formatNowBrTimestamp();
+            closedSnap.updatedDelayAt = stM1.config.lastUpdate;
+            await saveClosedMonthSnapshotToCloud(prevYm, closedSnap);
+        }
+    }
+
     async function saveClosedMonthSnapshotToCloud(closedYm, snapObj) {
         if (!closedYm || !snapObj) return false;
         ensureMetasNextSkeleton();
@@ -16231,6 +16930,7 @@ gap: 0.75rem;
             locked: !!snapObj.locked,
             closedAt: snapObj.closedAt || formatNowBrTimestamp()
         };
+        saveClosedMonthSnapshotLocalIdb(closedYm, snapObj);
         const hasDbSdk = (typeof firebase !== 'undefined' && typeof firebase.database === 'function' && window.location.protocol !== 'file:');
         if (hasDbSdk && ensureFirebaseInit()) {
             try {
@@ -16279,6 +16979,8 @@ gap: 0.75rem;
                 }
             }
         } catch (e) {}
+        const localSnap = await loadClosedMonthSnapshotLocalIdb(closedYm);
+        if (localSnap && localSnap.state) return localSnap;
         return null;
     }
 
@@ -16759,7 +17461,6 @@ gap: 0.75rem;
         [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13].forEach(p => dirtyPanels.add(p));
         updateHeaderIndicatorsFast();
         renderPanelByIdx(activePanelIdx || 1);
-        if (adminUnlocked && activePanelIdx !== 10) renderPanelByIdx(10);
         scheduleIdleDirtyPrewarm();
     }
     
