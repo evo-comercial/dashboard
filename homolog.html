@@ -3825,7 +3825,7 @@ gap: 0.75rem;
                 </div>
                 <div class="guide-glossary-item">
                     <div class="guide-glossary-term"><span>M-1 (Comparativo Mês Anterior)</span><span class="badge badge-cyan">Histórico</span></div>
-                    Evolução da <b>Projeção atual</b> frente ao <b>Realizado fechado do mês anterior</b>: <code>((Projeção &divide; M-1) - 1) &times; 100</code>.
+                    Evolução da <b>Projeção atual</b> frente ao <b>Realizado fechado do mês anterior</b>: compara Volume vs. Volume no modo <b>Volume Total</b> e Média/DU vs. Média/DU no modo <b>Média / DU</b>.
                 </div>
                 <div class="guide-glossary-item">
                     <div class="guide-glossary-term"><span>Canais Presenciais vs. Remotos</span><span class="badge badge-cyan">Estrutura</span></div>
@@ -6098,15 +6098,29 @@ gap: 0.75rem;
         renderAll();
     }
 
+    function syncAllDuModeButtonsUI() {
+        const isDu = (consolidadoDuMode === 'perDu');
+        ['btn-du-abs', 'btn-p3-du-abs', 'btn-p5-du-abs'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('active', !isDu);
+        });
+        ['btn-du-perdu', 'btn-p3-du-perdu', 'btn-p5-du-perdu'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('active', isDu);
+        });
+    }
+
     function setConsolidadoDuMode(mode) {
-        consolidadoDuMode = (mode === 'perDu') ? 'perDu' : 'abs';
-        const bAbs = document.getElementById('btn-du-abs');
-        const bDu = document.getElementById('btn-du-perdu');
-        if (bAbs) bAbs.classList.toggle('active', consolidadoDuMode === 'abs');
-        if (bDu) bDu.classList.toggle('active', consolidadoDuMode === 'perDu');
+        const nextMode = (mode === 'perDu') ? 'perDu' : 'abs';
+        consolidadoDuMode = nextMode;
+        if (typeof p3UnitDuMode !== 'undefined') p3UnitDuMode = nextMode;
+        if (typeof p5UnitDuMode !== 'undefined') p5UnitDuMode = nextMode;
+        syncAllDuModeButtonsUI();
+        [1, 3, 5, 12].forEach(p => dirtyPanels.add(p));
         renderConsolidado();
-        if (typeof renderMovel === 'function') renderMovel();
-        if (typeof renderProdutos === 'function') renderProdutos();
+        if (typeof renderMovel === 'function' && activePanelIdx === 5) renderMovel();
+        if (typeof renderProdutos === 'function' && activePanelIdx === 12) renderProdutos();
+        if (typeof renderUnidades === 'function' && activePanelIdx === 3) renderUnidades();
     }
 
     function setConsolidadoLens(lens) {
@@ -6453,6 +6467,33 @@ gap: 0.75rem;
 
         const netAddsHist = Array.from({ length: nM }, (_, i) => agg.realAltasHist[i] - churnHist[i]);
         return { agg, churnHist, churnProjAtual, netAddsHist };
+    }
+
+    function fmtM1DeltaPct(curProjRaw, m1Raw, isPerDu = false, curDivisor = 1, m1Du = 22) {
+        const pNum = Number(curProjRaw);
+        const mNum = Number(m1Raw);
+        if (!isFinite(pNum) || !isFinite(mNum)) return '-';
+        if (mNum > 0) {
+            const cEff = isPerDu ? (pNum / Math.max(0.5, Number(curDivisor) || 1)) : pNum;
+            const mEff = isPerDu ? (mNum / Math.max(0.5, Number(m1Du) || 22)) : mNum;
+            const dPct = ((cEff / mEff) - 1) * 100;
+            return (dPct >= 0 ? '+' : '') + fmtPct(dPct);
+        }
+        if (mNum === 0) {
+            return pNum > 0 ? '+100,0%' : '-100,0%';
+        }
+        return '-';
+    }
+
+    function getM1DeltaSigned(curProjRaw, m1Raw, isPerDu = false, curDivisor = 1, m1Du = 22) {
+        const pNum = Number(curProjRaw) || 0;
+        const mNum = Number(m1Raw) || 0;
+        if (mNum > 0) {
+            const cEff = isPerDu ? (pNum / Math.max(0.5, Number(curDivisor) || 1)) : pNum;
+            const mEff = isPerDu ? (mNum / Math.max(0.5, Number(m1Du) || 22)) : mNum;
+            return ((cEff / mEff) - 1) * 100;
+        }
+        return mNum === 0 ? (pNum > 0 ? 100 : -100) : 0;
     }
 
     function fmtMetricVal(val, isPerDu) {
@@ -6963,8 +7004,8 @@ gap: 0.75rem;
         const m1ValChurn = Number(churnHist[m1Idx] || 0);
         const m1ValNet = Number(netAddsHist[m1Idx] || (m1ValA - m1ValChurn));
 
-        const m1PctV = m1ValV > 0 ? ((pv / m1ValV) - 1) * 100 : 0;
-        const m1PctA = m1ValA > 0 ? ((pa / m1ValA) - 1) * 100 : 0;
+        const m1PctV = getM1DeltaSigned(pv, m1ValV, isPerDu, curDivisor, m1Du);
+        const m1PctA = getM1DeltaSigned(pa, m1ValA, isPerDu, curDivisor, m1Du);
         const m1Efic = m1ValV > 0 ? (m1ValA / m1ValV) * 100 : 0;
 
         const pctA = fA ? (pa / fA) * 100 : 0;
@@ -7005,7 +7046,7 @@ gap: 0.75rem;
                     </div>
                     <div class="kpi-badges-stack">
                         <span class="badge ${pctV >= 100 ? 'badge-good' : 'badge-bad'}">${fmtPct(pctV)} FC</span>
-                        <span class="badge ${m1PctV >= 0 ? 'badge-good' : 'badge-bad'}" title="Projeção vs M-1 (${mesM1Label})">M-1: ${m1PctV >= 0 ? '+' : ''}${fmtPct(m1PctV)}</span>
+                        <span class="badge ${m1PctV >= 0 ? 'badge-good' : 'badge-bad'}" title="Projeção${duTag} vs M-1 (${mesM1Label})">M-1: ${fmtM1DeltaPct(pv, m1ValV, isPerDu, curDivisor, m1Du)}</span>
                     </div>
                 </div>
                 <div class="kpi-sub">Meta: ${fmtMetricVal(dispVMeta, isPerDu)} | FC: ${fmtMetricVal(dispVFc, isPerDu)} | M-1 (${mesM1Label}): <b>${fmtMetricVal(dispVM1, isPerDu)}</b></div>
@@ -7018,7 +7059,7 @@ gap: 0.75rem;
                     </div>
                     <div class="kpi-badges-stack">
                         <span class="badge ${pctA >= 100 ? 'badge-good' : 'badge-bad'}">${fmtPct(pctA)} FC</span>
-                        <span class="badge ${m1PctA >= 0 ? 'badge-good' : 'badge-bad'}" title="Projeção vs M-1 (${mesM1Label})">M-1: ${m1PctA >= 0 ? '+' : ''}${fmtPct(m1PctA)}</span>
+                        <span class="badge ${m1PctA >= 0 ? 'badge-good' : 'badge-bad'}" title="Projeção${duTag} vs M-1 (${mesM1Label})">M-1: ${fmtM1DeltaPct(pa, m1ValA, isPerDu, curDivisor, m1Du)}</span>
                     </div>
                 </div>
                 <div class="kpi-sub">Meta: ${fmtMetricVal(dispAMeta, isPerDu)} | FC: ${fmtMetricVal(dispAFc, isPerDu)} | M-1 (${mesM1Label}): <b>${fmtMetricVal(dispAM1, isPerDu)}</b></div>
@@ -7099,7 +7140,7 @@ gap: 0.75rem;
                 const gProjRaw = gRealRaw * du.fator;
                 const gM1Raw   = gHistRaw[m1Idx] || 0;
                 const gPctFc   = gFcRaw > 0 ? (gProjRaw / gFcRaw) * 100 : 0;
-                const gM1Pct   = gM1Raw > 0 ? ((gProjRaw / gM1Raw) - 1) * 100 : 0;
+                const gM1Pct   = getM1DeltaSigned(gProjRaw, gM1Raw, isPerDu, curDivisor, m1Du);
 
                 const gRealV = grp.list.reduce((s, c) => s + (realVendas[c] || 0), 0);
                 const gRealA = grp.list.reduce((s, c) => s + (realAltas[c] || 0), 0);
@@ -7130,14 +7171,14 @@ gap: 0.75rem;
                       <td><div class="macro-vol">${fmtMetricVal(isPerDu ? gRealRaw / curDivisor : gRealRaw, isPerDu)}</div><div class="macro-share">${fmtPct(wReal)}</div></td>
                       <td class="grp-sep"><div class="macro-vol" style="color:var(--evo-blue);">${fmtMetricVal(isPerDu ? gProjRaw / curDivisor : gProjRaw, isPerDu)}</div><div class="macro-share">${fmtPct(wProj)}</div></td>
                       <td class="${gPctFc >= 100 ? 'val-green' : 'val-red'}">${fmtPct(gPctFc)}</td>
-                      <td class="grp-sep ${gM1Pct >= 0 ? 'val-green' : 'val-red'}">${gM1Pct >= 0 ? '+' : ''}${fmtPct(gM1Pct)}</td>
+                      <td class="grp-sep ${gM1Pct >= 0 ? 'val-green' : 'val-red'}">${fmtM1DeltaPct(gProjRaw, gM1Raw, isPerDu, curDivisor, m1Du)}</td>
                       <td class="${getEficClass(gEfic)}">${fmtPct(gEfic)}</td>
                 </tr>`;
             });
 
             channels.forEach(c => {
                 const rRaw = tR[c], pRaw = rRaw * du.fator, mRaw = tM[c] || 0, fcRaw = tF[c] || 0, outRaw = tS[c][m1Idx] || 0;
-                const pFc = fcRaw ? (pRaw / fcRaw) * 100 : 0, m1 = outRaw ? ((pRaw / outRaw) - 1) * 100 : 0;
+                const pFc = fcRaw ? (pRaw / fcRaw) * 100 : 0, m1 = getM1DeltaSigned(pRaw, outRaw, isPerDu, curDivisor, m1Du);
                 const eficReal = realVendas[c] > 0 ? (realAltas[c] / realVendas[c]) * 100 : 0;
                 h += `<tr><td class="left grp-sep"><b>${c}</b></td>`;
                 tS[c].forEach((v, idx) => {
@@ -7149,12 +7190,12 @@ gap: 0.75rem;
                       <td><b>${fmtMetricVal(isPerDu ? rRaw / curDivisor : rRaw, isPerDu)}</b></td>
                       <td class="grp-sep" style="color:var(--evo-blue);font-weight:700">${fmtMetricVal(isPerDu ? pRaw / curDivisor : pRaw, isPerDu)}</td>
                       <td class="${pFc >= 100 ? 'val-green' : 'val-red'}">${fmtPct(pFc)}</td>
-                      <td class="grp-sep ${m1 >= 0 ? 'val-green' : 'val-red'}">${m1 >= 0 ? '+' : ''}${fmtPct(m1)}</td>
+                      <td class="grp-sep ${m1 >= 0 ? 'val-green' : 'val-red'}">${outRaw ? fmtM1DeltaPct(pRaw, outRaw, isPerDu, curDivisor, m1Du) : '-'}</td>
                       <td class="${getEficClass(eficReal)}">${fmtPct(eficReal)}</td></tr>`;
             });
 
             const totM1Raw = totHistByMonth[m1Idx] || 0;
-            const totM1Pct = totM1Raw ? ((projCur / totM1Raw) - 1) * 100 : 0;
+            const totM1Pct = getM1DeltaSigned(projCur, totM1Raw, isPerDu, curDivisor, m1Du);
             const totPctF = sF ? (projCur / sF) * 100 : 0;
 
             h += `<tr class="row-total"><td class="left grp-sep">REG. ${getRegionLabelText()}</td>`;
@@ -7167,7 +7208,7 @@ gap: 0.75rem;
                   <td>${fmtMetricVal(isPerDu ? totCur / curDivisor : totCur, isPerDu)}</td>
                   <td class="grp-sep">${fmtMetricVal(isPerDu ? projCur / curDivisor : projCur, isPerDu)}</td>
                   <td class="${totPctF >= 100 ? 'val-green' : 'val-red'}">${fmtPct(totPctF)}</td>
-                  <td class="grp-sep ${totM1Pct >= 0 ? 'val-green' : 'val-red'}">${totM1Pct >= 0 ? '+' : ''}${fmtPct(totM1Pct)}</td>
+                  <td class="grp-sep ${totM1Pct >= 0 ? 'val-green' : 'val-red'}">${totM1Raw ? fmtM1DeltaPct(projCur, totM1Raw, isPerDu, curDivisor, m1Du) : '-'}</td>
                   <td class="${getEficClass(efic)}">${fmtPct(efic)}</td></tr></tbody></table>`;
             document.getElementById('p1-full-table').innerHTML = h;
             return;
@@ -7439,7 +7480,12 @@ gap: 0.75rem;
     }
 
     function setUnitExecDuMode(mode) {
-        p3UnitDuMode = (mode === 'perDu') ? 'perDu' : 'abs';
+        const nextMode = (mode === 'perDu') ? 'perDu' : 'abs';
+        p3UnitDuMode = nextMode;
+        consolidadoDuMode = nextMode;
+        if (typeof p5UnitDuMode !== 'undefined') p5UnitDuMode = nextMode;
+        syncAllDuModeButtonsUI();
+        [1, 5, 12].forEach(p => dirtyPanels.add(p));
         renderUnidades();
     }
 
@@ -7663,8 +7709,8 @@ gap: 0.75rem;
         const m1ValChurn = Number(churnHist[m1Idx] || 0);
         const m1ValNet = Number(netAddsHist[m1Idx] || (m1ValA - m1ValChurn));
 
-        const m1PctV = m1ValV > 0 ? ((pv / m1ValV) - 1) * 100 : 0;
-        const m1PctA = m1ValA > 0 ? ((pa / m1ValA) - 1) * 100 : 0;
+        const m1PctV = getM1DeltaSigned(pv, m1ValV, isPerDu, curDivisor, m1Du);
+        const m1PctA = getM1DeltaSigned(pa, m1ValA, isPerDu, curDivisor, m1Du);
         const m1Efic = m1ValV > 0 ? (m1ValA / m1ValV) * 100 : 0;
 
         const pctV = fV > 0 ? (pv / fV) * 100 : 0;
@@ -7709,7 +7755,7 @@ gap: 0.75rem;
                     </div>
                     <div class="kpi-badges-stack">
                         ${fV > 0 ? `<span class="badge ${pctV >= 100 ? 'badge-good' : 'badge-bad'}">${fmtPct(pctV)} FC</span>` : `<span class="badge badge-cyan">Proj. Mês</span>`}
-                        <span class="badge ${m1ValV > 0 ? (m1PctV >= 0 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">M-1: ${m1ValV > 0 ? ((m1PctV >= 0 ? '+' : '') + fmtPct(m1PctV)) : '-'}</span>
+                        <span class="badge ${m1ValV > 0 ? (m1PctV >= 0 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">M-1: ${m1ValV > 0 ? fmtM1DeltaPct(pv, m1ValV, isPerDu, curDivisor, m1Du) : '-'}</span>
                     </div>
                 </div>
                 <div class="kpi-sub">${subVHtml}</div>
@@ -7722,7 +7768,7 @@ gap: 0.75rem;
                     </div>
                     <div class="kpi-badges-stack">
                         ${fA > 0 ? `<span class="badge ${pctA >= 100 ? 'badge-good' : 'badge-bad'}">${fmtPct(pctA)} FC</span>` : `<span class="badge badge-cyan">Proj. Mês</span>`}
-                        <span class="badge ${m1ValA > 0 ? (m1PctA >= 0 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">M-1: ${m1ValA > 0 ? ((m1PctA >= 0 ? '+' : '') + fmtPct(m1PctA)) : '-'}</span>
+                        <span class="badge ${m1ValA > 0 ? (m1PctA >= 0 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">M-1: ${m1ValA > 0 ? fmtM1DeltaPct(pa, m1ValA, isPerDu, curDivisor, m1Du) : '-'}</span>
                     </div>
                 </div>
                 <div class="kpi-sub">${subAHtml}</div>
@@ -7800,7 +7846,7 @@ gap: 0.75rem;
                 const gProjRaw = gRealRaw * du.fator;
                 const gM1Raw   = gHistRaw[m1Idx] || 0;
                 const gPctFc   = gFcRaw > 0 ? (gProjRaw / gFcRaw) * 100 : 0;
-                const gM1Pct   = gM1Raw > 0 ? ((gProjRaw / gM1Raw) - 1) * 100 : 0;
+                const gM1Pct   = getM1DeltaSigned(gProjRaw, gM1Raw, isPerDu, curDivisor, m1Du);
 
                 const gRealV = grp.list.reduce((s, c) => s + (realVendas[c] || 0), 0);
                 const gRealA = grp.list.reduce((s, c) => s + (realAltas[c] || 0), 0);
@@ -7831,7 +7877,7 @@ gap: 0.75rem;
                       <td><div class="macro-vol">${fmtMetricVal(isPerDu ? gRealRaw / curDivisor : gRealRaw, isPerDu)}</div><div class="macro-share">${fmtPct(wReal)}</div></td>
                       <td class="grp-sep"><div class="macro-vol" style="color:var(--evo-blue);">${fmtMetricVal(isPerDu ? gProjRaw / curDivisor : gProjRaw, isPerDu)}</div><div class="macro-share">${fmtPct(wProj)}</div></td>
                       <td class="${gFcRaw > 0 ? (gPctFc >= 100 ? 'val-green' : 'val-red') : ''}">${gFcRaw > 0 ? fmtPct(gPctFc) : '-'}</td>
-                      <td class="grp-sep ${gM1Raw > 0 ? (gM1Pct >= 0 ? 'val-green' : 'val-red') : ''}">${gM1Raw > 0 ? ((gM1Pct >= 0 ? '+' : '') + fmtPct(gM1Pct)) : '-'}</td>
+                      <td class="grp-sep ${gM1Raw > 0 ? (gM1Pct >= 0 ? 'val-green' : 'val-red') : ''}">${gM1Raw > 0 ? fmtM1DeltaPct(gProjRaw, gM1Raw, isPerDu, curDivisor, m1Du) : '-'}</td>
                       <td class="${gRealV > 0 ? getEficClass(gEfic) : ''}">${gRealV > 0 ? fmtPct(gEfic) : '-'}</td>
                 </tr>`;
             });
@@ -7839,7 +7885,7 @@ gap: 0.75rem;
             channels.forEach(c => {
                 const rRaw = tR[c], pRaw = rRaw * du.fator, mRaw = tM[c] || 0, fcRaw = tF[c] || 0, outRaw = tS[c][m1Idx] || 0;
                 const pFc = fcRaw > 0 ? (pRaw / fcRaw) * 100 : 0;
-                const m1 = outRaw > 0 ? ((pRaw / outRaw) - 1) * 100 : 0;
+                const m1 = getM1DeltaSigned(pRaw, outRaw, isPerDu, curDivisor, m1Du);
                 const eficReal = realVendas[c] > 0 ? (realAltas[c] / realVendas[c]) * 100 : 0;
                 h += `<tr><td class="left grp-sep"><b>${c === 'PaP' ? 'PaP Próprio' : c}</b></td>`;
                 tS[c].forEach((v, idx) => {
@@ -7851,12 +7897,12 @@ gap: 0.75rem;
                       <td><b>${fmtMetricVal(isPerDu ? rRaw / curDivisor : rRaw, isPerDu)}</b></td>
                       <td class="grp-sep" style="color:var(--evo-blue);font-weight:700">${fmtMetricVal(isPerDu ? pRaw / curDivisor : pRaw, isPerDu)}</td>
                       <td class="${fcRaw > 0 ? (pFc >= 100 ? 'val-green' : 'val-red') : ''}">${fcRaw > 0 ? fmtPct(pFc) : '-'}</td>
-                      <td class="grp-sep ${outRaw > 0 ? (m1 >= 0 ? 'val-green' : 'val-red') : ''}">${outRaw > 0 ? ((m1 >= 0 ? '+' : '') + fmtPct(m1)) : '-'}</td>
+                      <td class="grp-sep ${outRaw > 0 ? (m1 >= 0 ? 'val-green' : 'val-red') : ''}">${outRaw > 0 ? fmtM1DeltaPct(pRaw, outRaw, isPerDu, curDivisor, m1Du) : '-'}</td>
                       <td class="${realVendas[c] > 0 ? getEficClass(eficReal) : ''}">${realVendas[c] > 0 ? fmtPct(eficReal) : '-'}</td></tr>`;
             });
 
             const totM1Raw = totHistByMonth[m1Idx] || 0;
-            const totM1Pct = totM1Raw > 0 ? ((projCur / totM1Raw) - 1) * 100 : 0;
+            const totM1Pct = getM1DeltaSigned(projCur, totM1Raw, isPerDu, curDivisor, m1Du);
             const totPctF = sF > 0 ? (projCur / sF) * 100 : 0;
 
             h += `<tr class="row-total"><td class="left grp-sep">UNID. ${unitTitleLabel}</td>`;
@@ -7869,7 +7915,7 @@ gap: 0.75rem;
                   <td>${fmtMetricVal(isPerDu ? totCur / curDivisor : totCur, isPerDu)}</td>
                   <td class="grp-sep">${fmtMetricVal(isPerDu ? projCur / curDivisor : projCur, isPerDu)}</td>
                   <td class="${sF > 0 ? (totPctF >= 100 ? 'val-green' : 'val-red') : ''}">${sF > 0 ? fmtPct(totPctF) : '-'}</td>
-                  <td class="grp-sep ${totM1Raw > 0 ? (totM1Pct >= 0 ? 'val-green' : 'val-red') : ''}">${totM1Raw > 0 ? ((totM1Pct >= 0 ? '+' : '') + fmtPct(totM1Pct)) : '-'}</td>
+                  <td class="grp-sep ${totM1Raw > 0 ? (totM1Pct >= 0 ? 'val-green' : 'val-red') : ''}">${totM1Raw > 0 ? fmtM1DeltaPct(projCur, totM1Raw, isPerDu, curDivisor, m1Du) : '-'}</td>
                   <td class="${totV > 0 ? getEficClass(efic) : ''}">${totV > 0 ? fmtPct(efic) : '-'}</td></tr></tbody></table>`;
 
             document.getElementById('p3-exec-table').innerHTML = h;
@@ -9412,7 +9458,12 @@ gap: 0.75rem;
     }
 
     function setMovelUnitDuMode(mode) {
-        p5UnitDuMode = (mode === 'perDu') ? 'perDu' : 'abs';
+        const nextMode = (mode === 'perDu') ? 'perDu' : 'abs';
+        p5UnitDuMode = nextMode;
+        consolidadoDuMode = nextMode;
+        if (typeof p3UnitDuMode !== 'undefined') p3UnitDuMode = nextMode;
+        syncAllDuModeButtonsUI();
+        [1, 3, 12].forEach(p => dirtyPanels.add(p));
         renderMovel();
     }
 
@@ -9544,8 +9595,8 @@ gap: 0.75rem;
 
         const pctMetaV = metaV > 0 ? (projV / metaV) * 100 : 0;
         const pctMetaA = metaA > 0 ? (projA / metaA) * 100 : 0;
-        const m1PctV = m1ValV > 0 ? ((projV / m1ValV) - 1) * 100 : 0;
-        const m1PctA = m1ValA > 0 ? ((projA / m1ValA) - 1) * 100 : 0;
+        const m1PctV = getM1DeltaSigned(projV, m1ValV, isPerDu, curDivisor, m1Du);
+        const m1PctA = getM1DeltaSigned(projA, m1ValA, isPerDu, curDivisor, m1Du);
         const taxaAtiv = totV > 0 ? (totA / totV) * 100 : 0;
         const m1TaxaAtiv = m1ValV > 0 ? (m1ValA / m1ValV) * 100 : 0;
 
@@ -9587,7 +9638,7 @@ gap: 0.75rem;
                     </div>
                     <div class="kpi-badges-stack">
                         <span class="badge ${metaV > 0 ? (pctMetaV >= 100 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">${metaV > 0 ? fmtPct(pctMetaV) + ' Meta' : 'Proj. Mês'}</span>
-                        <span class="badge ${m1ValV > 0 ? (m1PctV >= 0 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">M-1: ${m1ValV > 0 ? ((m1PctV >= 0 ? '+' : '') + fmtPct(m1PctV)) : '-'}</span>
+                        <span class="badge ${m1ValV > 0 ? (m1PctV >= 0 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">M-1: ${m1ValV > 0 ? fmtM1DeltaPct(projV, m1ValV, isPerDu, curDivisor, m1Du) : '-'}</span>
                     </div>
                 </div>
                 <div class="kpi-sub">${subVHtml}</div>
@@ -9600,7 +9651,7 @@ gap: 0.75rem;
                     </div>
                     <div class="kpi-badges-stack">
                         <span class="badge ${metaA > 0 ? (pctMetaA >= 100 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">${metaA > 0 ? fmtPct(pctMetaA) + ' Meta' : 'Proj. Mês'}</span>
-                        <span class="badge ${m1ValA > 0 ? (m1PctA >= 0 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">M-1: ${m1ValA > 0 ? ((m1PctA >= 0 ? '+' : '') + fmtPct(m1PctA)) : '-'}</span>
+                        <span class="badge ${m1ValA > 0 ? (m1PctA >= 0 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">M-1: ${m1ValA > 0 ? fmtM1DeltaPct(projA, m1ValA, isPerDu, curDivisor, m1Du) : '-'}</span>
                     </div>
                 </div>
                 <div class="kpi-sub">${subAHtml}</div>
@@ -9628,7 +9679,7 @@ gap: 0.75rem;
                         <span class="badge badge-warn">Em curso: ${fmtInt(progTotal)}</span>
                     </div>
                 </div>
-                <div class="kpi-sub">Concluídas / Ativ. Mês • M-1 (${mesM1Nome}): <b>${m1ValA > 0 ? fmtPct(m1PortPct) : '-'}</b> (${fmtInt(m1ValP)})</div>
+                <div class="kpi-sub">Concluídas / Ativ. Mês • M-1 (${mesM1Nome}): <b>${m1ValA > 0 ? fmtPct(m1PortPct) : '-'}</b> (${fmtMetricVal(isPerDu ? m1ValP / m1Du : m1ValP, isPerDu)})</div>
             </div>
         `;
 
@@ -9679,7 +9730,7 @@ gap: 0.75rem;
             const gProjRaw = gRealRaw * du.fator;
             const gM1Raw   = gHistRaw[m1Idx] || 0;
             const gPctMeta = gMetaRaw > 0 ? (gProjRaw / gMetaRaw) * 100 : 0;
-            const gM1Pct   = gM1Raw > 0 ? ((gProjRaw / gM1Raw) - 1) * 100 : 0;
+            const gM1Pct   = getM1DeltaSigned(gProjRaw, gM1Raw, isPerDu, curDivisor, m1Du);
 
             const gRealV = grp.list.reduce((s, c) => s + (realVByCh[c] || 0), 0);
             const gRealA = grp.list.reduce((s, c) => s + (realAByCh[c] || 0), 0);
@@ -9708,7 +9759,7 @@ gap: 0.75rem;
                   <td><div class="macro-vol">${fmtMetricVal(isPerDu ? gRealRaw / curDivisor : gRealRaw, isPerDu)}</div><div class="macro-share">${fmtPct(wReal)}</div></td>
                   <td class="grp-sep"><div class="macro-vol" style="color:var(--evo-blue);">${fmtMetricVal(isPerDu ? gProjRaw / curDivisor : gProjRaw, isPerDu)}</div><div class="macro-share">${fmtPct(wProj)}</div></td>
                   <td class="${gMetaRaw > 0 ? (gPctMeta >= 100 ? 'val-green' : 'val-red') : ''}">${gMetaRaw > 0 ? fmtPct(gPctMeta) : '-'}</td>
-                  <td class="grp-sep ${gM1Raw > 0 ? (gM1Pct >= 0 ? 'val-green' : 'val-red') : ''}">${gM1Raw > 0 ? ((gM1Pct >= 0 ? '+' : '') + fmtPct(gM1Pct)) : '-'}</td>
+                  <td class="grp-sep ${gM1Raw > 0 ? (gM1Pct >= 0 ? 'val-green' : 'val-red') : ''}">${gM1Raw > 0 ? fmtM1DeltaPct(gProjRaw, gM1Raw, isPerDu, curDivisor, m1Du) : '-'}</td>
                   <td class="${gRealV > 0 ? getEficClass(gTaxa) : ''}">${gRealV > 0 ? fmtPct(gTaxa) : '-'}</td>
                   <td><b>${fmtMetricVal(isPerDu ? gPort / curDivisor : gPort, isPerDu)}</b></td>
                   <td style="font-weight:700; color:#002A72;">${gRealA > 0 ? fmtPct(gPortP) : '-'}</td>
@@ -9719,7 +9770,7 @@ gap: 0.75rem;
             const dispName = c === 'PaP' ? 'PaP Próprio' : c;
             const rRaw = tR[c] || 0, pRaw = rRaw * du.fator, mRaw = tM[c] || 0, outRaw = (tS[c] && tS[c][m1Idx]) || 0;
             const pMeta = mRaw > 0 ? (pRaw / mRaw) * 100 : 0;
-            const m1 = outRaw > 0 ? ((pRaw / outRaw) - 1) * 100 : 0;
+            const m1 = getM1DeltaSigned(pRaw, outRaw, isPerDu, curDivisor, m1Du);
             const txReal = (realVByCh[c] || 0) > 0 ? ((realAByCh[c] || 0) / realVByCh[c]) * 100 : 0;
             const cPort = portByCh[c] || 0;
             const cPortP = (realAByCh[c] || 0) > 0 ? (cPort / realAByCh[c]) * 100 : 0;
@@ -9734,14 +9785,14 @@ gap: 0.75rem;
                   <td><b>${fmtMetricVal(isPerDu ? rRaw / curDivisor : rRaw, isPerDu)}</b></td>
                   <td class="grp-sep" style="color:var(--evo-blue);font-weight:700">${fmtMetricVal(isPerDu ? pRaw / curDivisor : pRaw, isPerDu)}</td>
                   <td class="${mRaw > 0 ? (pMeta >= 100 ? 'val-green' : 'val-red') : ''}">${mRaw > 0 ? fmtPct(pMeta) : '-'}</td>
-                  <td class="grp-sep ${outRaw > 0 ? (m1 >= 0 ? 'val-green' : 'val-red') : ''}">${outRaw > 0 ? ((m1 >= 0 ? '+' : '') + fmtPct(m1)) : '-'}</td>
+                  <td class="grp-sep ${outRaw > 0 ? (m1 >= 0 ? 'val-green' : 'val-red') : ''}">${outRaw > 0 ? fmtM1DeltaPct(pRaw, outRaw, isPerDu, curDivisor, m1Du) : '-'}</td>
                   <td class="${(realVByCh[c] || 0) > 0 ? getEficClass(txReal) : ''}">${(realVByCh[c] || 0) > 0 ? fmtPct(txReal) : '-'}</td>
                   <td><b>${fmtMetricVal(isPerDu ? cPort / curDivisor : cPort, isPerDu)}</b></td>
                   <td style="font-weight:700; color:#002A72;">${(realAByCh[c] || 0) > 0 ? fmtPct(cPortP) : '-'}</td></tr>`;
         });
 
         const totM1Raw = totHistByMonth[m1Idx] || 0;
-        const totM1Pct = totM1Raw > 0 ? ((projCur / totM1Raw) - 1) * 100 : 0;
+        const totM1Pct = getM1DeltaSigned(projCur, totM1Raw, isPerDu, curDivisor, m1Du);
         const totPctM  = sM > 0 ? (projCur / sM) * 100 : 0;
 
         h += `<tr class="row-total"><td class="left grp-sep">${scopeLabel}</td>`;
@@ -9753,7 +9804,7 @@ gap: 0.75rem;
               <td>${fmtMetricVal(isPerDu ? totCur / curDivisor : totCur, isPerDu)}</td>
               <td class="grp-sep">${fmtMetricVal(isPerDu ? projCur / curDivisor : projCur, isPerDu)}</td>
               <td class="${sM > 0 ? (totPctM >= 100 ? 'val-green' : 'val-red') : ''}">${sM > 0 ? fmtPct(totPctM) : '-'}</td>
-              <td class="grp-sep ${totM1Raw > 0 ? (totM1Pct >= 0 ? 'val-green' : 'val-red') : ''}">${totM1Raw > 0 ? ((totM1Pct >= 0 ? '+' : '') + fmtPct(totM1Pct)) : '-'}</td>
+              <td class="grp-sep ${totM1Raw > 0 ? (totM1Pct >= 0 ? 'val-green' : 'val-red') : ''}">${totM1Raw > 0 ? fmtM1DeltaPct(projCur, totM1Raw, isPerDu, curDivisor, m1Du) : '-'}</td>
               <td class="${totV > 0 ? getEficClass(taxaAtiv) : ''}">${totV > 0 ? fmtPct(taxaAtiv) : '-'}</td>
               <td>${fmtMetricVal(dispPReal, isPerDu)}</td>
               <td>${totA > 0 ? fmtPct(pctPortVsAtiv) : '-'}</td></tr></tbody></table>`;
@@ -10816,16 +10867,40 @@ gap: 0.75rem;
             u1007A[uFull] = (u1007A[uFull] || 0) + a;
         });
 
-        // Histórico Vendas/Ativações do Móvel por regional
+        // Histórico Vendas/Ativações do Móvel (respeita filtro de Canal/Unidade quando aplicado)
         const histVArr = Array(nM).fill(0), histAArr = Array(nM).fill(0);
         const chHistV = {}, chHistA = {};
+        const hasFilteredDim = (prodCanalFilter !== 'ALL' || prodUnitFilter !== 'ALL');
+        const mvHistChMap = { 'Inside Sales': 'Inside Sales', 'Digital': 'Digital', 'Lojas': 'Lojas', 'PaP': 'PaP Próprio', 'AA': 'AA', 'Fidelização': 'Fidelização', 'Venda Direta': 'Venda Direta' };
         activeRegs.forEach(rg => {
             const mh = (STATE.movelHist && STATE.movelHist[rg]) || {};
-            for (let i = 0; i < nM; i++) {
-                const sV = Object.values(mh.vHist || {}).reduce((acc, arr) => acc + (Number(arr && arr[i]) || 0), 0);
-                const sA = Object.values(mh.aHist || {}).reduce((acc, arr) => acc + (Number(arr && arr[i]) || 0), 0);
-                histVArr[i] += (Array.isArray(mh.realVendasHist) && mh.realVendasHist[i] > 0) ? Number(mh.realVendasHist[i]) : sV;
-                histAArr[i] += (Array.isArray(mh.realAltasHist)  && mh.realAltasHist[i]  > 0) ? Number(mh.realAltasHist[i])  : sA;
+            const mhUnits = (STATE.movelUnitsHist && STATE.movelUnitsHist[rg]) || {};
+            if (!hasFilteredDim) {
+                for (let i = 0; i < nM; i++) {
+                    const sV = Object.values(mh.vHist || {}).reduce((acc, arr) => acc + (Number(arr && arr[i]) || 0), 0);
+                    const sA = Object.values(mh.aHist || {}).reduce((acc, arr) => acc + (Number(arr && arr[i]) || 0), 0);
+                    histVArr[i] += (Array.isArray(mh.realVendasHist) && mh.realVendasHist[i] > 0) ? Number(mh.realVendasHist[i]) : sV;
+                    histAArr[i] += (Array.isArray(mh.realAltasHist)  && mh.realAltasHist[i]  > 0) ? Number(mh.realAltasHist[i])  : sA;
+                }
+            } else {
+                Object.keys(mhUnits).forEach(uk => {
+                    if (prodUnitFilter !== 'ALL' && uk !== prodUnitFilter) return;
+                    const uNode = mhUnits[uk] || {};
+                    if (prodCanalFilter === 'ALL') {
+                        const gNode = uNode.Geral || {};
+                        for (let i = 0; i < nM; i++) {
+                            histVArr[i] += Number((gNode.V_Hist && gNode.V_Hist[i]) || 0);
+                            histAArr[i] += Number((gNode.A_Hist && gNode.A_Hist[i]) || 0);
+                        }
+                    } else {
+                        const cKey = mvHistChMap[prodCanalFilter] || prodCanalFilter;
+                        const cNode = (uNode.Canais && uNode.Canais[cKey]) || {};
+                        for (let i = 0; i < nM; i++) {
+                            histVArr[i] += Number((cNode.V_Hist && cNode.V_Hist[i]) || 0);
+                            histAArr[i] += Number((cNode.A_Hist && cNode.A_Hist[i]) || 0);
+                        }
+                    }
+                });
             }
             Object.entries(mh.vHist || {}).forEach(([cn, arr]) => {
                 if (!chHistV[cn]) chHistV[cn] = Array(nM).fill(0);
@@ -10895,8 +10970,8 @@ gap: 0.75rem;
         const tmDiff = m1TM > 0 ? ((curTM / m1TM) - 1) * 100 : 0;
 
         const m1V = histVArr[m1Idx] || 0;
-        const vM1Pct = m1V > 0 ? ((projV / m1V) - 1) * 100 : 0;
-        const aM1Pct = m1A > 0 ? ((projA / m1A) - 1) * 100 : 0;
+        const vM1Pct = getM1DeltaSigned(projV, m1V, isPerDu, curDivisor, m1Du);
+        const aM1Pct = getM1DeltaSigned(projA, m1A, isPerDu, curDivisor, m1Du);
 
         const chipKnownTot = (chipCur['Físico'] || 0) + (chipCur['E-SIM'] || 0);
         const esimShare = chipKnownTot > 0 ? ((chipCur['E-SIM'] || 0) / chipKnownTot) * 100 : 0;
@@ -10921,7 +10996,7 @@ gap: 0.75rem;
                             <div class="kpi-value">${fmtMetricVal(dispVReal, isPerDu)} <span style="font-size:0.90rem; font-weight:700; color:var(--evo-navy);">/ ${fmtMetricVal(dispVProj, isPerDu)}</span></div>
                         </div>
                         <div class="kpi-badges-stack">
-                            <span class="badge ${m1V > 0 ? (vM1Pct >= 0 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">M-1: ${m1V > 0 ? ((vM1Pct >= 0 ? '+' : '') + fmtPct(vM1Pct)) : '-'}</span>
+                            <span class="badge ${m1V > 0 ? (vM1Pct >= 0 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">M-1: ${m1V > 0 ? fmtM1DeltaPct(projV, m1V, isPerDu, curDivisor, m1Du) : '-'}</span>
                         </div>
                     </div>
                     <div class="kpi-sub">M-1 (${mesM1Nome}): <b>${fmtMetricVal(isPerDu ? m1V / m1Du : m1V, isPerDu)}</b> | ${regScopeTxt}</div>
@@ -10935,7 +11010,7 @@ gap: 0.75rem;
                         </div>
                         <div class="kpi-badges-stack">
                             <span class="badge ${getEficBadgeClass(taxaAtiv)}">Ativ.: ${fmtPct(taxaAtiv)}</span>
-                            <span class="badge ${m1A > 0 ? (aM1Pct >= 0 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">M-1: ${m1A > 0 ? ((aM1Pct >= 0 ? '+' : '') + fmtPct(aM1Pct)) : '-'}</span>
+                            <span class="badge ${m1A > 0 ? (aM1Pct >= 0 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">M-1: ${m1A > 0 ? fmtM1DeltaPct(projA, m1A, isPerDu, curDivisor, m1Du) : '-'}</span>
                         </div>
                     </div>
                     <div class="kpi-sub">M-1 (${mesM1Nome}): <b>${fmtMetricVal(isPerDu ? m1A / m1Du : m1A, isPerDu)}</b></div>
@@ -10952,7 +11027,7 @@ gap: 0.75rem;
                             <span class="badge badge-warn">Em curso: ${fmtInt(portProg)}</span>
                         </div>
                     </div>
-                    <div class="kpi-sub">Proj. Portab.: <b>${fmtMetricVal(dispPProj, isPerDu)}</b> • M-1 (${mesM1Nome}): <b>${m1A > 0 ? fmtPct(m1PortPct) : '-'}</b> (${fmtInt(m1Port)})</div>
+                    <div class="kpi-sub">Proj. Portab.: <b>${fmtMetricVal(dispPProj, isPerDu)}</b> • M-1 (${mesM1Nome}): <b>${m1A > 0 ? fmtPct(m1PortPct) : '-'}</b> (${fmtMetricVal(isPerDu ? m1Port / m1Du : m1Port, isPerDu)})</div>
                 </div>
 
                 <div class="kpi-card coral">
@@ -11304,6 +11379,7 @@ gap: 0.75rem;
         const mesM1Nome = meses[m1Idx] || 'Out';
         const duArr = getHistDuArray(nM, du.duTotal);
         const curDivisor = isPerDu ? Math.max(0.5, du.duTotal) : 1;
+        const m1Du = duArr[m1Idx] || 22;
         const duTag = isPerDu ? ' / DU' : '';
 
         const pr = STATE.produtos;
@@ -11449,9 +11525,9 @@ gap: 0.75rem;
                 const pa = it.a * du.fator;
                 const sh = svaCurA > 0 ? (it.a / svaCurA) * 100 : 0;
                 const m1Val = it.aHist[m1Idx] || 0;
-                const m1Pct = m1Val > 0 ? ((pa / m1Val) - 1) * 100 : 0;
+                const m1Pct = getM1DeltaSigned(pa, m1Val, isPerDu, curDivisor, m1Du);
                 const tx = it.v > 0 ? (it.a / it.v) * 100 : 0;
-                const hoverDetails = `${it.key} (${it.macroBtn}) | Vendas: ${fmtMetricVal(isPerDu ? it.v / curDivisor : it.v, isPerDu)} | Conversão: ${fmtPct(tx)} | M-1: ${m1Val > 0 ? ((m1Pct >= 0 ? '+' : '') + fmtPct(m1Pct)) : '-'}`;
+                const hoverDetails = `${it.key} (${it.macroBtn}) | Vendas: ${fmtMetricVal(isPerDu ? it.v / curDivisor : it.v, isPerDu)} | Conversão: ${fmtPct(tx)} | M-1: ${m1Val > 0 ? fmtM1DeltaPct(pa, m1Val, isPerDu, curDivisor, m1Du) : '-'}`;
                 podHtml += `
                     <div class="prod-podium-card ${cls}" title="${hoverDetails}">
                         <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
@@ -11478,8 +11554,8 @@ gap: 0.75rem;
             const gBkt = byMacroBtn[prodActiveGroup] || { v: 0, a: 0, vHist: Array(nM).fill(0), aHist: Array(nM).fill(0) };
             const pv = gBkt.v * du.fator, pa = gBkt.a * du.fator;
             const m1V = gBkt.vHist[m1Idx] || 0, m1A = gBkt.aHist[m1Idx] || 0;
-            const m1PctV = m1V > 0 ? ((pv / m1V) - 1) * 100 : 0;
-            const m1PctA = m1A > 0 ? ((pa / m1A) - 1) * 100 : 0;
+            const m1PctV = getM1DeltaSigned(pv, m1V, isPerDu, curDivisor, m1Du);
+            const m1PctA = getM1DeltaSigned(pa, m1A, isPerDu, curDivisor, m1Du);
             const tx = gBkt.v > 0 ? (gBkt.a / gBkt.v) * 100 : 0;
             const topUnitObj = Object.values(byUnit).sort((a, b) => b.a - a.a)[0];
             const topCanalObj = Object.values(byCanal).sort((a, b) => b.a - a.a)[0];
@@ -11516,7 +11592,7 @@ gap: 0.75rem;
                                 <span class="badge ${m1A > 0 ? (rnDiffPp >= 0 ? 'badge-good' : 'badge-warn') : 'badge-cyan'}">M-1: ${m1A > 0 ? fmtPct(rnM1ShareA) : '-'}</span>
                             </div>
                         </div>
-                        <div class="kpi-sub">Inst. Rede Neutra / Total (${fmtMetricVal(isPerDu ? gBkt.a / curDivisor : gBkt.a, isPerDu)}) • M-1 (${mesM1Nome}): <b>${fmtInt(rnM1A)}</b></div>
+                        <div class="kpi-sub">Inst. Rede Neutra / Total (${fmtMetricVal(isPerDu ? gBkt.a / curDivisor : gBkt.a, isPerDu)}) • M-1 (${mesM1Nome}): <b>${fmtMetricVal(isPerDu ? rnM1A / m1Du : rnM1A, isPerDu)}</b></div>
                     </div>`;
 
                 card4Html = `
@@ -11531,7 +11607,7 @@ gap: 0.75rem;
                                 <span class="badge ${m1A > 0 ? (b2sDiffPp >= 0 ? 'badge-good' : 'badge-warn') : 'badge-cyan'}">M-1: ${m1A > 0 ? fmtPct(b2sM1ShareA) : '-'}</span>
                             </div>
                         </div>
-                        <div class="kpi-sub">Inst. B2S / Total (${fmtMetricVal(isPerDu ? gBkt.a / curDivisor : gBkt.a, isPerDu)}) • M-1 (${mesM1Nome}): <b>${fmtInt(b2sM1A)}</b></div>
+                        <div class="kpi-sub">Inst. B2S / Total (${fmtMetricVal(isPerDu ? gBkt.a / curDivisor : gBkt.a, isPerDu)}) • M-1 (${mesM1Nome}): <b>${fmtMetricVal(isPerDu ? b2sM1A / m1Du : b2sM1A, isPerDu)}</b></div>
                     </div>`;
             } else {
                 card3Html = `
@@ -11570,10 +11646,10 @@ gap: 0.75rem;
                                 <div class="kpi-value">${fmtMetricVal(isPerDu ? gBkt.v / curDivisor : gBkt.v, isPerDu)} <span style="font-size:0.90rem; font-weight:700; color:var(--evo-navy);">/ ${fmtMetricVal(isPerDu ? pv / curDivisor : pv, isPerDu)}</span></div>
                             </div>
                             <div class="kpi-badges-stack">
-                                <span class="badge ${m1V > 0 ? (m1PctV >= 0 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">M-1: ${m1V > 0 ? ((m1PctV >= 0 ? '+' : '') + fmtPct(m1PctV)) : '-'}</span>
+                                <span class="badge ${m1V > 0 ? (m1PctV >= 0 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">M-1: ${m1V > 0 ? fmtM1DeltaPct(pv, m1V, isPerDu, curDivisor, m1Du) : '-'}</span>
                             </div>
                         </div>
-                        <div class="kpi-sub">M-1 (${mesM1Nome}): <b>${fmtMetricVal(isPerDu ? m1V / (duArr[m1Idx] || 22) : m1V, isPerDu)}</b> | ${regScopeTxt}</div>
+                        <div class="kpi-sub">M-1 (${mesM1Nome}): <b>${fmtMetricVal(isPerDu ? m1V / m1Du : m1V, isPerDu)}</b> | ${regScopeTxt}</div>
                     </div>
                     <div class="kpi-card">
                         <div class="kpi-top-row">
@@ -11583,10 +11659,10 @@ gap: 0.75rem;
                             </div>
                             <div class="kpi-badges-stack">
                                 <span class="badge ${getEficBadgeClass(tx)}">Conv.: ${fmtPct(tx)}</span>
-                                <span class="badge ${m1A > 0 ? (m1PctA >= 0 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">M-1: ${m1A > 0 ? ((m1PctA >= 0 ? '+' : '') + fmtPct(m1PctA)) : '-'}</span>
+                                <span class="badge ${m1A > 0 ? (m1PctA >= 0 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">M-1: ${m1A > 0 ? fmtM1DeltaPct(pa, m1A, isPerDu, curDivisor, m1Du) : '-'}</span>
                             </div>
                         </div>
-                        <div class="kpi-sub">M-1 (${mesM1Nome}): <b>${fmtMetricVal(isPerDu ? m1A / (duArr[m1Idx] || 22) : m1A, isPerDu)}</b></div>
+                        <div class="kpi-sub">M-1 (${mesM1Nome}): <b>${fmtMetricVal(isPerDu ? m1A / m1Du : m1A, isPerDu)}</b></div>
                     </div>
                     ${card3Html}
                     ${card4Html}
@@ -11880,7 +11956,7 @@ gap: 0.75rem;
             const pVal = curVal * du.fator;
             const sh = grandCur > 0 ? (curVal / grandCur) * 100 : 0;
             const m1Raw = histArr[m1Idx] || 0;
-            const m1Pct = m1Raw > 0 ? ((pVal / m1Raw) - 1) * 100 : 0;
+            const m1Pct = getM1DeltaSigned(pVal, m1Raw, isPerDu, curDivisor, m1Du);
             const tx = realV > 0 ? (realA / realV) * 100 : 0;
             const isMacro = rowCls.includes('row-macro');
 
@@ -11892,7 +11968,7 @@ gap: 0.75rem;
             tr += `<td><b>${fmtMetricVal(isPerDu ? curVal / curDivisor : curVal, isPerDu)}</b></td>
                    <td class="grp-sep" style="color:var(--evo-blue); font-weight:700;">${fmtMetricVal(isPerDu ? pVal / curDivisor : pVal, isPerDu)}</td>
                    <td>${fmtPct(sh)}</td>
-                   <td class="grp-sep ${m1Raw > 0 ? (m1Pct >= 0 ? 'val-green' : 'val-red') : ''}">${m1Raw > 0 ? ((m1Pct >= 0 ? '+' : '') + fmtPct(m1Pct)) : '-'}</td>
+                   <td class="grp-sep ${m1Raw > 0 ? (m1Pct >= 0 ? 'val-green' : 'val-red') : ''}">${m1Raw > 0 ? fmtM1DeltaPct(pVal, m1Raw, isPerDu, curDivisor, m1Du) : '-'}</td>
                    <td class="${realV > 0 ? getEficClass(tx) : ''}">${realV > 0 ? fmtPct(tx) : '-'}</td></tr>`;
             return tr;
         }
