@@ -12303,10 +12303,10 @@ gap: 0.75rem;
         ensureProdutosSkeleton();
         ensureMovelPortSkeleton();
         const trimmed = (rawText || '').trim();
-        if (!trimmed) return { curCount: 0, histCount: 0, portCount: 0 };
+        if (!trimmed) return { curCount: 0, histCount: 0, portCount: 0, m1SellerPort: null };
         const delim = trimmed.includes('\t') ? '\t' : (trimmed.includes(';') ? ';' : ',');
         const rows = Papa.parse(trimmed, { delimiter: delim, skipEmptyLines: true }).data;
-        if (!rows || rows.length < 1) return { curCount: 0, histCount: 0, portCount: 0 };
+        if (!rows || rows.length < 1) return { curCount: 0, histCount: 0, portCount: 0, m1SellerPort: null };
 
         const md = STATE.movelDet;
         const mp = STATE.movelPort;
@@ -12359,7 +12359,9 @@ gap: 0.75rem;
         const portRecs   = [];
         const touchedVendaIdxs = new Set();
         const touchedPortIdxs  = new Set();
-        let hasCurVenda = false, hasHistVenda = false, hasM1EarlyVenda = false;
+        const sellerM1   = { CO: {}, RJ: {}, RS: {}, SP: {} };
+        let m1PortDoneCnt = 0;
+        let hasCurVenda = false, hasHistVenda = false, hasM1EarlyVenda = false, hasM1EarlyPort = false;
         let hasCurPort  = false, hasHistPort  = false;
 
         const startIdx = hasHeader ? 1 : 0;
@@ -12417,7 +12419,14 @@ gap: 0.75rem;
                 const hIdxP = isCurP ? -1 : resolveHistMonthIndex(ymPort);
                 if (isCurP || (hIdxP >= 0 && hIdxP < nM)) {
                     if (isCurP) hasCurPort = true;
-                    else { hasHistPort = true; touchedPortIdxs.add(hIdxP); }
+                    else {
+                        hasHistPort = true;
+                        touchedPortIdxs.add(hIdxP);
+                        if (ymPort === prevYmPrefix && dpInfo.iso) {
+                            const dpDay = parseInt(dpInfo.iso.slice(8, 10) || '1', 10);
+                            if (dpDay >= 1 && dpDay <= 10) hasM1EarlyPort = true;
+                        }
+                    }
                     portRecs.push({ kind: 'done', ym: ymPort, isCur: isCurP, hIdx: hIdxP, reg, u, ch, pac, grNorm });
                 }
             } else if (isPortProg && (ymPort === curYmPrefix || ymVenda === curYmPrefix)) {
@@ -12426,7 +12435,7 @@ gap: 0.75rem;
             }
         }
 
-        if (parsedRecs.length === 0 && portRecs.length === 0) return { curCount: 0, histCount: 0, portCount: 0 };
+        if (parsedRecs.length === 0 && portRecs.length === 0) return { curCount: 0, histCount: 0, portCount: 0, m1SellerPort: null };
 
         if (parsedRecs.length > 0) {
             const mMap = {};
@@ -12494,7 +12503,7 @@ gap: 0.75rem;
                 const ak = normName(ag[0]);
                 activeAgByReg[rg].push({ key: ak, parts: ak.split(' ').filter(Boolean) });
             });
-            function resolvePortSellerKey(rawGrNorm, rg) {
+            const resolvePortSellerKey = (rawGrNorm, rg) => {
                 if (!rawGrNorm) return '';
                 const pool = activeAgByReg[rg] || [];
                 const exact = pool.find(p => p.key === rawGrNorm);
@@ -12511,8 +12520,6 @@ gap: 0.75rem;
             }
 
             const sellerCur = { CO: {}, RJ: {}, RS: {}, SP: {} };
-            const sellerM1  = { CO: {}, RJ: {}, RS: {}, SP: {} };
-            let m1PortDoneCnt = 0;
             portRecs.forEach(prRec => {
                 const rId = getOrAddIdx(mp.regs, prRec.reg);
                 const uId = getOrAddIdx(mp.units, prRec.u);
@@ -12588,7 +12595,7 @@ gap: 0.75rem;
         mp.lastUpdate = tsLbl;
         const curCnt = parsedRecs.filter(x => x.isCur).length;
         const histCnt = parsedRecs.length - curCnt;
-        return { curCount: curCnt, histCount: histCnt, portCount: portRecs.filter(x => x.kind === 'done' && x.isCur).length, m1SellerPort: (hasM1EarlyVenda && m1PortDoneCnt > 0) ? sellerM1 : null };
+        return { curCount: curCnt, histCount: histCnt, portCount: portRecs.filter(x => x.kind === 'done' && x.isCur).length, m1SellerPort: ((hasM1EarlyVenda || hasM1EarlyPort) && m1PortDoneCnt > 0) ? sellerM1 : null };
     }
 
     function renderMovelCatalogCrud() {
@@ -14403,11 +14410,11 @@ gap: 0.75rem;
                 // QUADRANTE 1 — ESQUEMA OFICIAL MEMORIZADO: BI COM 1001 (Colunas A..H)
                 // A[0]: Data | B[1]: CanalEntrada | C[2]: Unidade | D[3]: Região Unidade
                 // E[4]: Gerente Relacionamento | F[5]: Fornecedor Venda | G[6]: Qtd Propostas Vendidas | H[7]: Qtd Altas
-                function parseExcelNum(val) {
+                const parseExcelNum = (val) => {
                     return Math.max(0, Math.round(parsePtBrNumber(val)));
                 }
 
-                function formatData(str) {
+                const formatData = (str) => {
                     if (str === null || str === undefined) return null;
                     str = String(str).replace(/^['"]+/, '').trim();
                     if (!str) return null;
