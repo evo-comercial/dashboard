@@ -6345,8 +6345,11 @@ gap: 0.75rem;
     }
     function setChannelFilter(ch, el) {
         channelFilter = ch;
-        document.querySelectorAll('#p4-channel-bar .pill-btn').forEach(b => b.classList.remove('active'));
-        el.classList.add('active');
+        document.querySelectorAll('#p4-channel-bar .pill-btn').forEach(b => {
+            const oc = b.getAttribute('onclick') || '';
+            b.classList.toggle('active', oc.indexOf("'" + ch + "'") !== -1);
+        });
+        if (el && el.classList) el.classList.add('active');
         renderCanaisPanel();
     }
 
@@ -7979,7 +7982,7 @@ gap: 0.75rem;
         const savedUnitOrder = STATE.unitsHist && STATE.unitsHist.unitOrder && STATE.unitsHist.unitOrder[currentRegion];
         const rawOrder = (Array.isArray(savedUnitOrder) && savedUnitOrder.length > 0)
             ? Array.from(new Set([...savedUnitOrder, ...Object.keys(uM)]))
-            : Object.keys({ ...regUnitsHist, ...uM }).sort((a, b) => ((uM[b] && uM[b].a) || 0) - ((uM[a] && uM[a].a) || 0));
+            : Object.keys(Object.assign({}, regUnitsHist, uM)).sort((a, b) => ((uM[b] && uM[b].a) || 0) - ((uM[a] && uM[a].a) || 0));
         const unitOrder = rawOrder.filter(u => regUnitsHist[u] || uM[u]);
 
         let activeUnitSel = p3SelectedUnits.filter(u => regUnitsHist[u] || uM[u]);
@@ -8631,6 +8634,35 @@ gap: 0.75rem;
                 vHist: Array.isArray(hRecNId.vHist) ? hRecNId.vHist : Array(totalMeses).fill(null),
                 aHist: Array.isArray(hRecNId.aHist) ? hRecNId.aHist : Array(totalMeses).fill(null)
             };
+        }
+
+        // Pre-populate Inside Sales sellers with M-1 or historical activity (so history is visible even on Day 02 after rollover)
+        if (channelFilter === 'Inside Sales') {
+            Object.keys(byKeyHist).forEach(hk => {
+                if (pM[hk] || hk === 'NAO IDENTIFICADO' || hk === 'N IDENTIFICADO') return;
+                const hRec = byKeyHist[hk];
+                if (!hRec) return;
+                const m1Has = (Array.isArray(hRec.vHist) && Number(hRec.vHist[m1Index]) > 0) ||
+                              (Array.isArray(hRec.aHist) && Number(hRec.aHist[m1Index]) > 0);
+                const anyHas = (Array.isArray(hRec.vHist) && hRec.vHist.some(x => Number(x) > 0)) ||
+                               (Array.isArray(hRec.aHist) && hRec.aHist.some(x => Number(x) > 0));
+                if (!m1Has && !(showHistCanais && anyHas)) return;
+                pM[hk] = {
+                    key: hk,
+                    nome: (hRec.nome || hk).toUpperCase(),
+                    apelido: hRec.apelido || (hRec.nome || hk).split(' ')[0],
+                    un: '-',
+                    ch: 'Inside Sales',
+                    ar: hRec.grupo || ('IS ' + currentRegion),
+                    mV: 0,
+                    mA: 0,
+                    hasHist: anyHas,
+                    v: 0,
+                    a: 0,
+                    vHist: Array.isArray(hRec.vHist) ? hRec.vHist : Array(totalMeses).fill(null),
+                    aHist: Array.isArray(hRec.aHist) ? hRec.aHist : Array(totalMeses).fill(null)
+                };
+            });
         }
 
         // Include Digital Suppliers with Regional Goals & Historical Series
@@ -9861,7 +9893,7 @@ gap: 0.75rem;
                 || (STATE.unitsHist && STATE.unitsHist.unitOrder && STATE.unitsHist.unitOrder[currentRegion]);
             const rawOrder = (Array.isArray(savedOrder) && savedOrder.length > 0)
                 ? Array.from(new Set([...savedOrder, ...Object.keys(uM)]))
-                : Object.keys({ ...regMvUnits, ...uM }).sort((a, b) => ((uM[b] && uM[b].a) || 0) - ((uM[a] && uM[a].a) || 0));
+                : Object.keys(Object.assign({}, regMvUnits, uM)).sort((a, b) => ((uM[b] && uM[b].a) || 0) - ((uM[a] && uM[a].a) || 0));
             const unitOrder = rawOrder.filter(u => regMvUnits[u] || uM[u]);
 
             let validSel = p5SelectedUnits.filter(u => regMvUnits[u] || uM[u]);
@@ -10224,6 +10256,29 @@ gap: 0.75rem;
         const pM = {};
         if (chTarget === 'Lojas' || chTarget === 'PaP' || chTarget === 'Inside Sales') {
             const pMKeysList = [];
+            if (chTarget === 'Inside Sales') {
+                Object.keys(byKeyMvHist).forEach(hk => {
+                    if (pM[hk] || hk === 'NAO IDENTIFICADO' || hk === 'N IDENTIFICADO') return;
+                    const hRec = byKeyMvHist[hk];
+                    if (!hRec) return;
+                    const m1Has = (Array.isArray(hRec.vHist) && Number(hRec.vHist[m1Index]) > 0) ||
+                                  (Array.isArray(hRec.aHist) && Number(hRec.aHist[m1Index]) > 0);
+                    const anyHas = (Array.isArray(hRec.vHist) && hRec.vHist.some(x => Number(x) > 0)) ||
+                                   (Array.isArray(hRec.aHist) && hRec.aHist.some(x => Number(x) > 0));
+                    if (!m1Has && !(showHistMovel && anyHas)) return;
+                    const kp = hk.split(' ').filter(Boolean);
+                    pMKeysList.push({ key: hk, first: kp[0] || '', last: kp[kp.length - 1] || '' });
+                    const sP = resolveSellerPortEntry(hRec.nome || hk, currentRegion);
+                    const portChVal = sP ? Number((sP.byCh && sP.byCh['Inside Sales'] != null) ? sP.byCh['Inside Sales'] : 0) : 0;
+                    pM[hk] = {
+                        key: hk, nome: (hRec.nome || hk).toUpperCase(), apelido: hRec.apelido || (hRec.nome || hk).split(' ')[0],
+                        un: '-', ar: 'Inside Sales', mV: 0, mA: 0,
+                        v: 0, a: 0, port: portChVal,
+                        vHist: Array.isArray(hRec.vHist) ? hRec.vHist : Array(nM).fill(null),
+                        aHist: Array.isArray(hRec.aHist) ? hRec.aHist : Array(nM).fill(null)
+                    };
+                });
+            }
             STATE.agents.forEach(a => {
                 if (a[2] !== currentRegion || a[7] === 'Inativo') return;
                 if (a[4] !== chTarget) return;
@@ -11317,7 +11372,7 @@ gap: 0.75rem;
 
         function getBkt(map, key, extra = {}) {
             if (!map[key]) {
-                map[key] = { key, ...extra, vHist: Array(nM).fill(0), aHist: Array(nM).fill(0), v: 0, a: 0 };
+                map[key] = Object.assign({ key: key }, extra, { vHist: Array(nM).fill(0), aHist: Array(nM).fill(0), v: 0, a: 0 });
             }
             return map[key];
         }
@@ -12966,8 +13021,8 @@ gap: 0.75rem;
         });
 
         const combinedSimList = [
-            ...[...agentsRk].sort((a, b) => a.nome.localeCompare(b.nome)).map(a => ({ ...a, isLeader: false })),
-            ...[...leadersRk].sort((a, b) => a.nome.localeCompare(b.nome)).map(l => ({ ...l, isLeader: true }))
+            ...[...agentsRk].sort((a, b) => a.nome.localeCompare(b.nome)).map(a => (Object.assign({}, a, { isLeader: false }))),
+            ...[...leadersRk].sort((a, b) => a.nome.localeCompare(b.nome)).map(l => (Object.assign({}, l, { isLeader: true })))
         ];
 
         return { agentsRk, aptosPodium, bkoRk, leadersRk, kelvinAtivReal, kelvinPortReal, kelvinAltasReal, combinedSimList };
@@ -13338,7 +13393,8 @@ gap: 0.75rem;
     }
 
     function renderSimuladorOnly() {
-        const { combinedSimList } = computeRankings();
+        const rkData = computeRankings();
+        const combinedSimList = rkData.combinedSimList || [];
         const sel = document.getElementById('sim-agent-select');
         if (!sel) return;
         const prev = sel.value;
@@ -13358,7 +13414,7 @@ gap: 0.75rem;
         optHtml += '</optgroup>';
         sel.innerHTML = optHtml;
         if (prev && sel.querySelector(`option[value="${prev}"]`)) sel.value = prev;
-        runSimulator(combinedSimList);
+        runSimulator(rkData);
     }
 
     function renderP10AdminOnly() {
@@ -13412,8 +13468,9 @@ gap: 0.75rem;
         runSimulator();
     }
 
-    function runSimulator(precomputedList) {
-        const combinedSimList = Array.isArray(precomputedList) ? precomputedList : computeRankings().combinedSimList;
+    function runSimulator(precomputedRk) {
+        const rkBundle = (precomputedRk && Array.isArray(precomputedRk.combinedSimList)) ? precomputedRk : computeRankings();
+        const { agentsRk, leadersRk, combinedSimList } = rkBundle;
         const idx = Number(document.getElementById('sim-agent-select').value) || 0;
         const item = combinedSimList[idx];
         if (!item) {
@@ -13454,9 +13511,9 @@ gap: 0.75rem;
 
         const simPool = basePool.map(entry => {
             if (entry.nome === item.nome) {
-                return { ...entry, eficGlobal: simCalc.eficGlobal, pAltas: simPctAltas, isSimTarget: true };
+                return Object.assign({}, entry, { eficGlobal: simCalc.eficGlobal, pAltas: simPctAltas, isSimTarget: true });
             }
-            return { ...entry, isSimTarget: false };
+            return Object.assign({}, entry, { isSimTarget: false });
         }).sort((a, b) => b.eficGlobal - a.eficGlobal);
 
         let simRk = origRk;
@@ -13706,7 +13763,7 @@ gap: 0.75rem;
                 if (!info.metasByReg) info.metasByReg = {};
                 if (!info.metasByReg[targetReg]) {
                     const curG = getAaRegionGoals(info, targetReg);
-                    info.metasByReg[targetReg] = { ...curG };
+                    info.metasByReg[targetReg] = Object.assign({}, curG);
                 }
                 info.metasByReg[targetReg][field] = numVal;
                 const { mAtiv, mVMovel } = calcAaMovelGoals(info.metasByReg[targetReg].mA);
@@ -14918,7 +14975,7 @@ gap: 0.75rem;
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
                         body: bodyJson,
-                        ...(ctrl ? { signal: ctrl.signal } : {})
+                        signal: ctrl ? ctrl.signal : undefined
                     });
                 } finally {
                     if (tid) clearTimeout(tid);
@@ -15730,7 +15787,7 @@ gap: 0.75rem;
         return regs.length === 1 ? regs[0] : (currentRegion || 'SP');
     }
 
-    function setMetasCycleMode(mode) { metasCycleMode = mode === 'next' ? 'next' : 'current'; renderMetasPanel(); }
+    function setMetasCycleMode(mode) { metasCycleMode = mode === 'next' ? 'next' : 'current'; if (metasCycleMode === 'next') metasMatrixLayer = 'meta'; renderMetasPanel(); }
     function setMetasSubSection(sec) { metasSubSection = sec || 'unidades'; renderMetasPanel(); }
     function setMetasMatrixMetric(m) { metasMatrixMetric = m || 'bl_altas'; renderMetasPanel(); }
     function setMetasMatrixLayer(lyr) { metasMatrixLayer = lyr === 'fc' ? 'fc' : 'meta'; renderMetasPanel(); }
@@ -17011,8 +17068,16 @@ gap: 0.75rem;
             const closingSnap = buildClosedMonthSnapshotObject(curYm, curMesLabel, false);
             await saveClosedMonthSnapshotToCloud(curYm, closingSnap);
 
+            if (!Array.isArray(STATE.config.histYm)) STATE.config.histYm = [];
+            const idxExistingYm = STATE.config.histYm.indexOf(curYm);
+            const isAppendingNewMonth = (idxExistingYm === -1);
+            if (isAppendingNewMonth) {
+                STATE.config.histYm.push(curYm);
+            }
+
             ALL_REGIONS.forEach(reg => {
                 const hist = STATE.historico[reg];
+                const prevHistLen = (hist.meses || []).length;
                 const blR = (STATE.bl || []).filter(r => r[3] === reg);
                 const chV = { 'Inside Sales': 0, 'Digital': 0, 'Lojas': 0, 'PaP': 0, 'AA': 0 };
                 const chA = { 'Inside Sales': 0, 'Digital': 0, 'Lojas': 0, 'PaP': 0, 'AA': 0 };
@@ -17034,8 +17099,7 @@ gap: 0.75rem;
                         const normRS = normName(rawRS);
                         rawKey = (!rawRS || normRS === 'NAO IDENTIFICADO' || normRS === 'N IDENTIFICADO') ? 'Ñ Identificado' : ((STATE.config.aaMap && STATE.config.aaMap[rawRS]) || rawRS);
                     } else if (ch === 'Digital') {
-                        const rawF = (r[5] || '').toUpperCase().trim();
-                        rawKey = (STATE.config.digitalMap && STATE.config.digitalMap[rawF]) || rawF || 'FORNECEDOR DIGITAL';
+                        rawKey = resolveDigitalPartnerName(r[5]);
                     } else {
                         rawKey = r[4] || '';
                     }
@@ -17046,48 +17110,73 @@ gap: 0.75rem;
                     }
                 });
 
-                const idxExistingYm = Array.isArray(STATE.config.histYm) ? STATE.config.histYm.indexOf(curYm) : -1;
-                if (idxExistingYm !== -1) {
-                    hist.meses[idxExistingYm] = curMesShort;
-                    ['Inside Sales', 'Digital', 'Lojas', 'PaP', 'AA'].forEach(c => { hist.vendas[c][idxExistingYm] = chV[c]; hist.altas[c][idxExistingYm] = chA[c]; });
-                } else {
-                    hist.meses.push(curMesShort);
-                    if (!Array.isArray(STATE.config.histYm)) STATE.config.histYm = [];
-                    STATE.config.histYm.push(curYm);
-                    ['Inside Sales', 'Digital', 'Lojas', 'PaP', 'AA'].forEach(c => { hist.vendas[c].push(chV[c]); hist.altas[c].push(chA[c]); });
-                }
-
                 const totChV = Object.values(chV).reduce((s, x) => s + x, 0);
                 const totChA = Object.values(chA).reduce((s, x) => s + x, 0);
                 const totMetaV = ['Inside Sales', 'Digital', 'Lojas', 'PaP', 'AA'].reduce((s, c) => s + (hist.metasNov.vendas[c] || 0), 0);
                 const totMetaA = ['Inside Sales', 'Digital', 'Lojas', 'PaP', 'AA'].reduce((s, c) => s + (hist.metasNov.altas[c] || 0), 0);
-                if (Array.isArray(hist.realVendasHist)) hist.realVendasHist.push(totChV);
-                if (Array.isArray(hist.realAltasHist))  hist.realAltasHist.push(totChA);
-                if (Array.isArray(hist.metasVendasHist)) hist.metasVendasHist.push(totMetaV);
-                if (Array.isArray(hist.metasAltasHist))  hist.metasAltasHist.push(totMetaA);
+
+                if (!isAppendingNewMonth) {
+                    hist.meses[idxExistingYm] = curMesShort;
+                    ['Inside Sales', 'Digital', 'Lojas', 'PaP', 'AA'].forEach(c => { hist.vendas[c][idxExistingYm] = chV[c]; hist.altas[c][idxExistingYm] = chA[c]; });
+                    if (Array.isArray(hist.realVendasHist)) hist.realVendasHist[idxExistingYm] = totChV;
+                    if (Array.isArray(hist.realAltasHist))  hist.realAltasHist[idxExistingYm]  = totChA;
+                    if (Array.isArray(hist.metasVendasHist)) hist.metasVendasHist[idxExistingYm] = totMetaV;
+                    if (Array.isArray(hist.metasAltasHist))  hist.metasAltasHist[idxExistingYm]  = totMetaA;
+                } else {
+                    hist.meses.push(curMesShort);
+                    ['Inside Sales', 'Digital', 'Lojas', 'PaP', 'AA'].forEach(c => { hist.vendas[c].push(chV[c]); hist.altas[c].push(chA[c]); });
+                    if (Array.isArray(hist.realVendasHist)) hist.realVendasHist.push(totChV);
+                    if (Array.isArray(hist.realAltasHist))  hist.realAltasHist.push(totChA);
+                    if (Array.isArray(hist.metasVendasHist)) hist.metasVendasHist.push(totMetaV);
+                    if (Array.isArray(hist.metasAltasHist))  hist.metasAltasHist.push(totMetaA);
+                }
 
                 const regU = (STATE.unitsHist && STATE.unitsHist[reg]) || {};
                 const histChMap = { 'Inside Sales': 'Inside Sales', 'Digital': 'Digital', 'Lojas': 'Lojas', 'PaP': 'PaP Próprio', 'AA': 'AA' };
                 Object.keys(regU).forEach(u => {
                     const curU = uMap[u] || { v: 0, a: 0, c: {} };
-                    regU[u].Geral.V_Hist.push(curU.v);
-                    regU[u].Geral.A_Hist.push(curU.a);
+                    if (isAppendingNewMonth) {
+                        regU[u].Geral.V_Hist.push(curU.v);
+                        regU[u].Geral.A_Hist.push(curU.a);
+                    } else {
+                        regU[u].Geral.V_Hist[idxExistingYm] = curU.v;
+                        regU[u].Geral.A_Hist[idxExistingYm] = curU.a;
+                    }
                     Object.keys(histChMap).forEach(ch => {
                         const hKey = histChMap[ch];
                         if (regU[u].Canais[hKey]) {
                             const cVal = curU.c[ch] || { v: 0, a: 0 };
-                            regU[u].Canais[hKey].V_Hist.push(cVal.v);
-                            regU[u].Canais[hKey].A_Hist.push(cVal.a);
+                            if (isAppendingNewMonth) {
+                                regU[u].Canais[hKey].V_Hist.push(cVal.v);
+                                regU[u].Canais[hKey].A_Hist.push(cVal.a);
+                            } else {
+                                regU[u].Canais[hKey].V_Hist[idxExistingYm] = cVal.v;
+                                regU[u].Canais[hKey].A_Hist[idxExistingYm] = cVal.a;
+                            }
                         }
                     });
                 });
 
+                if (!STATE.sellerHist) STATE.sellerHist = {};
+                if (!STATE.sellerHist[reg]) STATE.sellerHist[reg] = {};
                 ['Lojas', 'PaP', 'AA', 'Inside Sales', 'Digital'].forEach(ch => {
-                    const sNode = (STATE.sellerHist && STATE.sellerHist[reg] && STATE.sellerHist[reg][ch]) || { groups: [], byKey: {} };
-                    Object.keys(sNode.byKey || {}).forEach(sk => {
+                    if (!STATE.sellerHist[reg][ch]) STATE.sellerHist[reg][ch] = { groups: [], byKey: {} };
+                    const sNode = STATE.sellerHist[reg][ch];
+                    if (!sNode.byKey) sNode.byKey = {};
+                    Object.keys(sellerMap[ch]).forEach(sk => {
+                        if (!sNode.byKey[sk]) {
+                            sNode.byKey[sk] = { nome: sellerMap[ch][sk].nome, vHist: Array(prevHistLen).fill(0), aHist: Array(prevHistLen).fill(0) };
+                        }
+                    });
+                    Object.keys(sNode.byKey).forEach(sk => {
                         const prod = sellerMap[ch][sk] || { v: 0, a: 0 };
-                        sNode.byKey[sk].vHist.push(prod.v);
-                        sNode.byKey[sk].aHist.push(prod.a);
+                        if (isAppendingNewMonth) {
+                            sNode.byKey[sk].vHist.push(prod.v);
+                            sNode.byKey[sk].aHist.push(prod.a);
+                        } else {
+                            sNode.byKey[sk].vHist[idxExistingYm] = prod.v;
+                            sNode.byKey[sk].aHist[idxExistingYm] = prod.a;
+                        }
                     });
                 });
 
@@ -17095,6 +17184,7 @@ gap: 0.75rem;
                 if (mvH) {
                     const mvR = (STATE.movel || []).filter(r => ALL_REGIONS.includes(r[7]) ? r[7] === reg : detectRegionFromUnit(r[2], 'SP') === reg);
                     const chMvV = {}, chMvA = {}, uMv = {};
+                    const sMvMap = { 'Inside Sales': {}, 'Digital': {}, 'Lojas': {}, 'PaP': {}, 'AA': {} };
                     (mvH.channels || []).forEach(c => { chMvV[c] = 0; chMvA[c] = 0; });
                     mvR.forEach(r => {
                         const ch = mapMovelChannel(r[1]);
@@ -17106,23 +17196,80 @@ gap: 0.75rem;
                         const uChKey = ch === 'PaP' ? 'PaP Próprio' : ch;
                         if (!uMv[u].c[uChKey]) uMv[u].c[uChKey] = { v: 0, a: 0 };
                         uMv[u].c[uChKey].v += v; uMv[u].c[uChKey].a += a;
+
+                        if (sMvMap[ch]) {
+                            const rawK = ch === 'Digital' ? resolveDigitalPartnerName(r[4]) : (ch === 'AA' ? ((STATE.config.aaMap && STATE.config.aaMap[r[4]]) || r[4] || 'Ñ Identificado') : (r[3] || ''));
+                            const sk = normName(rawK);
+                            if (sk) {
+                                if (!sMvMap[ch][sk]) sMvMap[ch][sk] = { v: 0, a: 0, nome: String(rawK).toUpperCase().trim() };
+                                sMvMap[ch][sk].v += v; sMvMap[ch][sk].a += a;
+                            }
+                        }
                     });
+
                     (mvH.channels || []).forEach(c => {
-                        if (Array.isArray(mvH.vHist[c])) mvH.vHist[c].push(chMvV[c] || 0);
-                        if (Array.isArray(mvH.aHist[c])) mvH.aHist[c].push(chMvA[c] || 0);
+                        if (Array.isArray(mvH.vHist[c])) {
+                            if (isAppendingNewMonth) mvH.vHist[c].push(chMvV[c] || 0);
+                            else mvH.vHist[c][idxExistingYm] = chMvV[c] || 0;
+                        }
+                        if (Array.isArray(mvH.aHist[c])) {
+                            if (isAppendingNewMonth) mvH.aHist[c].push(chMvA[c] || 0);
+                            else mvH.aHist[c][idxExistingYm] = chMvA[c] || 0;
+                        }
                     });
-                    if (Array.isArray(mvH.realVendasHist)) mvH.realVendasHist.push(Object.values(chMvV).reduce((s, x) => s + x, 0));
-                    if (Array.isArray(mvH.realAltasHist))  mvH.realAltasHist.push(Object.values(chMvA).reduce((s, x) => s + x, 0));
+                    const totMvV = Object.values(chMvV).reduce((s, x) => s + x, 0);
+                    const totMvA = Object.values(chMvA).reduce((s, x) => s + x, 0);
+                    if (Array.isArray(mvH.realVendasHist)) {
+                        if (isAppendingNewMonth) mvH.realVendasHist.push(totMvV);
+                        else mvH.realVendasHist[idxExistingYm] = totMvV;
+                    }
+                    if (Array.isArray(mvH.realAltasHist)) {
+                        if (isAppendingNewMonth) mvH.realAltasHist.push(totMvA);
+                        else mvH.realAltasHist[idxExistingYm] = totMvA;
+                    }
 
                     const regMvU = (STATE.movelUnitsHist && STATE.movelUnitsHist[reg]) || {};
                     Object.keys(regMvU).forEach(u => {
                         const curU = uMv[u] || { v: 0, a: 0, c: {} };
-                        regMvU[u].Geral.V_Hist.push(curU.v);
-                        regMvU[u].Geral.A_Hist.push(curU.a);
+                        if (isAppendingNewMonth) {
+                            regMvU[u].Geral.V_Hist.push(curU.v);
+                            regMvU[u].Geral.A_Hist.push(curU.a);
+                        } else {
+                            regMvU[u].Geral.V_Hist[idxExistingYm] = curU.v;
+                            regMvU[u].Geral.A_Hist[idxExistingYm] = curU.a;
+                        }
                         Object.keys(regMvU[u].Canais || {}).forEach(chLabel => {
                             const cVal = curU.c[chLabel] || { v: 0, a: 0 };
-                            regMvU[u].Canais[chLabel].V_Hist.push(cVal.v);
-                            regMvU[u].Canais[chLabel].A_Hist.push(cVal.a);
+                            if (isAppendingNewMonth) {
+                                regMvU[u].Canais[chLabel].V_Hist.push(cVal.v);
+                                regMvU[u].Canais[chLabel].A_Hist.push(cVal.a);
+                            } else {
+                                regMvU[u].Canais[chLabel].V_Hist[idxExistingYm] = cVal.v;
+                                regMvU[u].Canais[chLabel].A_Hist[idxExistingYm] = cVal.a;
+                            }
+                        });
+                    });
+
+                    if (!STATE.movelSellerHist) STATE.movelSellerHist = {};
+                    if (!STATE.movelSellerHist[reg]) STATE.movelSellerHist[reg] = {};
+                    ['Lojas', 'PaP', 'AA', 'Inside Sales', 'Digital'].forEach(ch => {
+                        if (!STATE.movelSellerHist[reg][ch]) STATE.movelSellerHist[reg][ch] = { groups: [], byKey: {} };
+                        const msNode = STATE.movelSellerHist[reg][ch];
+                        if (!msNode.byKey) msNode.byKey = {};
+                        Object.keys(sMvMap[ch]).forEach(sk => {
+                            if (!msNode.byKey[sk]) {
+                                msNode.byKey[sk] = { nome: sMvMap[ch][sk].nome, vHist: Array(prevHistLen).fill(0), aHist: Array(prevHistLen).fill(0) };
+                            }
+                        });
+                        Object.keys(msNode.byKey).forEach(sk => {
+                            const prod = sMvMap[ch][sk] || { v: 0, a: 0 };
+                            if (isAppendingNewMonth) {
+                                msNode.byKey[sk].vHist.push(prod.v);
+                                msNode.byKey[sk].aHist.push(prod.a);
+                            } else {
+                                msNode.byKey[sk].vHist[idxExistingYm] = prod.v;
+                                msNode.byKey[sk].aHist[idxExistingYm] = prod.a;
+                            }
                         });
                     });
                 }
@@ -17131,11 +17278,13 @@ gap: 0.75rem;
                 if (chR) {
                     const projVal = Number(chR.projAtualTotal || 0);
                     if (!Array.isArray(chR.histTotal)) chR.histTotal = [];
-                    chR.histTotal.push(projVal);
+                    if (isAppendingNewMonth) chR.histTotal.push(projVal);
+                    else chR.histTotal[idxExistingYm] = projVal;
                     Object.values(chR.units || {}).forEach(uo => {
                         if (uo) {
                             if (!Array.isArray(uo.hist)) uo.hist = [];
-                            uo.hist.push(Number(uo.proj || 0));
+                            if (isAppendingNewMonth) uo.hist.push(Number(uo.proj || 0));
+                            else uo.hist[idxExistingYm] = Number(uo.proj || 0);
                             uo.proj = 0;
                         }
                     });
@@ -17144,44 +17293,61 @@ gap: 0.75rem;
             });
 
             if (!Array.isArray(STATE.config.duMesesHist)) STATE.config.duMesesHist = [];
-            STATE.config.duMesesHist.push(Number(STATE.config.duTotal) || 21);
+            if (isAppendingNewMonth) STATE.config.duMesesHist.push(Number(STATE.config.duTotal) || 21);
+            else STATE.config.duMesesHist[idxExistingYm] = Number(STATE.config.duTotal) || 21;
 
             if (applyM1Metas && STATE.metasNext && STATE.metasNext.byReg) {
                 ALL_REGIONS.forEach(reg => {
                     const rNext = STATE.metasNext.byReg[reg];
                     if (!rNext) return;
-                    const blNextSum = Object.values(rNext.blUnits || {}).reduce((s, u) => s + (Number(u.A_Meta) || 0) + (Number(u.V_Meta) || 0), 0);
+                    const blNextSum = Object.values(rNext.blUnits || {}).reduce((s, u) => s + (Number(u.A_Meta) || 0) + (Number(u.V_Meta) || 0) + (Number(u.A_FC) || 0) + (Number(u.V_FC) || 0), 0);
                     if (blNextSum > 0) {
                         Object.entries(rNext.blUnits || {}).forEach(([u, un]) => {
                             if (STATE.unitsHist[reg] && STATE.unitsHist[reg][u]) {
-                                STATE.unitsHist[reg][u].Geral.V_Meta = Number(un.V_Meta || 0);
-                                STATE.unitsHist[reg][u].Geral.V_FC   = Number(un.V_FC != null ? un.V_FC : (un.V_Meta || 0));
-                                STATE.unitsHist[reg][u].Geral.A_Meta = Number(un.A_Meta || 0);
-                                STATE.unitsHist[reg][u].Geral.A_FC   = Number(un.A_FC != null ? un.A_FC : (un.A_Meta || 0));
+                                const vm = Number(un.V_Meta || un.V_FC || 0);
+                                const vf = Number(un.V_FC != null && un.V_FC > 0 ? un.V_FC : vm);
+                                const am = Number(un.A_Meta || un.A_FC || 0);
+                                const af = Number(un.A_FC != null && un.A_FC > 0 ? un.A_FC : am);
+                                STATE.unitsHist[reg][u].Geral.V_Meta = vm;
+                                STATE.unitsHist[reg][u].Geral.V_FC   = vf;
+                                STATE.unitsHist[reg][u].Geral.A_Meta = am;
+                                STATE.unitsHist[reg][u].Geral.A_FC   = af;
                                 Object.entries(un.Canais || {}).forEach(([c, cn]) => {
                                     if (!STATE.unitsHist[reg][u].Canais[c]) STATE.unitsHist[reg][u].Canais[c] = { V_Hist:[], A_Hist:[], V_Meta:0, A_Meta:0, V_FC:0, A_FC:0 };
-                                    STATE.unitsHist[reg][u].Canais[c].V_Meta = Number(cn.V_Meta || 0);
-                                    STATE.unitsHist[reg][u].Canais[c].V_FC   = Number(cn.V_FC != null ? cn.V_FC : (cn.V_Meta || 0));
-                                    STATE.unitsHist[reg][u].Canais[c].A_Meta = Number(cn.A_Meta || 0);
-                                    STATE.unitsHist[reg][u].Canais[c].A_FC   = Number(cn.A_FC != null ? cn.A_FC : (cn.A_Meta || 0));
+                                    const cvm = Number(cn.V_Meta || cn.V_FC || 0);
+                                    const cvf = Number(cn.V_FC != null && cn.V_FC > 0 ? cn.V_FC : cvm);
+                                    const cam = Number(cn.A_Meta || cn.A_FC || 0);
+                                    const caf = Number(cn.A_FC != null && cn.A_FC > 0 ? cn.A_FC : cam);
+                                    STATE.unitsHist[reg][u].Canais[c].V_Meta = cvm;
+                                    STATE.unitsHist[reg][u].Canais[c].V_FC   = cvf;
+                                    STATE.unitsHist[reg][u].Canais[c].A_Meta = cam;
+                                    STATE.unitsHist[reg][u].Canais[c].A_FC   = caf;
                                 });
                             }
                         });
                     }
-                    const mvNextSum = Object.values(rNext.mvUnits || {}).reduce((s, u) => s + (Number(u.A_Meta) || 0) + (Number(u.V_Meta) || 0), 0);
+                    const mvNextSum = Object.values(rNext.mvUnits || {}).reduce((s, u) => s + (Number(u.A_Meta) || 0) + (Number(u.V_Meta) || 0) + (Number(u.A_FC) || 0) + (Number(u.V_FC) || 0), 0);
                     if (mvNextSum > 0) {
                         Object.entries(rNext.mvUnits || {}).forEach(([u, un]) => {
                             if (STATE.movelUnitsHist[reg] && STATE.movelUnitsHist[reg][u]) {
-                                STATE.movelUnitsHist[reg][u].Geral.V_Meta = Number(un.V_Meta || 0);
-                                STATE.movelUnitsHist[reg][u].Geral.V_FC   = Number(un.V_FC != null ? un.V_FC : (un.V_Meta || 0));
-                                STATE.movelUnitsHist[reg][u].Geral.A_Meta = Number(un.A_Meta || 0);
-                                STATE.movelUnitsHist[reg][u].Geral.A_FC   = Number(un.A_FC != null ? un.A_FC : (un.A_Meta || 0));
+                                const vm = Number(un.V_Meta || un.V_FC || 0);
+                                const vf = Number(un.V_FC != null && un.V_FC > 0 ? un.V_FC : vm);
+                                const am = Number(un.A_Meta || un.A_FC || 0);
+                                const af = Number(un.A_FC != null && un.A_FC > 0 ? un.A_FC : am);
+                                STATE.movelUnitsHist[reg][u].Geral.V_Meta = vm;
+                                STATE.movelUnitsHist[reg][u].Geral.V_FC   = vf;
+                                STATE.movelUnitsHist[reg][u].Geral.A_Meta = am;
+                                STATE.movelUnitsHist[reg][u].Geral.A_FC   = af;
                                 Object.entries(un.Canais || {}).forEach(([c, cn]) => {
                                     if (!STATE.movelUnitsHist[reg][u].Canais[c]) STATE.movelUnitsHist[reg][u].Canais[c] = { V_Hist:[], A_Hist:[], V_Meta:0, A_Meta:0, V_FC:0, A_FC:0 };
-                                    STATE.movelUnitsHist[reg][u].Canais[c].V_Meta = Number(cn.V_Meta || 0);
-                                    STATE.movelUnitsHist[reg][u].Canais[c].V_FC   = Number(cn.V_FC != null ? cn.V_FC : (cn.V_Meta || 0));
-                                    STATE.movelUnitsHist[reg][u].Canais[c].A_Meta = Number(cn.A_Meta || 0);
-                                    STATE.movelUnitsHist[reg][u].Canais[c].A_FC   = Number(cn.A_FC != null ? cn.A_FC : (cn.A_Meta || 0));
+                                    const cvm = Number(cn.V_Meta || cn.V_FC || 0);
+                                    const cvf = Number(cn.V_FC != null && cn.V_FC > 0 ? cn.V_FC : cvm);
+                                    const cam = Number(cn.A_Meta || cn.A_FC || 0);
+                                    const caf = Number(cn.A_FC != null && cn.A_FC > 0 ? cn.A_FC : cam);
+                                    STATE.movelUnitsHist[reg][u].Canais[c].V_Meta = cvm;
+                                    STATE.movelUnitsHist[reg][u].Canais[c].V_FC   = cvf;
+                                    STATE.movelUnitsHist[reg][u].Canais[c].A_Meta = cam;
+                                    STATE.movelUnitsHist[reg][u].Canais[c].A_FC   = caf;
                                 });
                             }
                         });
@@ -17299,9 +17465,9 @@ gap: 0.75rem;
         ensureMetasNextSkeleton();
         const curInfo = STATE.config.closedMonthsMeta[prevYm] || { ym: prevYm, label: prevYm, locked: false };
         const nextLocked = !curInfo.locked;
-        STATE.config.closedMonthsMeta[prevYm] = { ...curInfo, locked: nextLocked, updatedAt: formatNowBrTimestamp() };
+        STATE.config.closedMonthsMeta[prevYm] = Object.assign({}, curInfo, { locked: nextLocked, updatedAt: formatNowBrTimestamp() });
         const existingSnap = await loadClosedMonthSnapshotFromCloud(prevYm);
-        const snapToSave = (existingSnap && existingSnap.state) ? { ...existingSnap, locked: nextLocked } : buildClosedMonthSnapshotObject(prevYm, curInfo.label || prevYm, nextLocked);
+        const snapToSave = (existingSnap && existingSnap.state) ? Object.assign({}, existingSnap, { locked: nextLocked }) : buildClosedMonthSnapshotObject(prevYm, curInfo.label || prevYm, nextLocked);
         await saveClosedMonthSnapshotToCloud(prevYm, snapToSave);
         stampLastUpdate();
         saveLocalStateCache();
