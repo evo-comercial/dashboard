@@ -3583,10 +3583,10 @@ gap: 0.75rem;
                 <div class="guide-hero" style="background: linear-gradient(135deg, #78350F 0%, #B45309 55%, #D97706 100%); border-bottom-color: #FDE047;">
                     <div>
                         <h2><i class="fa-solid fa-bullseye"></i> Manual Executivo Oficial — Metas &amp; FC em Cascata, Auto-Save, Homologação &rarr; Produção &amp; Virada</h2>
-                        <p>Passo a passo atualizado da construção de metas/FC (Fibra e Móvel), salvamento automático, promoção segura Homologação &rarr; Produção com HTML Blindado e ritual mensal D-1.</p>
+                        <p>Passo a passo completo da construção de metas/FC (Fibra e Móvel), explicação detalhada de cada botão de Homologação &rarr; Produção e ritual mensal D-1.</p>
                     </div>
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                        <input type="text" id="metas-guide-search" placeholder="Filtrar passo a passo no guia de metas..." oninput="filterMetasGuideCards()" style="min-width:250px; padding:7px 11px; border:none; border-radius:6px; font-size:0.76rem;">
+                        <input type="text" id="metas-guide-search" placeholder="Filtrar botão, subponto ou passo a passo..." oninput="filterMetasGuideCards()" style="min-width:265px; padding:7px 11px; border:none; border-radius:6px; font-size:0.76rem;">
                     </div>
                 </div>
 
@@ -3620,7 +3620,7 @@ gap: 0.75rem;
                                 <b>Auto-Save na Nuvem &amp; Blindagem Anti-Zeramento do M+1:</b><br>
                                 &bull; <b>Gravação Automática:</b> Cada campo editado em <code>Mês Vigente</code> ou <code>Planejar M+1</code> (Unidade, Canal, <code>DU M+1</code>, <code>Ratear 2M</code> ou <code>Igualar FC = Meta</code>) salva instantaneamente no navegador e publica sozinho no Firebase em ~1s (status <i>Salvando automaticamente... &rarr; Salvo na Nuvem &check;</i>), inclusive ao fechar ou trocar de aba.<br>
                                 &bull; <b>Proteção Anti-Zeramento:</b> Na renovação diária de login após as <code>00:00h</code>, se houver metas preenchidas em <code>Planejar M+1</code> localmente, o sistema impede qualquer sobrescrita por estado vazio e ressincroniza automaticamente.<br>
-                                &bull; O botão azul <b>Publicar Metas na Nuvem</b> permanece disponível para forçar uma sincronização manual imediata de todas as sub-abas de uma só vez.
+                                &bull; O botão azul <b>Publicar Metas na Nuvem</b> (ou <b>Salvar em Homolog</b> quando em Homologação) permanece disponível para forçar uma sincronização manual imediata de todas as sub-abas de uma só vez.
                             </div>
                             <div class="guide-step-item">
                                 <b>Extração e Importação em Lote via Planilha CSV:</b><br>
@@ -3667,39 +3667,109 @@ gap: 0.75rem;
                     </div>
                 </div>
 
-                <!-- 3. PASSO A PASSO OFICIAL: HOMOLOGAÇÃO -> PRODUÇÃO & HTML BLINDADO -->
+                <!-- 3. GUIA DETALHADO DOS PONTOS 1, 2 E 3: HOMOLOGAÇÃO -> PRODUÇÃO, BOTÕES E QUANDO USAR CADA UM -->
                 <div class="guide-section-card metas-guide-block" style="border-top-color:#059669;">
-                    <div class="guide-sec-title"><i class="fa-solid fa-file-shield" style="color:#059669;"></i> 3. Passo a Passo Oficial: Testar em Homologação (<code>/evo_homolog</code>) e Subir para Produção (<code>/evo</code>)</div>
-                    <div class="guide-grid-2">
+                    <div class="guide-sec-title"><i class="fa-solid fa-file-shield" style="color:#059669;"></i> 3. Guia Detalhado de Publicação Homologação &rarr; Produção: Pontos 1, 2 e 3 (O Que Cada Botão Faz &amp; Quando Usar)</div>
+                    
+                    <div class="guide-formula-box">
+                        <b>Regra de Base dos Dois Bancos no Firebase:</b><br>
+                        &bull; <b>Homologação (<code>/evo_homolog.json</code>):</b> Laboratório isolado de testes (ativado com <code>homolog</code> no nome do arquivo/URL ou <code>?env=homolog</code> — tarja laranja no topo).<br>
+                        &bull; <b>Produção (<code>/evo.json</code>):</b> Painel oficial ao vivo visto por toda a equipe comercial.<br>
+                        &bull; <b>3 Camadas de Transição:</b> <b>Ponto 1</b> (Seletor do HTML Blindado p/ novas versões) &bull; <b>Ponto 2</b> (Pacote Carimbado invisível) &bull; <b>Ponto 3</b> (Botões de 1 clique p/ o dia a dia sem baixar HTML).
+                    </div>
+
+                    <div class="guide-grid-3">
+                        <!-- PONTO 1 -->
                         <div class="guide-step-list">
-                            <div class="guide-step-item rule">
-                                <b>Passo 1 &amp; Passo 2 — Espelhar e Validar Tudo em Homologação:</b><br>
-                                &bull; <b>Como abrir Homologação:</b> Acesse a URL ou arquivo com <code>homolog</code> no nome ou adicione <code>?env=homolog</code> ao final do link (a tarja laranja superior confirma que a Produção <code>/evo</code> está protegida).<br>
-                                &bull; <b>Passo 1 (Opcional):</b> Na aba <b>Atualizar Dados</b>, clique em <b>"Espelhar da Produção"</b> para puxar a fotografia atual de Produção para dentro de <code>/evo_homolog</code>.<br>
-                                &bull; <b>Passo 2:</b> Faça todos os cadastros, ajustes de <b>Metas / FC / M+1</b>, teste a <b>Virada de Mês</b> e processe os 4 quadrantes normalmente em Homologação.
-                            </div>
                             <div class="guide-step-item warn">
-                                <b>Passo 3 (Via HTML Blindado) — Promoção Automática p/ Produção:</b><br>
-                                &bull; Ao clicar em <b>HTML Blindado</b> estando em Homologação, o painel abre o <b>Seletor Inteligente de Publicação</b> com 3 opções:<br>
-                                &nbsp;&nbsp;<b>1. Subir Metas &amp; Estrutura p/ Produção (<code>/evo</code>) + Baixar HTML Blindado:</b> Grava na hora todas as Metas, FC, M+1, Equipe, Rampagem, Vagas e Parceiros direto no banco de Produção (preservando as vendas/bases lá existentes e criando backup prévio em <code>/evo_backups</code>) e baixa o <code>index.html</code>.<br>
-                                &nbsp;&nbsp;<b>2. Subir Homologação COMPLETA p/ Produção (<code>/evo</code>) + Baixar HTML Blindado:</b> Promove 100% do ambiente validado (Metas + Virada de Mês já feita + Bases dos 4 quadrantes + Mês Fechado) direto para Produção e baixa o <code>index.html</code>.<br>
-                                &nbsp;&nbsp;<b>3. Apenas Baixar HTML Blindado:</b> Baixa o <code>index.html</code> enxuto sem gravar agora no banco.
+                                <b>PONTO 1 — Seletor Inteligente ao clicar em <code>HTML Blindado</code> (na Homologação)</b><br>
+                                <span style="color:#78350F; font-weight:600;">Entra em ação quando há uma versão nova do código HTML para hospedar no servidor:</span><br><br>
+                                &bull; <b>1.1 — Subir Metas &amp; Estrutura p/ Produção (<code>/evo</code>) + Baixar HTML Blindado:</b><br>
+                                &nbsp;&nbsp;&ndash; <i>O que faz:</i> Copia da Homologação para a Produção apenas a régua comercial: Metas (<code>Mês Vigente</code>, <code>FC</code> e <code>Planejar M+1</code>), Equipe, Rampagem, Vagas de Líderes, Parceiros AA/Digital, Regras Bko e Catálogo Móvel. As bases brutas de vendas/altas/churn já ativas em Produção <b>não são tocadas</b> (cria backup prévio em <code>/evo_backups</code>) e baixa o <code>index.html</code>.<br>
+                                &nbsp;&nbsp;&ndash; <i>Quando usar:</i> Quando a Produção já está rodando com os dados diários em dia e você usou a Homologação <b>apenas para ajustar metas, vagas ou parceiros</b>, sem ter processado os 4 quadrantes do BI na Homologação.<br><br>
+                                &bull; <b>1.2 — Subir Homologação COMPLETA p/ Produção (<code>/evo</code>) + Baixar HTML Blindado:</b><br>
+                                &nbsp;&nbsp;&ndash; <i>O que faz:</i> Espelhamento total Homologação &rarr; Produção. Leva Metas, FC, Equipe, a <b>Virada de Mês já executada</b>, todas as bases dos <b>4 quadrantes processadas</b> e o snapshot do <b>Mês Fechado (M-1)</b> (com backup prévio em <code>/evo_backups</code>) e baixa o <code>index.html</code>.<br>
+                                &nbsp;&nbsp;&ndash; <i>Quando usar:</i> <b>No dia da Virada de Mês (todo dia 02)</b> ou em grandes fechamentos junto com versão nova do arquivo: planeje M+1, feche o mês, cole as bases e valide gráficos/RKs em Homologação; estando 100% certo, publique tudo pronto de uma só vez.<br><br>
+                                &bull; <b>1.3 — Apenas Baixar HTML Blindado (Com Pacote Carimbado Embutido):</b><br>
+                                &nbsp;&nbsp;&ndash; <i>O que faz:</i> Não grava nada no banco <code>/evo</code> naquele instante; apenas gera e baixa o <code>index.html</code> limpo.<br>
+                                &nbsp;&nbsp;&ndash; <i>Quando usar:</i> Para apenas gerar o arquivo e enviar à TI hospedar mais tarde, ou preparar com antecedência sem alterar a tela de quem está olhando a Produção no momento.
                             </div>
                         </div>
+
+                        <!-- PONTO 2 -->
+                        <div class="guide-step-list">
+                            <div class="guide-step-item rule">
+                                <b>PONTO 2 — Pacote Carimbado de Metas Embutido (<code>stampedMetasBundle</code>)</b><br>
+                                <span style="color:var(--evo-blue); font-weight:600;">Rede de segurança automática e invisível dentro do <code>HTML Blindado</code> (~105 KB, zero dados brutos de clientes, mantendo ~1,1 MB):</span><br><br>
+                                &bull; <b>2.1 — Mesma Competência (ex.: Homologação e Produção em Dezembro/26):</b><br>
+                                &nbsp;&nbsp;&ndash; <i>Como age:</i> Ao abrir o novo <code>index.html</code> em Produção, compara o carimbo <code>metasEpochMs</code> do arquivo com o do Firebase de Produção. Se o pacote do HTML for mais novo — ou se alguma regional estiver zerada em Produção — aplica as metas automaticamente e sincroniza no Firebase.<br>
+                                &nbsp;&nbsp;&ndash; <i>Quando te salva:</i> Se você usou a <i>Opção 1.3 (Apenas Baixar HTML)</i> ou gerou o arquivo offline e subiu no servidor: basta abrir o link de Produção que as metas entram sozinhas.<br><br>
+                                &bull; <b>2.2 — Homologação Já Virou o Mês (ex.: Dez/26) e Produção Ainda no Mês Anterior (Nov/26):</b><br>
+                                &nbsp;&nbsp;&ndash; <i>Como age:</i> Detecta que a Produção ainda não virou de mês, <b>preserva intactas</b> as metas de Novembro em Produção e carrega todas as metas prontas de Dezembro dentro da gaveta <b><code>Planejar M+1</code></b> da Produção.<br>
+                                &nbsp;&nbsp;&ndash; <i>Quando te salva:</i> Se você simulou a virada em Homologação no dia 01 e subiu o HTML novo, mas só clicará em <i>Fechar Mês</i> em Produção no dia 02 (as metas já estarão prontas esperando em <code>M+1</code>).<br><br>
+                                &bull; <b>2.3 — Proteção de Edições Futuras Feitas Direto em Produção:</b><br>
+                                &nbsp;&nbsp;&ndash; <i>Como age:</i> Qualquer ajuste de meta, FC ou vaga feito diretamente no link de Produção nos dias seguintes grava um carimbo <code>metasEpochMs</code> <b>mais recente</b> na nuvem.<br>
+                                &nbsp;&nbsp;&ndash; <i>Quando te salva:</i> Ao longo do restante do mês (dias 05, 10, 20...), garantindo que o pacote antigo embutido no arquivo HTML <b>nunca sobrescreva</b> seus ajustes mais novos da nuvem.
+                            </div>
+                        </div>
+
+                        <!-- PONTO 3 -->
                         <div class="guide-step-list">
                             <div class="guide-step-item">
-                                <b>Como Funciona a Dupla Proteção do Pacote Carimbado no HTML Blindado:</b><br>
-                                &bull; O <b>HTML Blindado</b> continua sem nenhum dado bruto de clientes/propostas (&lt; 1,2 MB), mas agora leva embutido um <b>Pacote Carimbado de Metas &amp; Estrutura</b> (<code>metasEpochMs</code>):<br>
-                                &nbsp;&nbsp;&ndash; Se a Produção estiver na <b>mesma competência</b> e com metas antigas ou zeradas, ao abrir o novo <code>index.html</code> em Produção ele aplica as metas embutidas automaticamente e sincroniza no Firebase.<br>
-                                &nbsp;&nbsp;&ndash; Se a Homologação <b>já tiver virado de mês</b> (ex.: Dezembro) e a Produção ainda estiver no mês anterior (ex.: Novembro), o pacote carrega automaticamente todas as metas do novo mês dentro do <b>Planejar M+1</b> da Produção, prontas para quando você clicar em <i>Fechar Mês</i>.<br>
-                                &nbsp;&nbsp;&ndash; <b>Edições futuras protegidas:</b> Qualquer alteração de meta feita depois diretamente em Produção gera um carimbo mais novo na nuvem, garantindo que o pacote do HTML nunca sobrescreva ajustes posteriores.
-                            </div>
-                            <div class="guide-step-item">
-                                <b>Atalho Diário (Sem Precisar Gerar ou Subir Novo HTML):</b><br>
-                                &bull; Se o código do site já está publicado e você só usou a Homologação para simular e aprovar novas metas ou fechamento, nem precisa baixar HTML: basta clicar no botão verde <b>"Subir Metas p/ Produção (/evo)"</b> (no topo da aba <b>Metas</b>) ou em <b>"Subir Tudo p/ Produção"</b> (na aba <b>Atualizar Dados</b>). Todos os usuários em Produção recebem a atualização em tempo real.
+                                <b>PONTO 3 — Botões de Promoção Direta com 1 Clique (Sem Baixar HTML)</b><br>
+                                <span style="color:#059669; font-weight:700;">Visíveis na URL de Homologação quando o código já está no ar (transfere via nuvem em 2s sem mexer em arquivo <code>.html</code>):</span><br><br>
+                                &bull; <b>3.1 — Botão Verde <code>Subir Metas p/ Produção (/evo)</code> (topo da aba Metas) e <code>Subir Só Metas p/ Produção</code> (aba Atualizar Dados):</b><br>
+                                &nbsp;&nbsp;&ndash; <i>O que fazem:</i> Enviam imediatamente todas as Metas, FCs, M+1, Equipe, Rampagem, Vagas e Parceiros da Homologação direto para o banco <code>/evo</code> de Produção, sem tocar nas bases de vendas realizadas de Produção.<br>
+                                &nbsp;&nbsp;&ndash; <i>Quando usar:</i> <b>Durante o mês</b> — por exemplo, quando chegar o desdobramento final das metas de <b>Móvel</b> ou ao simular ajustes de <b>FC</b> e vagas em Homologação antes de liberar para os líderes e agentes em Produção.<br><br>
+                                &bull; <b>3.2 — Botão Amarelo <code>Espelhar da Produção</code> (faixa de Homologação na aba Atualizar Dados):</b><br>
+                                &nbsp;&nbsp;&ndash; <i>O que faz:</i> Sentido inverso (<code>Produção &rarr; Homologação</code>). Copia a fotografia exata da Produção hoje para dentro de <code>/evo_homolog</code>.<br>
+                                &nbsp;&nbsp;&ndash; <i>Quando usar:</i> <b>Sempre antes de iniciar uma nova bateria de testes</b> (ex.: dia 28 do mês, antes de simular o fechamento e a virada do mês seguinte), garantindo que seu teste parta da base real mais recente.<br><br>
+                                &bull; <b>3.3 — Botão Azul <code>Subir Tudo p/ Produção</code> (faixa de Homologação na aba Atualizar Dados):</b><br>
+                                &nbsp;&nbsp;&ndash; <i>O que faz:</i> Promove 100% da Homologação (Metas + Virada de Mês + 4 Quadrantes do BI + Mês Fechado) direto para <code>/evo</code> na nuvem, sem precisar baixar nem hospedar HTML.<br>
+                                &nbsp;&nbsp;&ndash; <i>Quando usar:</i> <b>Nas próximas Viradas de Mês (dia 02)</b> quando o painel já estiver na versão atual: faça todo o fechamento e abertura na URL de Homologação, valide tudo e publique com 1 clique.
                             </div>
                         </div>
                     </div>
+
+                    <div class="table-wrap" style="margin-top:2px;">
+                        <table class="guide-tbl">
+                            <thead>
+                                <tr>
+                                    <th class="left" style="width:28%;">Momento da Operação</th>
+                                    <th class="left" style="width:28%;">Onde Realizar</th>
+                                    <th class="left" style="width:44%;">Qual Botão / Opção Utilizar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="left"><b>1. Subir versão nova do código HTML (metas já estão em Produção)</b></td>
+                                    <td class="left">Abra a nova versão e confira a URL do Firebase em <i>Atualizar Dados</i></td>
+                                    <td class="left">Clique em <b>HTML Blindado</b> (se estiver em Homologação, escolha a <b>Opção 1.3 — Apenas Baixar HTML Blindado</b>) e publique o <code>index.html</code> no servidor</td>
+                                </tr>
+                                <tr>
+                                    <td class="left"><b>2. Antes de iniciar qualquer bateria de testes no meio ou fim do mês</b></td>
+                                    <td class="left">URL de Homologação (<code>?env=homolog</code>) &rarr; aba <i>Atualizar Dados</i></td>
+                                    <td class="left">Clique em <b>Espelhar da Produção</b> (Subponto 3.2) para puxar os dados atuais da Produção para o laboratório</td>
+                                </tr>
+                                <tr>
+                                    <td class="left"><b>3. Entrada de metas pendentes (ex.: Móvel) ou ajuste de FC / Vagas no mês</b></td>
+                                    <td class="left">Simule e valide na URL de Homologação &rarr; aba <i>Metas</i></td>
+                                    <td class="left">Clique no botão verde <b>Subir Metas p/ Produção (<code>/evo</code>)</b> (Subponto 3.1) — entra no ar na hora, sem baixar HTML</td>
+                                </tr>
+                                <tr>
+                                    <td class="left"><b>4. Próxima Virada de Mês (todo dia 02) com código já publicado no ar</b></td>
+                                    <td class="left">Planeje M+1, feche o mês e processe os 4 quadrantes na URL de Homologação</td>
+                                    <td class="left">Clique no botão azul <b>Subir Tudo p/ Produção</b> (Subponto 3.3, na aba <i>Atualizar Dados</i>) — promove virada + metas + bases sem baixar HTML</td>
+                                </tr>
+                                <tr>
+                                    <td class="left"><b>5. Subir futura versão nova do código HTML junto com mudanças feitas na Homologação</b></td>
+                                    <td class="left">Na Homologação &rarr; aba <i>Atualizar Dados</i> &rarr; <b>HTML Blindado</b></td>
+                                    <td class="left">Escolha <b>Opção 1.1</b> (se testou só metas/estrutura) ou <b>Opção 1.2</b> (se testou virada + bases completas) e hospede o novo <code>index.html</code></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
                 </div>
 
                 <!-- 4. CRONOGRAMA D-1: VIRADA NO DIA 02, METAS PÓS-VIRADA, DELAY RETROATIVO & AUDITORIA M-1 -->
@@ -3750,7 +3820,8 @@ gap: 0.75rem;
                             <tbody>
                                 <tr><td class="left"><b>Editar Meta Unidade ou Canal (Camada META)</b></td><td class="left">Rateia 2M (se Unidade) ou soma Unidade/Regional (se Canal) + iguala FC + Auto-Save</td><td class="left">Consolidado, Diário, Unidades, Canais &amp; Vendedores e Painel Móvel (ou reserva em M+1)</td></tr>
                                 <tr><td class="left"><b>Editar FC Unidade ou Canal (Camada FC)</b></td><td class="left">Soma em cascata Canal &rarr; FC Unidade &rarr; FC Regional mantendo Meta intacta + Auto-Save</td><td class="left">KPIs de FC / % FC, Meta Dia (Diário), Matrizes Fibra e Móvel e Meta Líder AA</td></tr>
-                                <tr><td class="left"><b>Subir Metas p/ Produção (<code>/evo</code>) / HTML Blindado</b></td><td class="left">Cria backup em <code>/evo_backups</code>, promove Metas/FC/M+1/Estrutura p/ Produção + Pacote Carimbado</td><td class="left">Ambiente Oficial de Produção (<code>/evo</code>) atualizado em tempo real para todos os usuários</td></tr>
+                                <tr><td class="left"><b>Subir Metas p/ Produção (<code>/evo</code>) (Botão 3.1 / Opção 1.1)</b></td><td class="left">Backup em <code>/evo_backups</code> + promove só Metas/FC/M+1/Equipe/Parceiros preservando bases de Produção</td><td class="left">Todas as metas e FCs do ambiente Oficial de Produção (<code>/evo</code>) em tempo real</td></tr>
+                                <tr><td class="left"><b>Subir Tudo p/ Produção (Botão 3.3 / Opção 1.2)</b></td><td class="left">Backup em <code>/evo_backups</code> + promove Homologação completa (Metas + Virada + 4 Quadrantes + Mês Fechado)</td><td class="left">Painel Oficial de Produção (<code>/evo</code>) inteiro espelhado com o fechamento/virada validados</td></tr>
                                 <tr><td class="left"><b>Alterar Régua de Rampagem ou DU Total</b></td><td class="left">Recalcula Meta de Vendas e Altas de todos os Agentes (Lojas/PaP) e Líderes</td><td class="left">Canais &amp; Vendedores, Prod. Consolidada/Diária, RK Agentes, RK Líderes e Simulador</td></tr>
                                 <tr><td class="left"><b>Inserir / Inativar Agente ou Alterar Vagas do Líder</b></td><td class="left">Atualiza ocupadas vs. livres (85% equipe + 2,5 altas / 1 ativ. por vaga)</td><td class="left">Canais &amp; Vendedores, Painel Móvel, RK Agentes, RK Líderes e Simulador</td></tr>
                                 <tr><td class="left"><b>Editar Parceiros AA / Fornecedores Digital (Meta &amp; FC)</b></td><td class="left">Atualiza De-Para BI, Meta/FC regional separada e Móvel automático (AA = 20% Altas)</td><td class="left">Canais &amp; Vendedores (AA / Digital), Comparativo da Aba Metas e Painel Móvel</td></tr>
@@ -3767,24 +3838,26 @@ gap: 0.75rem;
     <section class="panel" id="p11">
         <div class="guide-hero">
             <div>
-                <h2><i class="fa-solid fa-book-open"></i> Guia Operacional Diário, Publicação Homologação &rarr; Produção, Rankings &amp; Glossário EVO</h2>
-                <p>Passo a passo para operação diária dos 4 quadrantes em nuvem, promoção segura Homologação &rarr; Produção, regras dos RKs e glossário oficial.</p>
+                <h2><i class="fa-solid fa-book-open"></i> Guia Operacional Diário, Botões Homologação &rarr; Produção, Rankings &amp; Glossário EVO</h2>
+                <p>Manual completo de operação diária dos 4 quadrantes, explicação detalhada de cada botão de publicação Homologação &rarr; Produção, regras dos RKs e glossário oficial.</p>
             </div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <input type="text" id="guide-search-input" placeholder="Buscar indicador, passo a passo ou regra..." oninput="filterGuideCards()" style="min-width:250px; padding:7px 11px; border:none; border-radius:6px; font-size:0.78rem;">
+                <input type="text" id="guide-search-input" placeholder="Buscar botão, subponto, indicador ou regra..." oninput="filterGuideCards()" style="min-width:265px; padding:7px 11px; border:none; border-radius:6px; font-size:0.78rem;">
             </div>
         </div>
 
         <div class="guide-nav-bar sticky-subbar" id="p11-sticky-bar">
             <span style="font-size:0.71rem; font-weight:700; color:var(--evo-navy); margin-right:4px;"><i class="fa-solid fa-compass"></i> Acesso Rápido:</span>
             <button class="pill-btn active" onclick="filterGuideSection('ALL', this)">Tudo</button>
-            <button class="pill-btn" onclick="filterGuideSection('operacao', this)"><i class="fa-solid fa-cloud-arrow-up"></i> 1. Rotina Diária, Metas &amp; Homologação &rarr; Produção</button>
-            <button class="pill-btn" onclick="filterGuideSection('rankings', this)"><i class="fa-solid fa-medal"></i> 2. RKs, Gatilhos &amp; Premiações</button>
-            <button class="pill-btn" onclick="filterGuideSection('glossario', this)"><i class="fa-solid fa-spell-check"></i> 3. Glossário &amp; Mapa das Abas</button>
+            <button class="pill-btn" onclick="filterGuideSection('operacao', this)"><i class="fa-solid fa-cloud-arrow-up"></i> 1. Rotina Diária (4 Quadrantes &amp; Metas)</button>
+            <button class="pill-btn" onclick="filterGuideSection('deploy', this)"><i class="fa-solid fa-file-shield"></i> 2. Homologação &rarr; Produção (Pontos 1, 2 e 3)</button>
+            <button class="pill-btn" onclick="filterGuideSection('rankings', this)"><i class="fa-solid fa-medal"></i> 3. RKs, Gatilhos &amp; Premiações</button>
+            <button class="pill-btn" onclick="filterGuideSection('glossario', this)"><i class="fa-solid fa-spell-check"></i> 4. Glossário &amp; Mapa das Abas</button>
         </div>
 
+        <!-- SEÇÃO 1: ROTINA DIÁRIA -->
         <div class="guide-section-card cyan guide-block" data-sec="operacao">
-            <div class="guide-sec-title"><i class="fa-solid fa-cloud-arrow-up"></i> 1. Rotina Operacional Diária (D-1), Metas em Cascata &amp; Publicação Homologação &rarr; Produção</div>
+            <div class="guide-sec-title"><i class="fa-solid fa-cloud-arrow-up"></i> 1. Rotina Operacional Diária (D-1) &amp; Gestão de Metas em Cascata (Auto-Save)</div>
             <div class="guide-grid-2">
                 <div class="guide-step-list">
                     <div class="guide-step-item">
@@ -3796,32 +3869,126 @@ gap: 0.75rem;
                         &nbsp;&nbsp;&ndash; <b>4º Quadrante (DMV - Móvel):</b> Base soberana de Portabilidades (concluídas e em andamento) + Mix/Ticket de pacotes.<br>
                         &bull; Clique em <b>"Processar &amp; Publicar na Nuvem"</b>: o Firebase atualiza instantaneamente todas as telas conectadas (com ponto de restauração prévio no botão <b>Voltar Última Atualização Total</b>).
                     </div>
-                    <div class="guide-step-item rule">
-                        <b>Passo a Passo — Gestão de Metas &amp; FC (Auto-Save em Cascata):</b><br>
-                        &bull; Na aba <b>Metas</b>, edite por <b>Unidade</b> (rateio automático 2M nos canais) ou diretamente por <b>Canal</b> (soma automática em cascata para a Unidade e para a Regional, tanto em <b>META</b> quanto em <b>FC</b>, para Fibra e Móvel).<br>
-                        &bull; Toda alteração em <code>Mês Vigente</code> ou <code>Planejar M+1</code> possui <b>salvamento automático na nuvem</b>. Mesmo após virar o mês no dia 02, qualquer meta já preenchida ou que ainda estava zerada (ex.: Móvel) permanece 100% editável em <code>Mês Vigente</code>.
-                    </div>
                 </div>
                 <div class="guide-step-list">
-                    <div class="guide-step-item warn">
-                        <b>Passo a Passo — Homologação (<code>/evo_homolog</code>) &rarr; Produção (<code>/evo</code>) &amp; HTML Blindado:</b><br>
-                        &bull; <b>1. Testar Isolado:</b> No ambiente de Homologação (tarja laranja), use <b>Espelhar da Produção</b>, valide metas, FC, virada de mês e cargas sem afetar o painel oficial.<br>
-                        &bull; <b>2. Subir p/ Produção com 1 Clique ou HTML Blindado:</b> Ao clicar em <b>HTML Blindado</b> na Homologação, escolha entre:<br>
-                        &nbsp;&nbsp;&ndash; <b>Opção 1 (Só Metas &amp; Estrutura):</b> Promove todas as Metas, FC, M+1, Equipe, Rampagem, Vagas e Parceiros direto para <code>/evo</code> e baixa o <code>index.html</code>.<br>
-                        &nbsp;&nbsp;&ndash; <b>Opção 2 (Homologação Completa):</b> Promove Metas + Virada + Bases BI + Mês Fechado direto para <code>/evo</code> e baixa o <code>index.html</code>.<br>
-                        &bull; Além disso, o <code>index.html</code> Blindado carrega um <b>Pacote Carimbado de Metas</b> (~105 KB, zero dados brutos de clientes) que garante a subida automática das metas ao abrir em Produção, ou use a qualquer momento o botão verde <b>Subir Metas p/ Produção (/evo)</b> na aba Metas.
-                    </div>
-                    <div class="guide-step-item">
-                        <b>Sessão Corporativa Diária &amp; Virada Todo Dia 02 (Regra D-1):</b><br>
-                        &bull; <b>Login Google até 23:59:59:</b> Sessão válida até o fim do dia corrente (renovando após as <code>00:00h</code>).<br>
-                        &bull; <b>Dia 01 vs. Dia 02:</b> No dia <code>01</code> o painel exibe o fechamento preliminar D-1 do mês encerrado; no <b>dia 02</b> executa-se <b>Fechar Mês (Virada)</b> e consolida-se o delay retroativo até travar o M-1.
+                    <div class="guide-step-item rule">
+                        <b>Passo a Passo — Gestão de Metas &amp; FC (Auto-Save em Cascata) e Regra D-1:</b><br>
+                        &bull; Na aba <b>Metas</b>, edite por <b>Unidade</b> (rateio automático 2M nos canais) ou diretamente por <b>Canal</b> (soma automática em cascata para a Unidade e para a Regional, tanto em <b>META</b> quanto em <b>FC</b>, para Fibra e Móvel).<br>
+                        &bull; Toda alteração em <code>Mês Vigente</code> ou <code>Planejar M+1</code> possui <b>salvamento automático na nuvem</b>. Mesmo após virar o mês no dia 02, qualquer meta já preenchida ou que ainda estava zerada (ex.: Móvel) permanece 100% editável em <code>Mês Vigente</code>.<br>
+                        &bull; <b>Sessão Diária &amp; Virada Dia 02:</b> Login Google corporativo válido até <code>23:59:59</code>. No dia <code>01</code> exibe-se o fechamento preliminar D-1; no <b>dia 02</b> executa-se <b>Fechar Mês (Virada)</b> e consolida-se o delay até travar o M-1.
                     </div>
                 </div>
             </div>
         </div>
 
+        <!-- SEÇÃO 2: EXPLICAÇÃO COMPLETA DOS PONTOS 1, 2 E 3 (HOMOLOGAÇÃO -> PRODUÇÃO) -->
+        <div class="guide-section-card green guide-block" data-sec="deploy">
+            <div class="guide-sec-title"><i class="fa-solid fa-file-shield"></i> 2. Homologação (<code>/evo_homolog</code>) &rarr; Produção (<code>/evo</code>): Explicação de Cada Botão, Ação e Quando Utilizar (Pontos 1, 2 e 3)</div>
+            
+                    <div class="guide-formula-box">
+                        <b>Regra de Base dos Dois Bancos no Firebase:</b><br>
+                        &bull; <b>Homologação (<code>/evo_homolog.json</code>):</b> Laboratório isolado de testes (ativado com <code>homolog</code> no nome do arquivo/URL ou <code>?env=homolog</code> — tarja laranja no topo).<br>
+                        &bull; <b>Produção (<code>/evo.json</code>):</b> Painel oficial ao vivo visto por toda a equipe comercial.<br>
+                        &bull; <b>3 Camadas de Transição:</b> <b>Ponto 1</b> (Seletor do HTML Blindado p/ novas versões) &bull; <b>Ponto 2</b> (Pacote Carimbado invisível) &bull; <b>Ponto 3</b> (Botões de 1 clique p/ o dia a dia sem baixar HTML).
+                    </div>
+
+                    <div class="guide-grid-3">
+                        <!-- PONTO 1 -->
+                        <div class="guide-step-list">
+                            <div class="guide-step-item warn">
+                                <b>PONTO 1 — Seletor Inteligente ao clicar em <code>HTML Blindado</code> (na Homologação)</b><br>
+                                <span style="color:#78350F; font-weight:600;">Entra em ação quando há uma versão nova do código HTML para hospedar no servidor:</span><br><br>
+                                &bull; <b>1.1 — Subir Metas &amp; Estrutura p/ Produção (<code>/evo</code>) + Baixar HTML Blindado:</b><br>
+                                &nbsp;&nbsp;&ndash; <i>O que faz:</i> Copia da Homologação para a Produção apenas a régua comercial: Metas (<code>Mês Vigente</code>, <code>FC</code> e <code>Planejar M+1</code>), Equipe, Rampagem, Vagas de Líderes, Parceiros AA/Digital, Regras Bko e Catálogo Móvel. As bases brutas de vendas/altas/churn já ativas em Produção <b>não são tocadas</b> (cria backup prévio em <code>/evo_backups</code>) e baixa o <code>index.html</code>.<br>
+                                &nbsp;&nbsp;&ndash; <i>Quando usar:</i> Quando a Produção já está rodando com os dados diários em dia e você usou a Homologação <b>apenas para ajustar metas, vagas ou parceiros</b>, sem ter processado os 4 quadrantes do BI na Homologação.<br><br>
+                                &bull; <b>1.2 — Subir Homologação COMPLETA p/ Produção (<code>/evo</code>) + Baixar HTML Blindado:</b><br>
+                                &nbsp;&nbsp;&ndash; <i>O que faz:</i> Espelhamento total Homologação &rarr; Produção. Leva Metas, FC, Equipe, a <b>Virada de Mês já executada</b>, todas as bases dos <b>4 quadrantes processadas</b> e o snapshot do <b>Mês Fechado (M-1)</b> (com backup prévio em <code>/evo_backups</code>) e baixa o <code>index.html</code>.<br>
+                                &nbsp;&nbsp;&ndash; <i>Quando usar:</i> <b>No dia da Virada de Mês (todo dia 02)</b> ou em grandes fechamentos junto com versão nova do arquivo: planeje M+1, feche o mês, cole as bases e valide gráficos/RKs em Homologação; estando 100% certo, publique tudo pronto de uma só vez.<br><br>
+                                &bull; <b>1.3 — Apenas Baixar HTML Blindado (Com Pacote Carimbado Embutido):</b><br>
+                                &nbsp;&nbsp;&ndash; <i>O que faz:</i> Não grava nada no banco <code>/evo</code> naquele instante; apenas gera e baixa o <code>index.html</code> limpo.<br>
+                                &nbsp;&nbsp;&ndash; <i>Quando usar:</i> Para apenas gerar o arquivo e enviar à TI hospedar mais tarde, ou preparar com antecedência sem alterar a tela de quem está olhando a Produção no momento.
+                            </div>
+                        </div>
+
+                        <!-- PONTO 2 -->
+                        <div class="guide-step-list">
+                            <div class="guide-step-item rule">
+                                <b>PONTO 2 — Pacote Carimbado de Metas Embutido (<code>stampedMetasBundle</code>)</b><br>
+                                <span style="color:var(--evo-blue); font-weight:600;">Rede de segurança automática e invisível dentro do <code>HTML Blindado</code> (~105 KB, zero dados brutos de clientes, mantendo ~1,1 MB):</span><br><br>
+                                &bull; <b>2.1 — Mesma Competência (ex.: Homologação e Produção em Dezembro/26):</b><br>
+                                &nbsp;&nbsp;&ndash; <i>Como age:</i> Ao abrir o novo <code>index.html</code> em Produção, compara o carimbo <code>metasEpochMs</code> do arquivo com o do Firebase de Produção. Se o pacote do HTML for mais novo — ou se alguma regional estiver zerada em Produção — aplica as metas automaticamente e sincroniza no Firebase.<br>
+                                &nbsp;&nbsp;&ndash; <i>Quando te salva:</i> Se você usou a <i>Opção 1.3 (Apenas Baixar HTML)</i> ou gerou o arquivo offline e subiu no servidor: basta abrir o link de Produção que as metas entram sozinhas.<br><br>
+                                &bull; <b>2.2 — Homologação Já Virou o Mês (ex.: Dez/26) e Produção Ainda no Mês Anterior (Nov/26):</b><br>
+                                &nbsp;&nbsp;&ndash; <i>Como age:</i> Detecta que a Produção ainda não virou de mês, <b>preserva intactas</b> as metas de Novembro em Produção e carrega todas as metas prontas de Dezembro dentro da gaveta <b><code>Planejar M+1</code></b> da Produção.<br>
+                                &nbsp;&nbsp;&ndash; <i>Quando te salva:</i> Se você simulou a virada em Homologação no dia 01 e subiu o HTML novo, mas só clicará em <i>Fechar Mês</i> em Produção no dia 02 (as metas já estarão prontas esperando em <code>M+1</code>).<br><br>
+                                &bull; <b>2.3 — Proteção de Edições Futuras Feitas Direto em Produção:</b><br>
+                                &nbsp;&nbsp;&ndash; <i>Como age:</i> Qualquer ajuste de meta, FC ou vaga feito diretamente no link de Produção nos dias seguintes grava um carimbo <code>metasEpochMs</code> <b>mais recente</b> na nuvem.<br>
+                                &nbsp;&nbsp;&ndash; <i>Quando te salva:</i> Ao longo do restante do mês (dias 05, 10, 20...), garantindo que o pacote antigo embutido no arquivo HTML <b>nunca sobrescreva</b> seus ajustes mais novos da nuvem.
+                            </div>
+                        </div>
+
+                        <!-- PONTO 3 -->
+                        <div class="guide-step-list">
+                            <div class="guide-step-item">
+                                <b>PONTO 3 — Botões de Promoção Direta com 1 Clique (Sem Baixar HTML)</b><br>
+                                <span style="color:#059669; font-weight:700;">Visíveis na URL de Homologação quando o código já está no ar (transfere via nuvem em 2s sem mexer em arquivo <code>.html</code>):</span><br><br>
+                                &bull; <b>3.1 — Botão Verde <code>Subir Metas p/ Produção (/evo)</code> (topo da aba Metas) e <code>Subir Só Metas p/ Produção</code> (aba Atualizar Dados):</b><br>
+                                &nbsp;&nbsp;&ndash; <i>O que fazem:</i> Enviam imediatamente todas as Metas, FCs, M+1, Equipe, Rampagem, Vagas e Parceiros da Homologação direto para o banco <code>/evo</code> de Produção, sem tocar nas bases de vendas realizadas de Produção.<br>
+                                &nbsp;&nbsp;&ndash; <i>Quando usar:</i> <b>Durante o mês</b> — por exemplo, quando chegar o desdobramento final das metas de <b>Móvel</b> ou ao simular ajustes de <b>FC</b> e vagas em Homologação antes de liberar para os líderes e agentes em Produção.<br><br>
+                                &bull; <b>3.2 — Botão Amarelo <code>Espelhar da Produção</code> (faixa de Homologação na aba Atualizar Dados):</b><br>
+                                &nbsp;&nbsp;&ndash; <i>O que faz:</i> Sentido inverso (<code>Produção &rarr; Homologação</code>). Copia a fotografia exata da Produção hoje para dentro de <code>/evo_homolog</code>.<br>
+                                &nbsp;&nbsp;&ndash; <i>Quando usar:</i> <b>Sempre antes de iniciar uma nova bateria de testes</b> (ex.: dia 28 do mês, antes de simular o fechamento e a virada do mês seguinte), garantindo que seu teste parta da base real mais recente.<br><br>
+                                &bull; <b>3.3 — Botão Azul <code>Subir Tudo p/ Produção</code> (faixa de Homologação na aba Atualizar Dados):</b><br>
+                                &nbsp;&nbsp;&ndash; <i>O que faz:</i> Promove 100% da Homologação (Metas + Virada de Mês + 4 Quadrantes do BI + Mês Fechado) direto para <code>/evo</code> na nuvem, sem precisar baixar nem hospedar HTML.<br>
+                                &nbsp;&nbsp;&ndash; <i>Quando usar:</i> <b>Nas próximas Viradas de Mês (dia 02)</b> quando o painel já estiver na versão atual: faça todo o fechamento e abertura na URL de Homologação, valide tudo e publique com 1 clique.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap" style="margin-top:2px;">
+                        <table class="guide-tbl">
+                            <thead>
+                                <tr>
+                                    <th class="left" style="width:28%;">Momento da Operação</th>
+                                    <th class="left" style="width:28%;">Onde Realizar</th>
+                                    <th class="left" style="width:44%;">Qual Botão / Opção Utilizar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="left"><b>1. Subir versão nova do código HTML (metas já estão em Produção)</b></td>
+                                    <td class="left">Abra a nova versão e confira a URL do Firebase em <i>Atualizar Dados</i></td>
+                                    <td class="left">Clique em <b>HTML Blindado</b> (se estiver em Homologação, escolha a <b>Opção 1.3 — Apenas Baixar HTML Blindado</b>) e publique o <code>index.html</code> no servidor</td>
+                                </tr>
+                                <tr>
+                                    <td class="left"><b>2. Antes de iniciar qualquer bateria de testes no meio ou fim do mês</b></td>
+                                    <td class="left">URL de Homologação (<code>?env=homolog</code>) &rarr; aba <i>Atualizar Dados</i></td>
+                                    <td class="left">Clique em <b>Espelhar da Produção</b> (Subponto 3.2) para puxar os dados atuais da Produção para o laboratório</td>
+                                </tr>
+                                <tr>
+                                    <td class="left"><b>3. Entrada de metas pendentes (ex.: Móvel) ou ajuste de FC / Vagas no mês</b></td>
+                                    <td class="left">Simule e valide na URL de Homologação &rarr; aba <i>Metas</i></td>
+                                    <td class="left">Clique no botão verde <b>Subir Metas p/ Produção (<code>/evo</code>)</b> (Subponto 3.1) — entra no ar na hora, sem baixar HTML</td>
+                                </tr>
+                                <tr>
+                                    <td class="left"><b>4. Próxima Virada de Mês (todo dia 02) com código já publicado no ar</b></td>
+                                    <td class="left">Planeje M+1, feche o mês e processe os 4 quadrantes na URL de Homologação</td>
+                                    <td class="left">Clique no botão azul <b>Subir Tudo p/ Produção</b> (Subponto 3.3, na aba <i>Atualizar Dados</i>) — promove virada + metas + bases sem baixar HTML</td>
+                                </tr>
+                                <tr>
+                                    <td class="left"><b>5. Subir futura versão nova do código HTML junto com mudanças feitas na Homologação</b></td>
+                                    <td class="left">Na Homologação &rarr; aba <i>Atualizar Dados</i> &rarr; <b>HTML Blindado</b></td>
+                                    <td class="left">Escolha <b>Opção 1.1</b> (se testou só metas/estrutura) ou <b>Opção 1.2</b> (se testou virada + bases completas) e hospede o novo <code>index.html</code></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+        </div>
+
+        <!-- SEÇÃO 3: RANKINGS -->
         <div class="guide-section-card coral guide-block" data-sec="rankings">
-            <div class="guide-sec-title"><i class="fa-solid fa-medal"></i> 2. Regras dos Rankings (RK Agentes, RK Líderes, RK Bko), Gatilhos &amp; Premiações</div>
+            <div class="guide-sec-title"><i class="fa-solid fa-medal"></i> 3. Regras dos Rankings (RK Agentes, RK Líderes, RK Bko), Gatilhos &amp; Premiações</div>
             <div class="guide-formula-box">
                 <b>Fórmula Oficial — Eficiência (% Global):</b><br>
                 <b>% Global</b> = (<b>% Proj. Altas</b> &times; 50%) + (<b>% Proj. Ativações</b> &times; 20%) + (<b>% Portabilidade</b> &times; <b>Peso Portab. [30% ou 60%]</b>) + <b>Acelerador [0, +3, +5 ou +8 p.p.]</b>
@@ -3850,8 +4017,9 @@ gap: 0.75rem;
             </div>
         </div>
 
+        <!-- SEÇÃO 4: GLOSSÁRIO -->
         <div class="guide-section-card guide-block" data-sec="glossario">
-            <div class="guide-sec-title"><i class="fa-solid fa-spell-check"></i> 3. Glossário Completo de Indicadores, Siglas &amp; Estrutura das Abas</div>
+            <div class="guide-sec-title"><i class="fa-solid fa-spell-check"></i> 4. Glossário Completo de Indicadores, Siglas &amp; Estrutura das Abas</div>
             <div class="guide-grid-3">
                 <div class="guide-glossary-item">
                     <div class="guide-glossary-term"><span>DU Total / DU Corridos / Fator DU</span><span class="badge badge-cyan">Calendário D-1</span></div>
@@ -3885,7 +4053,7 @@ gap: 0.75rem;
                 <div class="guide-glossary-item">
                     <div class="guide-glossary-term"><span>HTML Blindado &amp; Homologação</span><span class="badge badge-good">Deploy Seguro</span></div>
                     <b>Homologação (<code>/evo_homolog</code>):</b> Ambiente isolado de testes.<br>
-                    <b>HTML Blindado:</b> Exporta <code>index.html</code> sem bases brutas de clientes, promovendo Metas/Fechamento direto para <b>Produção (<code>/evo</code>)</b> + Pacote Carimbado de Metas embutido.
+                    <b>HTML Blindado:</b> Exporta <code>index.html</code> sem bases brutas de clientes, oferecendo promoção imediata p/ <b>Produção (<code>/evo</code>)</b> + Pacote Carimbado de Metas embutido.
                 </div>
                 <div class="guide-glossary-item">
                     <div class="guide-glossary-term"><span>Meta Dia &amp; Sábado (Painel Diário)</span><span class="badge badge-cyan">Ritmo</span></div>
