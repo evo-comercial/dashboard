@@ -3421,7 +3421,7 @@ gap: 0.75rem;
                         </div>
                     </div>
                     <div style="font-size:0.64rem; color:var(--text-muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
-                        <span><i class="fa-solid fa-circle-info" style="color:var(--evo-blue);"></i> Digite a <b>Meta da Unidade</b>: o sistema distribui automaticamente os canais pelo peso médio dos 2 últimos meses e preenche o <b>FC</b>. Se a soma dos canais diferir da Unidade, o campo fica <b style="color:var(--red);">vermelho</b> (apenas informativo, sem bloquear).</span>
+                        <span><i class="fa-solid fa-circle-info" style="color:var(--evo-blue);"></i> <b>Soma Automática em Cascata (Salvamento Automático na Nuvem):</b> Digite na <b>Unidade</b> para ratear nos canais (2M), ou edite qualquer <b>Canal</b> (em <b>META</b> ou <b>FC</b>) para atualizar automaticamente o total da <b>Unidade</b> e da <b>Regional</b>.</span>
                     </div>
                     <div class="table-wrap" style="max-height:58dvh; overflow:auto;" id="p13-units-channels-table"></div>
                 </div>
@@ -3603,9 +3603,9 @@ gap: 0.75rem;
                                 &bull; <b>Passo C:</b> Na camada <b>META (auto FC)</b>, digite o valor na coluna amarela <b>Meta Unidade</b>. Instantaneamente o sistema: <b>(1)</b> calcula e preenche os canais pelo peso médio dos 2 últimos meses realizados; <b>(2)</b> copia o mesmo valor para o <b>FC (Forecast)</b> da unidade e dos canais; <b>(3)</b> atualiza a linha azul <b>REGIONAL (ESTÁTICO)</b> no topo.
                             </div>
                             <div class="guide-step-item warn">
-                                <b>Edição Manual de Canais &amp; Alerta Vermelho Informativo:</b><br>
-                                &bull; Todos os campos de canais são <b>editáveis</b>. Se você ajustar manualmente a meta de um canal e a soma dos canais divergir da Meta da Unidade, o campo da Unidade ficará <b style="color:#DC2626;">vermelho</b> e a coluna <b>Dif. vs Unid.</b> mostrará a diferença exata.<br>
-                                &bull; <b>Importante:</b> Esse destaque vermelho é <b>100% informativo (não bloqueia gravação)</b>. No Consolidado e Unidades prevalece a soma dos canais para garantir consistência matemática entre linhas e totalizadores.
+                                <b>Edição Direta nos Canais &amp; Soma Automática em Cascata (Auto-Save):</b><br>
+                                &bull; Todos os campos de canais são <b>editáveis</b> tanto na camada <b>META</b> quanto na camada <b>FC (Forecast)</b>.<br>
+                                &bull; Ao alterar um canal em <b>FC</b>, o <b>FC da Unidade</b> e o <b>FC da Regional</b> somam automaticamente essa diferença, mantendo a <b>Meta</b> original intacta (exibindo o ajuste em <b>&Delta; FC vs. Meta</b>). Toda alteração é <b>salva automaticamente na Nuvem</b>.
                             </div>
                         </div>
                         <div class="guide-step-list">
@@ -5014,7 +5014,26 @@ gap: 0.75rem;
         return false;
     }
 
-    function saveLocalStateCache() {
+    function computeMetasNextVolumeSum(mNextObj) {
+        if (!mNextObj || !mNextObj.byReg || typeof mNextObj.byReg !== 'object') return 0;
+        let tot = 0;
+        Object.values(mNextObj.byReg).forEach(rObj => {
+            if (!rObj) return;
+            ['blUnits', 'mvUnits'].forEach(kind => {
+                Object.values(rObj[kind] || {}).forEach(u => {
+                    if (!u) return;
+                    tot += (Number(u.V_Meta) || 0) + (Number(u.V_FC) || 0) + (Number(u.A_Meta) || 0) + (Number(u.A_FC) || 0);
+                    Object.values(u.Canais || {}).forEach(cn => {
+                        if (!cn) return;
+                        tot += (Number(cn.V_Meta) || 0) + (Number(cn.V_FC) || 0) + (Number(cn.A_Meta) || 0) + (Number(cn.A_FC) || 0);
+                    });
+                });
+            });
+        });
+        return tot;
+    }
+
+    function saveLocalStateCache(syncImmediate = false) {
         if (!STATE || !STATE.config || !STATE.config.lastUpdate || STATE.config.lastUpdate === '00/00/0000 00:00:00') return;
         delete STATE.config.rollbackHistory;
         delete STATE.config.rollbackSnapshot;
@@ -5026,12 +5045,17 @@ gap: 0.75rem;
                 tx.objectStore('states').put(STATE, IS_HOMOLOG_MODE ? 'current_homolog' : 'current');
             } catch (e) {}
         });
-        // 2. Fallback secundário no localStorage em idle frame
+        // 2. Gravação no localStorage (síncrona imediata para edições de Metas / M+1 para evitar perda ao fechar aba)
         const saveLs = () => {
             try { localStorage.setItem(IS_HOMOLOG_MODE ? 'evo_cached_state_v4_homolog' : 'evo_cached_state_v4', JSON.stringify(STATE)); } catch (e) {}
         };
-        if (typeof requestIdleCallback === 'function') requestIdleCallback(saveLs, { timeout: 1500 });
-        else setTimeout(saveLs, 150);
+        if (syncImmediate) {
+            saveLs();
+        } else if (typeof requestIdleCallback === 'function') {
+            requestIdleCallback(saveLs, { timeout: 1500 });
+        } else {
+            setTimeout(saveLs, 150);
+        }
     }
 
     async function restoreLocalStateCacheAsync() {
@@ -7667,9 +7691,9 @@ gap: 0.75rem;
                     uHistSynthetic.altas[c][i]  += Number((chNode.A_Hist && chNode.A_Hist[i]) || 0);
                 }
                 const cmV = Number(chNode.V_Meta || 0);
-                const cfV = Number(chNode.V_FC || chNode.V_Meta || 0);
+                const cfV = Number(chNode.V_FC != null ? chNode.V_FC : cmV);
                 const cmA = Number(chNode.A_Meta || 0);
-                const cfA = Number(chNode.A_FC || chNode.A_Meta || 0);
+                const cfA = Number(chNode.A_FC != null ? chNode.A_FC : cmA);
                 uHistSynthetic.metasNov.vendas[c]   += cmV;
                 uHistSynthetic.metasNov.fcVendas[c] += cfV;
                 uHistSynthetic.metasNov.altas[c]    += cmA;
@@ -8178,23 +8202,27 @@ gap: 0.75rem;
     }
 
     function getAaRegionGoals(info, reg) {
-        if (!info) return { mV: 0, mA: 0, mAtiv: 0, mVMovel: 0 };
+        if (!info) return { mV: 0, fcV: 0, mA: 0, fcA: 0, mAtiv: 0, mVMovel: 0 };
         const targetReg = reg || currentRegion || 'SP';
         if (info.metasByReg && info.metasByReg[targetReg]) {
             const rObj = info.metasByReg[targetReg];
             const mV = Math.max(0, Number(rObj.mV) || 0);
+            const fcV = Math.max(0, Number(rObj.fcV != null ? rObj.fcV : mV));
             const mA = Math.max(0, Number(rObj.mA) || 0);
-            const { mAtiv, mVMovel } = calcAaMovelGoals(mA);
-            return { mV, mA, mAtiv, mVMovel };
+            const fcA = Math.max(0, Number(rObj.fcA != null ? rObj.fcA : mA));
+            const { mAtiv, mVMovel } = calcAaMovelGoals(fcA > 0 || mA === 0 ? fcA : mA);
+            return { mV, fcV, mA, fcA, mAtiv, mVMovel };
         }
         const origReg = info.reg || 'SP';
         if (origReg === targetReg) {
             const mV = Math.max(0, Number(info.mV) || 0);
+            const fcV = Math.max(0, Number(info.fcV != null ? info.fcV : mV));
             const mA = Math.max(0, Number(info.mA) || 0);
-            const { mAtiv, mVMovel } = calcAaMovelGoals(mA);
-            return { mV, mA, mAtiv, mVMovel };
+            const fcA = Math.max(0, Number(info.fcA != null ? info.fcA : mA));
+            const { mAtiv, mVMovel } = calcAaMovelGoals(fcA > 0 || mA === 0 ? fcA : mA);
+            return { mV, fcV, mA, fcA, mAtiv, mVMovel };
         }
-        return { mV: 0, mA: 0, mAtiv: 0, mVMovel: 0 };
+        return { mV: 0, fcV: 0, mA: 0, fcA: 0, mAtiv: 0, mVMovel: 0 };
     }
 
     function syncAllAgentGoalsFromMatrix() {
@@ -8226,9 +8254,11 @@ gap: 0.75rem;
                         }
                     } else {
                         const mV_r = Math.max(0, Number(info.metasByReg[r].mV) || 0);
+                        const fcV_r = Math.max(0, Number(info.metasByReg[r].fcV != null ? info.metasByReg[r].fcV : mV_r));
                         const mA_r = Math.max(0, Number(info.metasByReg[r].mA) || 0);
-                        const { mAtiv, mVMovel } = calcAaMovelGoals(mA_r);
-                        info.metasByReg[r] = { mV: mV_r, mA: mA_r, mAtiv, mVMovel };
+                        const fcA_r = Math.max(0, Number(info.metasByReg[r].fcA != null ? info.metasByReg[r].fcA : mA_r));
+                        const { mAtiv, mVMovel } = calcAaMovelGoals(fcA_r > 0 || mA_r === 0 ? fcA_r : mA_r);
+                        info.metasByReg[r] = { mV: mV_r, fcV: fcV_r, mA: mA_r, fcA: fcA_r, mAtiv, mVMovel };
                     }
                 });
                 const spG = info.metasByReg[origReg] || info.metasByReg['SP'] || { mV: 0, mA: 0, mAtiv: 0, mVMovel: 0 };
@@ -8654,8 +8684,8 @@ gap: 0.75rem;
                 un: '-',
                 ch: 'AA',
                 ar: 'Parceiro AA',
-                mV: regGoals.mV,
-                mA: regGoals.mA,
+                mV: regGoals.fcV,
+                mA: regGoals.fcA,
                 hasHist: hasHist,
                 isInactive: info.status === 'Inativo',
                 v: 0,
@@ -8729,8 +8759,8 @@ gap: 0.75rem;
                     un: '-',
                     ch: 'Digital',
                     ar: 'Digital',
-                    mV: regG.mV,
-                    mA: regG.mA,
+                    mV: regG.fcV,
+                    mA: regG.fcA,
                     hasHist: hasHist,
                     v: 0,
                     a: 0,
@@ -8928,8 +8958,12 @@ gap: 0.75rem;
         // Top Consolidated Row (Geral do Canal)
         const chVHist = (hist.vendas && hist.vendas[channelFilter]) ? hist.vendas[channelFilter] : sumHistArrays(channelItems, 'vHist', totalMeses);
         const chAHist = (hist.altas && hist.altas[channelFilter]) ? hist.altas[channelFilter] : sumHistArrays(channelItems, 'aHist', totalMeses);
-        const chMetaV = (hist.metasNov && hist.metasNov.vendas && hist.metasNov.vendas[channelFilter]) || channelItems.reduce((s, x) => s + x.mV, 0);
-        const chMetaA = (hist.metasNov && hist.metasNov.altas && hist.metasNov.altas[channelFilter]) || channelItems.reduce((s, x) => s + x.mA, 0);
+        const chMetaV = (hist.metasNov && hist.metasNov.fcVendas && hist.metasNov.fcVendas[channelFilter] != null)
+            ? Number(hist.metasNov.fcVendas[channelFilter])
+            : ((hist.metasNov && hist.metasNov.vendas && hist.metasNov.vendas[channelFilter]) || channelItems.reduce((s, x) => s + x.mV, 0));
+        const chMetaA = (hist.metasNov && hist.metasNov.fcAltas && hist.metasNov.fcAltas[channelFilter] != null)
+            ? Number(hist.metasNov.fcAltas[channelFilter])
+            : ((hist.metasNov && hist.metasNov.altas && hist.metasNov.altas[channelFilter]) || channelItems.reduce((s, x) => s + x.mA, 0));
         const chRealV = realVendas[channelFilter] || channelItems.reduce((s, x) => s + x.v, 0);
         const chRealA = realAltas[channelFilter] || channelItems.reduce((s, x) => s + x.a, 0);
 
@@ -9587,46 +9621,50 @@ gap: 0.75rem;
         const projP = totP * du.fator;
 
         const metaV = mvChannels.reduce((s, c) => s + (synthHist.metasNov.vendas[c] || 0), 0);
+        const fcV   = mvChannels.reduce((s, c) => s + (synthHist.metasNov.fcVendas && synthHist.metasNov.fcVendas[c] != null ? synthHist.metasNov.fcVendas[c] : (synthHist.metasNov.vendas[c] || 0)), 0);
         const metaA = mvChannels.reduce((s, c) => s + (synthHist.metasNov.altas[c] || 0), 0);
+        const fcA   = mvChannels.reduce((s, c) => s + (synthHist.metasNov.fcAltas && synthHist.metasNov.fcAltas[c] != null ? synthHist.metasNov.fcAltas[c] : (synthHist.metasNov.altas[c] || 0)), 0);
 
         const m1ValV = Number(synthHist.realVendasHist[m1Idx] || 0);
         const m1ValA = Number(synthHist.realAltasHist[m1Idx] || 0);
         const m1ValP = Number((portStats && portStats.histTot && portStats.histTot[m1Idx]) || 0);
 
-        const pctMetaV = metaV > 0 ? (projV / metaV) * 100 : 0;
-        const pctMetaA = metaA > 0 ? (projA / metaA) * 100 : 0;
+        const pctFcV = fcV > 0 ? (projV / fcV) * 100 : 0;
+        const pctFcA = fcA > 0 ? (projA / fcA) * 100 : 0;
         const m1PctV = getM1DeltaSigned(projV, m1ValV, isPerDu, curDivisor, m1Du);
         const m1PctA = getM1DeltaSigned(projA, m1ValA, isPerDu, curDivisor, m1Du);
         const taxaAtiv = totV > 0 ? (totA / totV) * 100 : 0;
         const m1TaxaAtiv = m1ValV > 0 ? (m1ValA / m1ValV) * 100 : 0;
 
         const pctPortVsAtiv = totA > 0 ? (totP / totA) * 100 : 0;
-        const m1PortPct = m1ValA > 0 ? (m1ValP / m1ValA) * 100 : 0;
+        const m1PortPct = m1ValA > 0 ? (m1ValA > 0 ? (m1ValP / m1ValA) * 100 : 0) : 0;
         const progTotal = (portStats && portStats.progTotal) || 0;
 
-        const projVColor = metaV > 0 ? (projV >= metaV ? 'var(--green)' : 'var(--red)') : 'var(--evo-blue)';
-        const projAColor = metaA > 0 ? (projA >= metaA ? 'var(--green)' : 'var(--red)') : 'var(--evo-blue)';
+        const projVColor = fcV > 0 ? (projV >= fcV ? 'var(--green)' : 'var(--red)') : 'var(--evo-blue)';
+        const projAColor = fcA > 0 ? (projA >= fcA ? 'var(--green)' : 'var(--red)') : 'var(--evo-blue)';
         const taxaColor = taxaAtiv >= 90 ? 'var(--green)' : (taxaAtiv >= 85 ? '#B45309' : 'var(--red)');
         const portColor = pctPortVsAtiv >= 35 ? 'var(--green)' : (pctPortVsAtiv >= 20 ? '#002A72' : '#B45309');
 
         const dispVReal = isPerDu ? (totV / curDivisor) : totV;
         const dispVProj = isPerDu ? (projV / curDivisor) : projV;
         const dispVMeta = isPerDu ? (metaV / curDivisor) : metaV;
+        const dispVFc   = isPerDu ? (fcV / curDivisor) : fcV;
         const dispVM1   = isPerDu ? (m1ValV / m1Du) : m1ValV;
 
         const dispAReal = isPerDu ? (totA / curDivisor) : totA;
         const dispAProj = isPerDu ? (projA / curDivisor) : projA;
         const dispAMeta = isPerDu ? (metaA / curDivisor) : metaA;
+        const dispAFc   = isPerDu ? (fcA / curDivisor) : fcA;
         const dispAM1   = isPerDu ? (m1ValA / m1Du) : m1ValA;
 
         const dispPReal = isPerDu ? (totP / curDivisor) : totP;
         const dispPProj = isPerDu ? (projP / curDivisor) : projP;
 
-        const subVHtml = metaV > 0
-            ? `Meta: ${fmtMetricVal(dispVMeta, isPerDu)} | M-1 (${mesM1Nome}): <b>${fmtMetricVal(dispVM1, isPerDu)}</b>`
+        const subVHtml = (metaV > 0 || fcV > 0)
+            ? `Meta: ${fmtMetricVal(dispVMeta, isPerDu)} | FC: ${fmtMetricVal(dispVFc, isPerDu)} | M-1 (${mesM1Nome}): <b>${fmtMetricVal(dispVM1, isPerDu)}</b>`
             : `M-1 (${mesM1Nome}): <b>${fmtMetricVal(dispVM1, isPerDu)}</b>`;
-        const subAHtml = metaA > 0
-            ? `Meta: ${fmtMetricVal(dispAMeta, isPerDu)} | M-1 (${mesM1Nome}): <b>${fmtMetricVal(dispAM1, isPerDu)}</b>`
+        const subAHtml = (metaA > 0 || fcA > 0)
+            ? `Meta: ${fmtMetricVal(dispAMeta, isPerDu)} | FC: ${fmtMetricVal(dispAFc, isPerDu)} | M-1 (${mesM1Nome}): <b>${fmtMetricVal(dispAM1, isPerDu)}</b>`
             : `M-1 (${mesM1Nome}): <b>${fmtMetricVal(dispAM1, isPerDu)}</b>`;
 
         document.getElementById('p5-kpis').innerHTML = `
@@ -9637,7 +9675,7 @@ gap: 0.75rem;
                         <div class="kpi-value">${fmtMetricVal(dispVReal, isPerDu)} <span style="font-size:0.92rem; font-weight:700; color:${projVColor};">/ ${fmtMetricVal(dispVProj, isPerDu)}</span></div>
                     </div>
                     <div class="kpi-badges-stack">
-                        <span class="badge ${metaV > 0 ? (pctMetaV >= 100 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">${metaV > 0 ? fmtPct(pctMetaV) + ' Meta' : 'Proj. Mês'}</span>
+                        <span class="badge ${fcV > 0 ? (pctFcV >= 100 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">${fcV > 0 ? fmtPct(pctFcV) + ' FC' : 'Proj. Mês'}</span>
                         <span class="badge ${m1ValV > 0 ? (m1PctV >= 0 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">M-1: ${m1ValV > 0 ? fmtM1DeltaPct(projV, m1ValV, isPerDu, curDivisor, m1Du) : '-'}</span>
                     </div>
                 </div>
@@ -9650,7 +9688,7 @@ gap: 0.75rem;
                         <div class="kpi-value">${fmtMetricVal(dispAReal, isPerDu)} <span style="font-size:0.92rem; font-weight:700; color:${projAColor};">/ ${fmtMetricVal(dispAProj, isPerDu)}</span></div>
                     </div>
                     <div class="kpi-badges-stack">
-                        <span class="badge ${metaA > 0 ? (pctMetaA >= 100 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">${metaA > 0 ? fmtPct(pctMetaA) + ' Meta' : 'Proj. Mês'}</span>
+                        <span class="badge ${fcA > 0 ? (pctFcA >= 100 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">${fcA > 0 ? fmtPct(pctFcA) + ' FC' : 'Proj. Mês'}</span>
                         <span class="badge ${m1ValA > 0 ? (m1PctA >= 0 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">M-1: ${m1ValA > 0 ? fmtM1DeltaPct(projA, m1ValA, isPerDu, curDivisor, m1Du) : '-'}</span>
                     </div>
                 </div>
@@ -9695,17 +9733,19 @@ gap: 0.75rem;
         if (c2Title) c2Title.innerHTML = `<i class="fa-solid fa-chart-column"></i> Evolução Histórica & Projeção — Ativações Móvel${duTag} (${scopeLabel})`;
         if (mTitle)  mTitle.innerHTML  = `<i class="fa-solid fa-table"></i> Matriz Executiva Móvel por Canal & Macrogrupos${duTag} — ${regionSubtitle}`;
 
-        chartMovelVendasObj = buildConsolidadoChart('chartMovelVendas', chartMovelVendasObj, 'vendas', du, mvChannels, realVByCh, realAByCh, synthHist, { isPerDu, noFallbackMeta: true, metaPrefix: 'Meta: ', metaLegend: isPerDu ? 'Meta por DU (Traço)' : 'Meta (Traço)' });
-        chartMovelAtivObj   = buildConsolidadoChart('chartMovelAtiv',   chartMovelAtivObj,   'altas',  du, mvChannels, realVByCh, realAByCh, synthHist, { isPerDu, noFallbackMeta: true, metaPrefix: 'Meta: ', metaLegend: isPerDu ? 'Meta por DU (Traço)' : 'Meta (Traço)' });
+        chartMovelVendasObj = buildConsolidadoChart('chartMovelVendas', chartMovelVendasObj, 'vendas', du, mvChannels, realVByCh, realAByCh, synthHist, { isPerDu, noFallbackMeta: true, metaPrefix: 'FC: ', metaLegend: isPerDu ? 'Meta / FC por DU (Traço)' : 'Meta / FC (Traço)' });
+        chartMovelAtivObj   = buildConsolidadoChart('chartMovelAtiv',   chartMovelAtivObj,   'altas',  du, mvChannels, realVByCh, realAByCh, synthHist, { isPerDu, noFallbackMeta: true, metaPrefix: 'FC: ', metaLegend: isPerDu ? 'Meta / FC por DU (Traço)' : 'Meta / FC (Traço)' });
 
-        // Executive Matrix (no FC column, 3 Macrogroups + Channels + Portab. & % Portab. columns)
+        // Executive Matrix (Meta + FC side-by-side, 3 Macrogroups + Channels + Portab. & % Portab. columns)
         const isAtivMetric = (p5ExecTableMetric === 'altas');
         const tS = isAtivMetric ? synthHist.altas : synthHist.vendas;
         const tR = isAtivMetric ? realAByCh : realVByCh;
         const tM = isAtivMetric ? synthHist.metasNov.altas : synthHist.metasNov.vendas;
+        const tF = isAtivMetric ? (synthHist.metasNov.fcAltas || tM) : (synthHist.metasNov.fcVendas || tM);
         const totCur = isAtivMetric ? totA : totV;
         const projCur = isAtivMetric ? projA : projV;
         const sM = mvChannels.reduce((s, c) => s + (tM[c] || 0), 0);
+        const sF = mvChannels.reduce((s, c) => s + (tF[c] != null ? tF[c] : (tM[c] || 0)), 0);
         const exactArr = isAtivMetric ? synthHist.realAltasHist : synthHist.realVendasHist;
         const totHistByMonth = meses.map((_, i) => {
             const chSum = mvChannels.reduce((s, c) => s + ((tS[c] && tS[c][i]) || 0), 0);
@@ -9715,7 +9755,7 @@ gap: 0.75rem;
         const manyMonthsCls = (meses.length > 10) ? ' many-months' : '';
         let h = `<table class="tbl-exec-matrix${manyMonthsCls}"><thead><tr><th class="left grp-sep">Canal / Grupo</th>`;
         meses.forEach((m, idx) => h += `<th class="hist-col ${idx === meses.length - 1 ? 'grp-sep' : ''}">${m}</th>`);
-        h += `<th class="grp-sep">Meta</th><th>Real</th><th class="grp-sep">Proj.</th><th>% Meta</th><th class="grp-sep">M-1</th><th>Taxa Ativ.</th><th>Portab.</th><th>% Portab.</th></tr></thead><tbody>`;
+        h += `<th>Meta</th><th class="grp-sep">FC</th><th>Real</th><th class="grp-sep">Proj.</th><th>% FC</th><th class="grp-sep">M-1</th><th>Taxa Ativ.</th><th>Portab.</th><th>% Portab.</th></tr></thead><tbody>`;
 
         const macroGroups = [
             { label: 'PRESENCIAL', sub: 'Lojas + PaP + AA', list: ['Lojas', 'PaP', 'AA'], extraCls: '' },
@@ -9726,10 +9766,11 @@ gap: 0.75rem;
         macroGroups.forEach(grp => {
             const gHistRaw = meses.map((_, i) => grp.list.reduce((s, c) => s + ((tS[c] && tS[c][i]) || 0), 0));
             const gMetaRaw = grp.list.reduce((s, c) => s + (tM[c] || 0), 0);
+            const gFcRaw   = grp.list.reduce((s, c) => s + (tF[c] != null ? tF[c] : (tM[c] || 0)), 0);
             const gRealRaw = grp.list.reduce((s, c) => s + (tR[c] || 0), 0);
             const gProjRaw = gRealRaw * du.fator;
             const gM1Raw   = gHistRaw[m1Idx] || 0;
-            const gPctMeta = gMetaRaw > 0 ? (gProjRaw / gMetaRaw) * 100 : 0;
+            const gPctFc   = gFcRaw > 0 ? (gProjRaw / gFcRaw) * 100 : 0;
             const gM1Pct   = getM1DeltaSigned(gProjRaw, gM1Raw, isPerDu, curDivisor, m1Du);
 
             const gRealV = grp.list.reduce((s, c) => s + (realVByCh[c] || 0), 0);
@@ -9752,13 +9793,15 @@ gap: 0.75rem;
                 </td>`;
             });
             const wMeta = sM > 0 ? (gMetaRaw / sM) * 100 : 0;
+            const wFc   = sF > 0 ? (gFcRaw / sF) * 100 : 0;
             const wReal = totCur > 0 ? (gRealRaw / totCur) * 100 : 0;
             const wProj = projCur > 0 ? (gProjRaw / projCur) * 100 : 0;
 
-            h += `<td class="grp-sep">${gMetaRaw > 0 ? `<div class="macro-vol">${fmtMetricVal(isPerDu ? gMetaRaw / curDivisor : gMetaRaw, isPerDu)}</div><div class="macro-share">${fmtPct(wMeta)}</div>` : '-'}</td>
+            h += `<td>${(sM > 0 || gMetaRaw > 0) ? `<div class="macro-vol">${fmtMetricVal(isPerDu ? gMetaRaw / curDivisor : gMetaRaw, isPerDu)}</div><div class="macro-share">${fmtPct(wMeta)}</div>` : '-'}</td>
+                  <td class="grp-sep">${(sF > 0 || gFcRaw > 0) ? `<div class="macro-vol">${fmtMetricVal(isPerDu ? gFcRaw / curDivisor : gFcRaw, isPerDu)}</div><div class="macro-share">${fmtPct(wFc)}</div>` : '-'}</td>
                   <td><div class="macro-vol">${fmtMetricVal(isPerDu ? gRealRaw / curDivisor : gRealRaw, isPerDu)}</div><div class="macro-share">${fmtPct(wReal)}</div></td>
                   <td class="grp-sep"><div class="macro-vol" style="color:var(--evo-blue);">${fmtMetricVal(isPerDu ? gProjRaw / curDivisor : gProjRaw, isPerDu)}</div><div class="macro-share">${fmtPct(wProj)}</div></td>
-                  <td class="${gMetaRaw > 0 ? (gPctMeta >= 100 ? 'val-green' : 'val-red') : ''}">${gMetaRaw > 0 ? fmtPct(gPctMeta) : '-'}</td>
+                  <td class="${gFcRaw > 0 ? (gPctFc >= 100 ? 'val-green' : 'val-red') : ''}">${gFcRaw > 0 ? fmtPct(gPctFc) : '-'}</td>
                   <td class="grp-sep ${gM1Raw > 0 ? (gM1Pct >= 0 ? 'val-green' : 'val-red') : ''}">${gM1Raw > 0 ? fmtM1DeltaPct(gProjRaw, gM1Raw, isPerDu, curDivisor, m1Du) : '-'}</td>
                   <td class="${gRealV > 0 ? getEficClass(gTaxa) : ''}">${gRealV > 0 ? fmtPct(gTaxa) : '-'}</td>
                   <td><b>${fmtMetricVal(isPerDu ? gPort / curDivisor : gPort, isPerDu)}</b></td>
@@ -9768,8 +9811,8 @@ gap: 0.75rem;
 
         mvChannels.forEach(c => {
             const dispName = c === 'PaP' ? 'PaP Próprio' : c;
-            const rRaw = tR[c] || 0, pRaw = rRaw * du.fator, mRaw = tM[c] || 0, outRaw = (tS[c] && tS[c][m1Idx]) || 0;
-            const pMeta = mRaw > 0 ? (pRaw / mRaw) * 100 : 0;
+            const rRaw = tR[c] || 0, pRaw = rRaw * du.fator, mRaw = tM[c] || 0, fcRaw = (tF[c] != null ? tF[c] : mRaw), outRaw = (tS[c] && tS[c][m1Idx]) || 0;
+            const pFc = fcRaw > 0 ? (pRaw / fcRaw) * 100 : 0;
             const m1 = getM1DeltaSigned(pRaw, outRaw, isPerDu, curDivisor, m1Du);
             const txReal = (realVByCh[c] || 0) > 0 ? ((realAByCh[c] || 0) / realVByCh[c]) * 100 : 0;
             const cPort = portByCh[c] || 0;
@@ -9781,10 +9824,11 @@ gap: 0.75rem;
                 const vDisp = isPerDu ? (val / duArr[idx]) : val;
                 h += `<td class="hist-col ${idx === meses.length - 1 ? 'grp-sep' : ''}">${fmtMetricVal(vDisp, isPerDu)}</td>`;
             });
-            h += `<td class="grp-sep">${mRaw > 0 ? fmtMetricVal(isPerDu ? mRaw / curDivisor : mRaw, isPerDu) : '-'}</td>
+            h += `<td>${(sM > 0 || mRaw > 0) ? fmtMetricVal(isPerDu ? mRaw / curDivisor : mRaw, isPerDu) : '-'}</td>
+                  <td class="grp-sep">${(sF > 0 || fcRaw > 0) ? fmtMetricVal(isPerDu ? fcRaw / curDivisor : fcRaw, isPerDu) : '-'}</td>
                   <td><b>${fmtMetricVal(isPerDu ? rRaw / curDivisor : rRaw, isPerDu)}</b></td>
                   <td class="grp-sep" style="color:var(--evo-blue);font-weight:700">${fmtMetricVal(isPerDu ? pRaw / curDivisor : pRaw, isPerDu)}</td>
-                  <td class="${mRaw > 0 ? (pMeta >= 100 ? 'val-green' : 'val-red') : ''}">${mRaw > 0 ? fmtPct(pMeta) : '-'}</td>
+                  <td class="${fcRaw > 0 ? (pFc >= 100 ? 'val-green' : 'val-red') : ''}">${fcRaw > 0 ? fmtPct(pFc) : '-'}</td>
                   <td class="grp-sep ${outRaw > 0 ? (m1 >= 0 ? 'val-green' : 'val-red') : ''}">${outRaw > 0 ? fmtM1DeltaPct(pRaw, outRaw, isPerDu, curDivisor, m1Du) : '-'}</td>
                   <td class="${(realVByCh[c] || 0) > 0 ? getEficClass(txReal) : ''}">${(realVByCh[c] || 0) > 0 ? fmtPct(txReal) : '-'}</td>
                   <td><b>${fmtMetricVal(isPerDu ? cPort / curDivisor : cPort, isPerDu)}</b></td>
@@ -9793,17 +9837,18 @@ gap: 0.75rem;
 
         const totM1Raw = totHistByMonth[m1Idx] || 0;
         const totM1Pct = getM1DeltaSigned(projCur, totM1Raw, isPerDu, curDivisor, m1Du);
-        const totPctM  = sM > 0 ? (projCur / sM) * 100 : 0;
+        const totPctFc = sF > 0 ? (projCur / sF) * 100 : 0;
 
         h += `<tr class="row-total"><td class="left grp-sep">${scopeLabel}</td>`;
         meses.forEach((_, i) => {
             const vDisp = isPerDu ? (totHistByMonth[i] / duArr[i]) : totHistByMonth[i];
             h += `<td class="hist-col ${i === meses.length - 1 ? 'grp-sep' : ''}">${fmtMetricVal(vDisp, isPerDu)}</td>`;
         });
-        h += `<td class="grp-sep">${sM > 0 ? fmtMetricVal(isPerDu ? sM / curDivisor : sM, isPerDu) : '-'}</td>
+        h += `<td>${sM > 0 ? fmtMetricVal(isPerDu ? sM / curDivisor : sM, isPerDu) : '-'}</td>
+              <td class="grp-sep">${sF > 0 ? fmtMetricVal(isPerDu ? sF / curDivisor : sF, isPerDu) : '-'}</td>
               <td>${fmtMetricVal(isPerDu ? totCur / curDivisor : totCur, isPerDu)}</td>
               <td class="grp-sep">${fmtMetricVal(isPerDu ? projCur / curDivisor : projCur, isPerDu)}</td>
-              <td class="${sM > 0 ? (totPctM >= 100 ? 'val-green' : 'val-red') : ''}">${sM > 0 ? fmtPct(totPctM) : '-'}</td>
+              <td class="${sF > 0 ? (totPctFc >= 100 ? 'val-green' : 'val-red') : ''}">${sF > 0 ? fmtPct(totPctFc) : '-'}</td>
               <td class="grp-sep ${totM1Raw > 0 ? (totM1Pct >= 0 ? 'val-green' : 'val-red') : ''}">${totM1Raw > 0 ? fmtM1DeltaPct(projCur, totM1Raw, isPerDu, curDivisor, m1Du) : '-'}</td>
               <td class="${totV > 0 ? getEficClass(taxaAtiv) : ''}">${totV > 0 ? fmtPct(taxaAtiv) : '-'}</td>
               <td>${fmtMetricVal(dispPReal, isPerDu)}</td>
@@ -9883,11 +9928,13 @@ gap: 0.75rem;
                         synthHist.altas[c][i]  += Number((mh.aHist && mh.aHist[c] && mh.aHist[c][i]) || 0);
                     }
                     const mV = Number((mh.metasVendas && mh.metasVendas[c]) || 0);
+                    const fV = Number((mh.fcVendas && mh.fcVendas[c] != null) ? mh.fcVendas[c] : mV);
                     const mA = Number((mh.metasAtiv && mh.metasAtiv[c]) || 0);
+                    const fA = Number((mh.fcAtiv && mh.fcAtiv[c] != null) ? mh.fcAtiv[c] : mA);
                     synthHist.metasNov.vendas[c]   += mV;
-                    synthHist.metasNov.fcVendas[c] += mV;
+                    synthHist.metasNov.fcVendas[c] += fV;
                     synthHist.metasNov.altas[c]    += mA;
-                    synthHist.metasNov.fcAltas[c]  += mA;
+                    synthHist.metasNov.fcAltas[c]  += fA;
                 });
                 for (let i = 0; i < nM; i++) {
                     const chSumV = mvChannels.reduce((s, c) => s + Number((mh.vHist && mh.vHist[c] && mh.vHist[c][i]) || 0), 0);
@@ -10067,11 +10114,13 @@ gap: 0.75rem;
                         uSynth.altas[c][i]  += Number((chNode.A_Hist && chNode.A_Hist[i]) || 0);
                     }
                     const cmV = Number(chNode.V_Meta || 0);
+                    const cfV = Number(chNode.V_FC != null ? chNode.V_FC : cmV);
                     const cmA = Number(chNode.A_Meta || 0);
+                    const cfA = Number(chNode.A_FC != null ? chNode.A_FC : cmA);
                     uSynth.metasNov.vendas[c]   += cmV;
-                    uSynth.metasNov.fcVendas[c] += cmV;
+                    uSynth.metasNov.fcVendas[c] += cfV;
                     uSynth.metasNov.altas[c]    += cmA;
-                    uSynth.metasNov.fcAltas[c]  += cmA;
+                    uSynth.metasNov.fcAltas[c]  += cfA;
 
                     const curCh = (curU.c && curU.c[c]) || { v: 0, a: 0 };
                     uRealV[c] += Number(curCh.v || 0);
@@ -10135,22 +10184,24 @@ gap: 0.75rem;
         const projA = totA * du.fator;
         const projP = totP * du.fator;
         const metaV = mvChannels.reduce((s, c) => s + (Number(mvHistReg.metasVendas && mvHistReg.metasVendas[c]) || 0), 0);
+        const fcV   = mvChannels.reduce((s, c) => s + Number((mvHistReg.fcVendas && mvHistReg.fcVendas[c] != null) ? mvHistReg.fcVendas[c] : ((mvHistReg.metasVendas && mvHistReg.metasVendas[c]) || 0)), 0);
         const metaA = mvChannels.reduce((s, c) => s + (Number(mvHistReg.metasAtiv && mvHistReg.metasAtiv[c]) || 0), 0);
+        const fcA   = mvChannels.reduce((s, c) => s + Number((mvHistReg.fcAtiv && mvHistReg.fcAtiv[c] != null) ? mvHistReg.fcAtiv[c] : ((mvHistReg.metasAtiv && mvHistReg.metasAtiv[c]) || 0)), 0);
         const totVHist = Array.from({ length: nM }, (_, idx) => mvChannels.reduce((s, c) => s + (Number(mvHistReg.vHist && mvHistReg.vHist[c] && mvHistReg.vHist[c][idx]) || 0), 0));
         const totAHist = Array.from({ length: nM }, (_, idx) => mvChannels.reduce((s, c) => s + (Number(mvHistReg.aHist && mvHistReg.aHist[c] && mvHistReg.aHist[c][idx]) || 0), 0));
         const m1ValV = (Array.isArray(mvHistReg.realVendasHist) && mvHistReg.realVendasHist[m1Index] > 0) ? mvHistReg.realVendasHist[m1Index] : (totVHist[m1Index] || 0);
         const m1ValA = (Array.isArray(mvHistReg.realAltasHist)  && mvHistReg.realAltasHist[m1Index]  > 0) ? mvHistReg.realAltasHist[m1Index]  : (totAHist[m1Index] || 0);
         const m1ValP = Number((pStatsSingle.histTot && pStatsSingle.histTot[m1Index]) || 0);
-        const pctMetaV = metaV > 0 ? (projV / metaV) * 100 : 0;
-        const pctMetaA = metaA > 0 ? (projA / metaA) * 100 : 0;
+        const pctFcV = fcV > 0 ? (projV / fcV) * 100 : 0;
+        const pctFcA = fcA > 0 ? (projA / fcA) * 100 : 0;
         const m1PctV = m1ValV > 0 ? ((projV / m1ValV) - 1) * 100 : 0;
         const m1PctA = m1ValA > 0 ? ((projA / m1ValA) - 1) * 100 : 0;
         const taxaAtiv = totV > 0 ? (totA / totV) * 100 : 0;
         const m1TaxaAtiv = m1ValV > 0 ? (m1ValA / m1ValV) * 100 : 0;
         const pctPortVsAtiv = totA > 0 ? (totP / totA) * 100 : 0;
         const m1PortPct = m1ValA > 0 ? (m1ValP / m1ValA) * 100 : 0;
-        const projVColor = metaV > 0 ? (projV >= metaV ? 'var(--green)' : 'var(--red)') : 'var(--evo-blue)';
-        const projAColor = metaA > 0 ? (projA >= metaA ? 'var(--green)' : 'var(--red)') : 'var(--evo-blue)';
+        const projVColor = fcV > 0 ? (projV >= fcV ? 'var(--green)' : 'var(--red)') : 'var(--evo-blue)';
+        const projAColor = fcA > 0 ? (projA >= fcA ? 'var(--green)' : 'var(--red)') : 'var(--evo-blue)';
         const taxaColor = taxaAtiv >= 90 ? 'var(--green)' : (taxaAtiv >= 85 ? '#B45309' : 'var(--red)');
 
         document.getElementById('p5-kpis').innerHTML = `
@@ -10161,11 +10212,11 @@ gap: 0.75rem;
                         <div class="kpi-value">${fmtInt(totV)} <span style="font-size:0.95rem; font-weight:700; color:${projVColor};">/ ${fmtInt(projV)}</span></div>
                     </div>
                     <div class="kpi-badges-stack">
-                        <span class="badge ${metaV > 0 ? (pctMetaV >= 100 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">${metaV > 0 ? fmtPct(pctMetaV) + ' Meta' : 'Proj. Mês'}</span>
+                        <span class="badge ${fcV > 0 ? (pctFcV >= 100 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">${fcV > 0 ? fmtPct(pctFcV) + ' FC' : 'Proj. Mês'}</span>
                         <span class="badge ${m1ValV > 0 ? (m1PctV >= 0 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">M-1: ${m1ValV > 0 ? ((m1PctV >= 0 ? '+' : '') + fmtPct(m1PctV)) : '-'}</span>
                     </div>
                 </div>
-                <div class="kpi-sub">${metaV > 0 ? `Meta: ${fmtInt(metaV)} | ` : ''}M-1 (${mesM1Nome}): <b>${fmtInt(m1ValV)}</b></div>
+                <div class="kpi-sub">${(metaV > 0 || fcV > 0) ? `Meta: ${fmtInt(metaV)} | FC: ${fmtInt(fcV)} | ` : ''}M-1 (${mesM1Nome}): <b>${fmtInt(m1ValV)}</b></div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-top-row">
@@ -10174,11 +10225,11 @@ gap: 0.75rem;
                         <div class="kpi-value">${fmtInt(totA)} <span style="font-size:0.95rem; font-weight:700; color:${projAColor};">/ ${fmtInt(projA)}</span></div>
                     </div>
                     <div class="kpi-badges-stack">
-                        <span class="badge ${metaA > 0 ? (pctMetaA >= 100 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">${metaA > 0 ? fmtPct(pctMetaA) + ' Meta' : 'Proj. Mês'}</span>
+                        <span class="badge ${fcA > 0 ? (pctFcA >= 100 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">${fcA > 0 ? fmtPct(pctFcA) + ' FC' : 'Proj. Mês'}</span>
                         <span class="badge ${m1ValA > 0 ? (m1PctA >= 0 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">M-1: ${m1ValA > 0 ? ((m1PctA >= 0 ? '+' : '') + fmtPct(m1PctA)) : '-'}</span>
                     </div>
                 </div>
-                <div class="kpi-sub">${metaA > 0 ? `Meta: ${fmtInt(metaA)} | ` : ''}M-1 (${mesM1Nome}): <b>${fmtInt(m1ValA)}</b></div>
+                <div class="kpi-sub">${(metaA > 0 || fcA > 0) ? `Meta: ${fmtInt(metaA)} | FC: ${fmtInt(fcA)} | ` : ''}M-1 (${mesM1Nome}): <b>${fmtInt(m1ValA)}</b></div>
             </div>
             <div class="kpi-card green">
                 <div class="kpi-top-row">
@@ -10500,8 +10551,12 @@ gap: 0.75rem;
         const channelItems = Object.values(pM);
         const chVHist = (mvHistReg.vHist && mvHistReg.vHist[chTarget]) || Array(nM).fill(0);
         const chAHist = (mvHistReg.aHist && mvHistReg.aHist[chTarget]) || Array(nM).fill(0);
-        const chMetaV = Number(mvHistReg.metasVendas && mvHistReg.metasVendas[chTarget]) || channelItems.reduce((s, x) => s + x.mV, 0);
-        const chMetaA = Number(mvHistReg.metasAtiv && mvHistReg.metasAtiv[chTarget]) || channelItems.reduce((s, x) => s + x.mA, 0);
+        const chMetaV = (mvHistReg.fcVendas && mvHistReg.fcVendas[chTarget] != null)
+            ? Number(mvHistReg.fcVendas[chTarget])
+            : (Number(mvHistReg.metasVendas && mvHistReg.metasVendas[chTarget]) || channelItems.reduce((s, x) => s + x.mV, 0));
+        const chMetaA = (mvHistReg.fcAtiv && mvHistReg.fcAtiv[chTarget] != null)
+            ? Number(mvHistReg.fcAtiv[chTarget])
+            : (Number(mvHistReg.metasAtiv && mvHistReg.metasAtiv[chTarget]) || channelItems.reduce((s, x) => s + x.mA, 0));
         const chRealV = Number(realVByChSingle[chTarget] || 0);
         const chRealA = Number(realAByChSingle[chTarget] || 0);
         const chPort  = Number((pStatsSingle.byCanalDone && pStatsSingle.byCanalDone[chTarget]) || 0);
@@ -13026,7 +13081,7 @@ gap: 0.75rem;
         // Regra automática AA (Kelvin): Metas de Vendas e Altas = Consolidado AA; Meta Ativ. = 20% da Meta Altas; Real Ativ. e Portab. = soma Bko AA
         const kelvinNome = (STATE.config && STATE.config.kelvinMeta && STATE.config.kelvinMeta[reg] && STATE.config.kelvinMeta[reg].nome) || (reg === 'SP' ? 'KELVIN ANZORENA' : `LÍDER AA ${reg}`);
         const histReg = STATE.historico && STATE.historico[reg];
-        const kMetaAltas = (histReg && histReg.metasNov && (Number(histReg.metasNov.fcAltas && histReg.metasNov.fcAltas['AA']) || Number(histReg.metasNov.altas && histReg.metasNov.altas['AA']))) || 0;
+        const kMetaAltas = (histReg && histReg.metasNov) ? Number(histReg.metasNov.fcAltas && histReg.metasNov.fcAltas['AA'] != null ? histReg.metasNov.fcAltas['AA'] : (histReg.metasNov.altas && histReg.metasNov.altas['AA'] || 0)) : 0;
         const kMetaAtiv  = kMetaAltas * 0.20;
         const kelvinAltasReal = realAltas['AA'] || 0;
         if (reg === 'SP' || kelvinAltasReal > 0 || kelvinAtivReal > 0 || kelvinPortReal > 0) {
@@ -13446,7 +13501,7 @@ gap: 0.75rem;
                 return a.localeCompare(b);
             });
 
-        let hAa = `<table><thead><tr><th class="left">Parceiro AA (Global • Metas ${aaReg})</th><th class="grp-sep">Reg</th><th>M. Vnd</th><th class="grp-sep">M. Alt</th><th>Vnd Móv.</th><th class="grp-sep">Ativ. Móv.</th><th>Status</th><th>Ação</th></tr></thead><tbody>`;
+        let hAa = `<table><thead><tr><th class="left">Parceiro AA (${aaReg})</th><th>M. Vnd</th><th class="grp-sep">FC Vnd</th><th>M. Alt</th><th class="grp-sep">FC Alt</th><th class="grp-sep">Ativ. Móv.</th><th>Status</th><th>Ação</th></tr></thead><tbody>`;
         if (filteredKeys.length === 0) {
             hAa += `<tr><td colspan="8" style="padding:14px; color:var(--text-muted); font-style:italic;">Nenhum parceiro AA encontrado. Utilize o formulário acima para inserir.</td></tr>`;
         } else {
@@ -13458,11 +13513,11 @@ gap: 0.75rem;
                 const razSub = (info.raz && info.raz !== fantasia) ? `<div class="p10-aa-name" style="font-size:0.57rem; color:var(--text-muted); font-weight:400;">${info.raz}</div>` : '';
                 hAa += `<tr>
                     <td class="left" title="${razTitle}"><div class="p10-aa-name"><b>${fantasia}</b></div>${razSub}</td>
-                    <td class="grp-sep"><b>${aaReg}</b></td>
                     <td><input type="number" min="0" value="${regGoals.mV}" style="width:40px; text-align:center; font-weight:600; background:#FFFBEB; border:1px solid #C59B27;" onchange="updateAaMeta(decodeURIComponent('${encKey}'), 'mV', this.value, '${aaReg}')"></td>
-                    <td class="grp-sep"><input type="number" min="0" value="${regGoals.mA}" style="width:40px; text-align:center; font-weight:600; background:#FFFBEB; border:1px solid #C59B27;" onchange="updateAaMeta(decodeURIComponent('${encKey}'), 'mA', this.value, '${aaReg}')"></td>
-                    <td><div title="Meta Vendas Móvel automática: +20% acima da Meta de Ativações" style="width:38px; text-align:center; font-weight:700; color:var(--evo-blue); background:#F1F5F9; border:1px solid #CBD5E1; border-radius:4px; padding:1px 0; margin:0 auto; cursor:help;">${regGoals.mVMovel}</div></td>
-                    <td class="grp-sep"><div title="Meta Ativações Móvel automática: 20% da Meta de Altas" style="width:38px; text-align:center; font-weight:700; color:var(--evo-blue); background:#F1F5F9; border:1px solid #CBD5E1; border-radius:4px; padding:1px 0; margin:0 auto; cursor:help;">${regGoals.mAtiv}</div></td>
+                    <td class="grp-sep"><input type="number" min="0" value="${regGoals.fcV}" style="width:40px; text-align:center; font-weight:600; background:#E0F2FE; border:1px solid #0284C7;" onchange="updateAaMeta(decodeURIComponent('${encKey}'), 'fcV', this.value, '${aaReg}')"></td>
+                    <td><input type="number" min="0" value="${regGoals.mA}" style="width:40px; text-align:center; font-weight:600; background:#FFFBEB; border:1px solid #C59B27;" onchange="updateAaMeta(decodeURIComponent('${encKey}'), 'mA', this.value, '${aaReg}')"></td>
+                    <td class="grp-sep"><input type="number" min="0" value="${regGoals.fcA}" style="width:40px; text-align:center; font-weight:600; background:#E0F2FE; border:1px solid #0284C7;" onchange="updateAaMeta(decodeURIComponent('${encKey}'), 'fcA', this.value, '${aaReg}')"></td>
+                    <td class="grp-sep"><div title="Ativações Móvel automática: 20% de Altas (Vendas Móvel: ${regGoals.mVMovel})" style="width:38px; text-align:center; font-weight:700; color:var(--evo-blue); background:#F1F5F9; border:1px solid #CBD5E1; border-radius:4px; padding:1px 0; margin:0 auto; cursor:help;">${regGoals.mAtiv}</div></td>
                     <td><select style="width:60px; font-weight:600; border:1px solid #CBD5E1;" onchange="updateAaMeta(decodeURIComponent('${encKey}'), 'status', this.value, '${aaReg}')">
                         <option value="Ativo" ${info.status === 'Ativo' ? 'selected' : ''}>Ativo</option>
                         <option value="Inativo" ${info.status === 'Inativo' ? 'selected' : ''}>Inativo</option>
@@ -13849,19 +13904,26 @@ gap: 0.75rem;
                     info.metasByReg[targetReg] = Object.assign({}, curG);
                 }
                 info.metasByReg[targetReg][field] = numVal;
-                const { mAtiv, mVMovel } = calcAaMovelGoals(info.metasByReg[targetReg].mA);
+                if (field === 'mV') info.metasByReg[targetReg].fcV = numVal;
+                if (field === 'mA') info.metasByReg[targetReg].fcA = numVal;
+                const effA = info.metasByReg[targetReg].fcA != null ? info.metasByReg[targetReg].fcA : info.metasByReg[targetReg].mA;
+                const { mAtiv, mVMovel } = calcAaMovelGoals(effA);
                 info.metasByReg[targetReg].mAtiv = mAtiv;
                 info.metasByReg[targetReg].mVMovel = mVMovel;
                 if ((info.reg || 'SP') === targetReg) {
                     info.mV = info.metasByReg[targetReg].mV;
+                    info.fcV = info.metasByReg[targetReg].fcV;
                     info.mA = info.metasByReg[targetReg].mA;
+                    info.fcA = info.metasByReg[targetReg].fcA;
                     info.mAtiv = mAtiv;
                     info.mVMovel = mVMovel;
                 }
             }
         }
         stampLastUpdate();
+        saveLocalStateCache(true);
         renderAll();
+        if (typeof renderMetasPanel === 'function') renderMetasPanel();
         pushCloudState(false);
     }
 
@@ -15259,7 +15321,20 @@ gap: 0.75rem;
             needsCloudMigrationPush = true;
         }
         if (remote.movelUnitsHist) STATE.movelUnitsHist = remote.movelUnitsHist;
-        if (remote.metasNext && remote.metasNext.byReg) STATE.metasNext = remote.metasNext;
+        if (remote.metasNext && remote.metasNext.byReg) {
+            const localNextBackup = STATE.metasNext ? JSON.parse(JSON.stringify(STATE.metasNext)) : null;
+            const locSum = computeMetasNextVolumeSum(localNextBackup);
+            const remSum = computeMetasNextVolumeSum(remote.metasNext);
+            const locUpdTs = parseUpdateTimestamp((localNextBackup && localNextBackup.updatedAt) || '');
+            const remUpdTs = parseUpdateTimestamp((remote.metasNext && remote.metasNext.updatedAt) || '');
+            const sameTargetYm = !localNextBackup || !localNextBackup.targetYm || !remote.metasNext.targetYm || (localNextBackup.targetYm === remote.metasNext.targetYm);
+            if (locSum > 0 && remSum === 0 && sameTargetYm && remUpdTs <= locUpdTs) {
+                STATE.metasNext = localNextBackup;
+                needsCloudMigrationPush = true;
+            } else {
+                STATE.metasNext = remote.metasNext;
+            }
+        }
         if (remote.churn) {
             STATE.churn = remote.churn;
             ensureChurnSkeleton();
@@ -15870,7 +15945,102 @@ gap: 0.75rem;
         return regs.length === 1 ? regs[0] : (currentRegion || 'SP');
     }
 
-    function setMetasCycleMode(mode) { metasCycleMode = mode === 'next' ? 'next' : 'current'; if (metasCycleMode === 'next') metasMatrixLayer = 'meta'; renderMetasPanel(); }
+    let metasAutoSaveTimer = null;
+
+    function scheduleMetasAutoCloudSave(statusPrefix = 'Metas salvas') {
+        const fb = document.getElementById('p13-feedback-lbl');
+        if (fb) {
+            fb.style.color = 'var(--evo-blue)';
+            fb.innerHTML = `<i class="fa-solid fa-rotate fa-spin"></i> Salvando automaticamente...`;
+        }
+        if (metasAutoSaveTimer) clearTimeout(metasAutoSaveTimer);
+        metasAutoSaveTimer = setTimeout(async () => {
+            metasAutoSaveTimer = null;
+            const ok = await pushCloudState(false);
+            const fbAfter = document.getElementById('p13-feedback-lbl');
+            if (fbAfter) {
+                const hhmm = (String(STATE.config.lastUpdate || '').split(' ')[1] || '');
+                if (ok) {
+                    fbAfter.style.color = 'var(--green)';
+                    fbAfter.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> ${statusPrefix} na Nuvem (${hhmm}) ✓`;
+                } else {
+                    fbAfter.style.color = '#0284C7';
+                    fbAfter.innerHTML = `<i class="fa-solid fa-hard-drive"></i> ${statusPrefix} neste navegador (${hhmm})`;
+                }
+            }
+        }, 900);
+    }
+
+    window.addEventListener('pagehide', () => {
+        if (metasAutoSaveTimer) {
+            clearTimeout(metasAutoSaveTimer);
+            metasAutoSaveTimer = null;
+            saveLocalStateCache(true);
+            pushCloudState(false);
+        }
+    });
+
+    function reconcileUnitNodeWithChannels(reg, uKey, metricKind, isNextCycle) {
+        const isMv = metricKind.startsWith('mv_');
+        const chList = isMv
+            ? ['Inside Sales', 'Digital', 'Lojas', 'PaP Próprio', 'AA', 'Fidelização', 'Venda Direta']
+            : ['Inside Sales', 'Digital', 'Lojas', 'PaP Próprio', 'AA'];
+        const uNode = getUnitTargetNode(reg, uKey, metricKind, isNextCycle);
+        if (!uNode) return;
+
+        [['V_Meta', 'V_FC', isMv ? 'mv_vendas' : 'bl_vendas'], ['A_Meta', 'A_FC', isMv ? 'mv_ativ' : 'bl_altas']].forEach(([mKey, fKey, mk]) => {
+            let sumM = 0, sumF = 0, anyFcExplicit = false;
+            chList.forEach(ch => {
+                const cn = getUnitChannelTargetNode(reg, uKey, ch, mk, isNextCycle);
+                if (!cn) return;
+                const cm = Math.max(0, Math.round(Number(cn[mKey] || 0)));
+                if (cn[fKey] != null) anyFcExplicit = true;
+                const cf = Math.max(0, Math.round(Number(cn[fKey] != null ? cn[fKey] : cm)));
+                cn[mKey] = cm;
+                cn[fKey] = cf;
+                sumM += cm;
+                sumF += cf;
+            });
+
+            const uM = Math.max(0, Math.round(Number(uNode[mKey] || 0)));
+            const uF = Math.max(0, Math.round(Number(uNode[fKey] != null ? uNode[fKey] : uM)));
+
+            // Se a unidade foi importada/preenchida sem canais (canais zerados e unidade > 0), rateia 2M automaticamente;
+            // Caso contrário, a Unidade é SEMPRE a soma exata dos seus Canais (em Meta e em FC separadamente)!
+            if (sumM === 0 && uM > 0) {
+                const { weights } = calcUnitChannelWeights2M(reg, uKey, chList, mk, isNextCycle);
+                const distM = largestRemainderDistribution(uM, weights, chList);
+                chList.forEach(ch => {
+                    const cn = getUnitChannelTargetNode(reg, uKey, ch, mk, isNextCycle);
+                    if (cn) cn[mKey] = distM[ch];
+                });
+                sumM = uM;
+            } else {
+                uNode[mKey] = sumM;
+            }
+
+            if (sumF === 0 && uF > 0 && !anyFcExplicit) {
+                const { weights } = calcUnitChannelWeights2M(reg, uKey, chList, mk, isNextCycle);
+                const distF = largestRemainderDistribution(uF, weights, chList);
+                chList.forEach(ch => {
+                    const cn = getUnitChannelTargetNode(reg, uKey, ch, mk, isNextCycle);
+                    if (cn) cn[fKey] = distF[ch];
+                });
+                sumF = uF;
+            } else {
+                uNode[fKey] = sumF;
+            }
+        });
+    }
+
+    function reconcileAllMetasUnitsCascade(reg, isNextCycle) {
+        const blUnits = Object.keys((STATE.unitsHist && STATE.unitsHist[reg]) || {});
+        const mvUnits = Object.keys((STATE.movelUnitsHist && STATE.movelUnitsHist[reg]) || {});
+        blUnits.forEach(u => reconcileUnitNodeWithChannels(reg, u, 'bl_altas', isNextCycle));
+        mvUnits.forEach(u => reconcileUnitNodeWithChannels(reg, u, 'mv_ativ', isNextCycle));
+    }
+
+    function setMetasCycleMode(mode) { metasCycleMode = mode === 'next' ? 'next' : 'current'; renderMetasPanel(); }
     function setMetasSubSection(sec) { metasSubSection = sec || 'unidades'; renderMetasPanel(); }
     function setMetasMatrixMetric(m) { metasMatrixMetric = m || 'bl_altas'; renderMetasPanel(); }
     function setMetasMatrixLayer(lyr) { metasMatrixLayer = lyr === 'fc' ? 'fc' : 'meta'; renderMetasPanel(); }
@@ -15883,8 +16053,10 @@ gap: 0.75rem;
         if (lblInp && lblInp.value.trim()) STATE.metasNext.targetLabel = lblInp.value.trim();
         if (duInp && Number(duInp.value) > 0) STATE.metasNext.duTotal = Number(duInp.value);
         stampLastUpdate();
-        saveLocalStateCache();
+        STATE.metasNext.updatedAt = STATE.config.lastUpdate;
+        saveLocalStateCache(true);
         renderMetasPanel();
+        scheduleMetasAutoCloudSave('Configuração M+1 salva');
     }
 
     let curMonthUnitChFastCache = { sig: '', bl: {}, mv: {}, fator: 1 };
@@ -16055,6 +16227,7 @@ gap: 0.75rem;
 
     function syncRegionChannelTotalsFromUnits(reg, isNextCycle) {
         ensureMetasNextSkeleton();
+        reconcileAllMetasUnitsCascade(reg, isNextCycle);
         const blChMap = { 'Inside Sales': 'Inside Sales', 'Digital': 'Digital', 'Lojas': 'Lojas', 'PaP': 'PaP Próprio', 'AA': 'AA' };
         const mvChMap = { 'Inside Sales': 'Inside Sales', 'Digital': 'Digital', 'Lojas': 'Lojas', 'PaP': 'PaP Próprio', 'AA': 'AA', 'Fidelização': 'Fidelização', 'Venda Direta': 'Venda Direta' };
         const blUnitsList = Object.keys((STATE.unitsHist && STATE.unitsHist[reg]) || {});
@@ -16095,7 +16268,7 @@ gap: 0.75rem;
                 mvh.fcAtiv[shortC] = sFA;
             });
             if (STATE.config && STATE.config.kelvinMeta && STATE.config.kelvinMeta[reg]) {
-                STATE.config.kelvinMeta[reg].metaAltas = Number(mnov.altas['AA'] || 0);
+                STATE.config.kelvinMeta[reg].metaAltas = Number(mnov.fcAltas['AA'] != null ? mnov.fcAltas['AA'] : (mnov.altas['AA'] || 0));
             }
         }
     }
@@ -16133,38 +16306,82 @@ gap: 0.75rem;
 
         syncRegionChannelTotalsFromUnits(reg, isNext);
         stampLastUpdate();
-        saveLocalStateCache();
+        if (isNext && STATE.metasNext) STATE.metasNext.updatedAt = STATE.config.lastUpdate;
+        saveLocalStateCache(true);
         renderMetasPanel();
         if (!isNext && !auditClosedMonthActive) {
-            [1, 2, 3, 5, 7].forEach(p => dirtyPanels.add(p));
+            [1, 2, 3, 4, 5, 7, 9].forEach(p => dirtyPanels.add(p));
             updateHeaderIndicatorsFast();
         }
+        scheduleMetasAutoCloudSave(`Unidade ${uKey} (${reg}) salva`);
     }
 
     function onMetasChannelInput(reg, uKey, chKey, metricKind, rawVal) {
         if (!checkAdminPass(() => renderMetasPanel())) return;
         const isNext = (metasCycleMode === 'next');
         const isAlt = metricKind.endsWith('_altas') || metricKind.endsWith('_ativ');
+        const chList = metricKind.startsWith('mv_')
+            ? ['Inside Sales', 'Digital', 'Lojas', 'PaP Próprio', 'AA', 'Fidelização', 'Venda Direta']
+            : ['Inside Sales', 'Digital', 'Lojas', 'PaP Próprio', 'AA'];
         const valNum = Math.max(0, Math.round(Number(String(rawVal).replace(',', '.')) || 0));
         const cn = getUnitChannelTargetNode(reg, uKey, chKey, metricKind, isNext);
-        if (!cn) return;
+        const uNode = getUnitTargetNode(reg, uKey, metricKind, isNext);
+        if (!cn || !uNode) return;
 
         if (metasMatrixLayer === 'fc') {
-            if (isAlt) cn.A_FC = valNum;
-            else cn.V_FC = valNum;
+            if (isAlt) {
+                cn.A_FC = valNum;
+                uNode.A_FC = chList.reduce((s, ch) => {
+                    const cObj = getUnitChannelTargetNode(reg, uKey, ch, metricKind, isNext);
+                    const baseM = cObj ? Number(cObj.A_Meta || 0) : 0;
+                    return s + Math.max(0, Math.round(Number(cObj && cObj.A_FC != null ? cObj.A_FC : baseM)));
+                }, 0);
+            } else {
+                cn.V_FC = valNum;
+                uNode.V_FC = chList.reduce((s, ch) => {
+                    const cObj = getUnitChannelTargetNode(reg, uKey, ch, metricKind, isNext);
+                    const baseM = cObj ? Number(cObj.V_Meta || 0) : 0;
+                    return s + Math.max(0, Math.round(Number(cObj && cObj.V_FC != null ? cObj.V_FC : baseM)));
+                }, 0);
+            }
         } else {
-            if (isAlt) { cn.A_Meta = valNum; cn.A_FC = valNum; }
-            else { cn.V_Meta = valNum; cn.V_FC = valNum; }
+            if (isAlt) {
+                cn.A_Meta = valNum;
+                cn.A_FC = valNum;
+                uNode.A_Meta = chList.reduce((s, ch) => {
+                    const cObj = getUnitChannelTargetNode(reg, uKey, ch, metricKind, isNext);
+                    return s + Math.max(0, Math.round(Number((cObj && cObj.A_Meta) || 0)));
+                }, 0);
+                uNode.A_FC = chList.reduce((s, ch) => {
+                    const cObj = getUnitChannelTargetNode(reg, uKey, ch, metricKind, isNext);
+                    const baseM = cObj ? Number(cObj.A_Meta || 0) : 0;
+                    return s + Math.max(0, Math.round(Number(cObj && cObj.A_FC != null ? cObj.A_FC : baseM)));
+                }, 0);
+            } else {
+                cn.V_Meta = valNum;
+                cn.V_FC = valNum;
+                uNode.V_Meta = chList.reduce((s, ch) => {
+                    const cObj = getUnitChannelTargetNode(reg, uKey, ch, metricKind, isNext);
+                    return s + Math.max(0, Math.round(Number((cObj && cObj.V_Meta) || 0)));
+                }, 0);
+                uNode.V_FC = chList.reduce((s, ch) => {
+                    const cObj = getUnitChannelTargetNode(reg, uKey, ch, metricKind, isNext);
+                    const baseM = cObj ? Number(cObj.V_Meta || 0) : 0;
+                    return s + Math.max(0, Math.round(Number(cObj && cObj.V_FC != null ? cObj.V_FC : baseM)));
+                }, 0);
+            }
         }
 
         syncRegionChannelTotalsFromUnits(reg, isNext);
         stampLastUpdate();
-        saveLocalStateCache();
+        if (isNext && STATE.metasNext) STATE.metasNext.updatedAt = STATE.config.lastUpdate;
+        saveLocalStateCache(true);
         renderMetasPanel();
         if (!isNext && !auditClosedMonthActive) {
-            [1, 2, 3, 5, 7].forEach(p => dirtyPanels.add(p));
+            [1, 2, 3, 4, 5, 7, 9].forEach(p => dirtyPanels.add(p));
             updateHeaderIndicatorsFast();
         }
+        scheduleMetasAutoCloudSave(`Canal ${chKey} (${uKey}/${reg}) salvo`);
     }
 
     function redistributeAllUnitsBy2MWeights() {
@@ -16194,10 +16411,14 @@ gap: 0.75rem;
 
         syncRegionChannelTotalsFromUnits(reg, isNext);
         stampLastUpdate();
-        saveLocalStateCache();
+        if (isNext && STATE.metasNext) STATE.metasNext.updatedAt = STATE.config.lastUpdate;
+        saveLocalStateCache(true);
         renderMetasPanel();
-        const fb = document.getElementById('p13-feedback-lbl');
-        if (fb) fb.textContent = `Rateio 2M aplicado em ${uKeys.length} unidades (${reg})!`;
+        if (!isNext && !auditClosedMonthActive) {
+            [1, 2, 3, 4, 5, 7, 9].forEach(p => dirtyPanels.add(p));
+            updateHeaderIndicatorsFast();
+        }
+        scheduleMetasAutoCloudSave(`Rateio 2M (${reg}) salvo`);
     }
 
     function copyMetaToFcCurrentMatrix() {
@@ -16226,8 +16447,14 @@ gap: 0.75rem;
 
         syncRegionChannelTotalsFromUnits(reg, isNext);
         stampLastUpdate();
-        saveLocalStateCache();
+        if (isNext && STATE.metasNext) STATE.metasNext.updatedAt = STATE.config.lastUpdate;
+        saveLocalStateCache(true);
         renderMetasPanel();
+        if (!isNext && !auditClosedMonthActive) {
+            [1, 2, 3, 4, 5, 7, 9].forEach(p => dirtyPanels.add(p));
+            updateHeaderIndicatorsFast();
+        }
+        scheduleMetasAutoCloudSave(`FC igualado à Meta (${reg})`);
     }
 
     async function saveAndPublishAllMetas() {
@@ -16477,6 +16704,8 @@ gap: 0.75rem;
         if (bLyrM) bLyrM.classList.toggle('active', metasMatrixLayer === 'meta');
         if (bLyrF) bLyrF.classList.toggle('active', metasMatrixLayer === 'fc');
 
+        reconcileAllMetasUnitsCascade(reg, isNext);
+
         const uOrder = isMv
             ? Object.keys((STATE.movelUnitsHist && STATE.movelUnitsHist[reg]) || {})
             : Object.keys((STATE.unitsHist && STATE.unitsHist[reg]) || {});
@@ -16500,29 +16729,31 @@ gap: 0.75rem;
             });
         });
 
+        const regFcDelta = regFcSum - regMetaSum;
         const kpiHost = document.getElementById('p13-regional-static-kpis');
         if (kpiHost) {
             const cicloTag = isNext ? `M+1 (${STATE.metasNext.targetLabel})` : `Vigente (${STATE.config.mesVigente || 'Novembro/26'})`;
+            const fcBadgeTxt = regFcDelta === 0 ? 'Igual à Meta' : `Ajustado (${regFcDelta > 0 ? '+' : ''}${fmtInt(regFcDelta)} vs Meta)`;
             kpiHost.innerHTML = `
                 <div class="kpi-card">
                     <div class="kpi-label"><span>Meta Regional Estática (${reg})</span><span class="badge badge-cyan">${cicloTag}</span></div>
                     <div class="kpi-value">${fmtInt(regMetaSum)}</div>
-                    <div class="kpi-sub">Soma estática das ${uOrder.length} unidades • ${metasMatrixMetric.replace('_',' ').toUpperCase()}</div>
+                    <div class="kpi-sub">Soma das ${uOrder.length} unidades • ${metasMatrixMetric.replace('_',' ').toUpperCase()}</div>
                 </div>
                 <div class="kpi-card cyan">
-                    <div class="kpi-label"><span>FC Regional Estático (${reg})</span><span class="badge ${regFcSum === regMetaSum ? 'badge-good' : 'badge-warn'}">${regFcSum === regMetaSum ? 'Igual à Meta' : 'Ajustado'}</span></div>
+                    <div class="kpi-label"><span>FC Regional Estático (${reg})</span><span class="badge ${regFcDelta === 0 ? 'badge-good' : 'badge-warn'}">${fcBadgeTxt}</span></div>
                     <div class="kpi-value">${fmtInt(regFcSum)}</div>
-                    <div class="kpi-sub">Soma estática do Forecast (FC) das unidades</div>
+                    <div class="kpi-sub">Soma automática do Forecast (FC) das unidades &amp; canais</div>
                 </div>
                 <div class="kpi-card green">
-                    <div class="kpi-label"><span>Canais Rateados (2M)</span><span class="badge badge-cyan">${chList.length} canais</span></div>
+                    <div class="kpi-label"><span>Canais Rateados (${metasMatrixLayer.toUpperCase()})</span><span class="badge badge-cyan">${chList.length} canais</span></div>
                     <div class="kpi-value">${fmtInt(Object.values(metasMatrixLayer === 'fc' ? chFcSum : chMetaSum).reduce((a,b)=>a+b,0))}</div>
-                    <div class="kpi-sub">Soma dos canais na regional (${metasMatrixLayer.toUpperCase()})</div>
+                    <div class="kpi-sub">Unidade = &Sigma; Canais | Regional = &Sigma; Unidades</div>
                 </div>
                 <div class="kpi-card coral">
-                    <div class="kpi-label"><span>Unidades Cadastradas (${reg})</span><span class="badge badge-gold">Base Ativa</span></div>
+                    <div class="kpi-label"><span>Unidades Cadastradas (${reg})</span><span class="badge badge-gold">Auto-Save Nuvem</span></div>
                     <div class="kpi-value">${uOrder.length}</div>
-                    <div class="kpi-sub">Edição direta com alerta vermelho em divergências</div>
+                    <div class="kpi-sub">Alterações de Meta e FC salvas automaticamente</div>
                 </div>
             `;
         }
@@ -16534,19 +16765,28 @@ gap: 0.75rem;
         if (gapStrip) {
             gapStrip.style.display = showGap ? 'grid' : 'none';
             if (showGap) {
+                const isFcLayer = (metasMatrixLayer === 'fc');
+                const activeChMap = isFcLayer ? chFcSum : chMetaSum;
+                const activeRegTot = isFcLayer ? regFcSum : regMetaSum;
                 const { leadersRk } = computeRankings(reg);
                 const teamLojasA = (STATE.agents || []).filter(a => a[2] === reg && a[7] !== 'Inativo' && a[4] === 'Lojas').reduce((s, a) => s + (Number(a[9]) || 0), 0);
                 const teamPapA   = (STATE.agents || []).filter(a => a[2] === reg && a[7] !== 'Inativo' && a[4] === 'PaP').reduce((s, a) => s + (Number(a[9]) || 0), 0);
-                const teamAaA    = Object.values(STATE.config.aaMetas || {}).filter(info => info && info.status !== 'Inativo').reduce((s, info) => s + getAaRegionGoals(info, reg).mA, 0);
-                const teamDigA   = Object.values(STATE.config.digitalMetas || {}).filter(info => info && info.status !== 'Inativo').reduce((s, info) => s + getDigitalRegionGoals(info, reg).mA, 0);
+                const teamAaA    = Object.values(STATE.config.aaMetas || {}).filter(info => info && info.status !== 'Inativo').reduce((s, info) => {
+                    const g = getAaRegionGoals(info, reg);
+                    return s + (isFcLayer ? g.fcA : g.mA);
+                }, 0);
+                const teamDigA   = Object.values(STATE.config.digitalMetas || {}).filter(info => info && info.status !== 'Inativo').reduce((s, info) => {
+                    const g = getDigitalRegionGoals(info, reg);
+                    return s + (isFcLayer ? g.fcA : g.mA);
+                }, 0);
                 const ldrSumA    = (leadersRk || []).reduce((s, l) => s + (Number(l.metaAltas) || 0), 0);
 
                 const itemsGap = [
-                    { lbl: 'Lojas (Unid. vs Equipe)', uVal: chMetaSum['Lojas'] || 0, eqVal: teamLojasA },
-                    { lbl: 'PaP (Unid. vs Equipe)', uVal: chMetaSum['PaP Próprio'] || 0, eqVal: teamPapA },
-                    { lbl: 'AA (Unid. vs Parceiros)', uVal: chMetaSum['AA'] || 0, eqVal: teamAaA },
-                    { lbl: 'Digital (Unid. vs Forn.)', uVal: chMetaSum['Digital'] || 0, eqVal: teamDigA },
-                    { lbl: 'Líderes (Meta Líderes)', uVal: regMetaSum, eqVal: Math.round(ldrSumA) }
+                    { lbl: `Lojas (${isFcLayer ? 'FC' : 'Meta'} Unid. vs Equipe)`, uVal: activeChMap['Lojas'] || 0, eqVal: teamLojasA },
+                    { lbl: `PaP (${isFcLayer ? 'FC' : 'Meta'} Unid. vs Equipe)`, uVal: activeChMap['PaP Próprio'] || 0, eqVal: teamPapA },
+                    { lbl: `AA (${isFcLayer ? 'FC' : 'Meta'} Unid. vs Parceiros)`, uVal: activeChMap['AA'] || 0, eqVal: teamAaA },
+                    { lbl: `Digital (${isFcLayer ? 'FC' : 'Meta'} Unid. vs Forn.)`, uVal: activeChMap['Digital'] || 0, eqVal: teamDigA },
+                    { lbl: `Líderes (${isFcLayer ? 'FC' : 'Meta'} vs Líderes)`, uVal: activeRegTot, eqVal: Math.round(ldrSumA) }
                 ];
                 gapStrip.innerHTML = itemsGap.map(g => {
                     const diff = g.uVal - g.eqVal;
@@ -16562,19 +16802,19 @@ gap: 0.75rem;
         const tblWrap = document.getElementById('p13-units-channels-table');
         if (tblWrap) {
             const activeColLbl = metasMatrixLayer === 'fc' ? 'FC Unidade' : 'Meta Unidade';
-            const pairedColLbl = metasMatrixLayer === 'fc' ? 'Meta Ref.' : 'FC (Auto/Ed.)';
+            const pairedColLbl = metasMatrixLayer === 'fc' ? 'Meta Ref.' : 'FC Atual';
             let h = `<table class="tbl-metas-matrix"><thead><tr>
                 <th class="left grp-sep" style="min-width:125px;">Unidade (${reg})</th>
                 <th class="grp-sep">${activeColLbl}</th>
                 <th class="grp-sep">${pairedColLbl}</th>`;
             chList.forEach((c, idx) => { h += `<th class="${idx === chList.length - 1 ? 'grp-sep' : ''}">${c}</th>`; });
-            h += `<th>Soma Canais</th><th>Dif. vs Unid.</th></tr></thead><tbody>`;
+            h += `<th>Soma Canais</th><th>&Delta; FC vs. Meta</th></tr></thead><tbody>`;
 
             const totChDisp = chList.map(c => metasMatrixLayer === 'fc' ? chFcSum[c] : chMetaSum[c]);
             const totChSumAll = totChDisp.reduce((a, b) => a + b, 0);
             const totMainVal = metasMatrixLayer === 'fc' ? regFcSum : regMetaSum;
             const totPairVal = metasMatrixLayer === 'fc' ? regMetaSum : regFcSum;
-            const totDiff = totChSumAll - totMainVal;
+            const totFcVsMeta = regFcSum - regMetaSum;
 
             h += `<tr class="row-reg-static">
                 <td class="left grp-sep">REGIONAL ${reg} (ESTÁTICO)</td>
@@ -16582,7 +16822,7 @@ gap: 0.75rem;
                 <td class="grp-sep">${fmtInt(totPairVal)}</td>`;
             totChDisp.forEach((v, idx) => { h += `<td class="${idx === chList.length - 1 ? 'grp-sep' : ''}">${fmtInt(v)}</td>`; });
             h += `<td>${fmtInt(totChSumAll)}</td>
-                  <td class="${totDiff === 0 ? 'val-green' : 'val-red'}">${totDiff === 0 ? '0' : ((totDiff > 0 ? '+' : '') + fmtInt(totDiff))}</td></tr>`;
+                  <td class="${totFcVsMeta === 0 ? 'val-green' : (totFcVsMeta > 0 ? 'val-green' : 'val-red')}">${totFcVsMeta === 0 ? '0' : ((totFcVsMeta > 0 ? '+' : '') + fmtInt(totFcVsMeta))}</td></tr>`;
 
             uOrder.forEach(uKey => {
                 const uNode = getUnitTargetNode(reg, uKey, metasMatrixMetric, isNext);
@@ -16598,30 +16838,32 @@ gap: 0.75rem;
                     const cMeta = cn ? Math.round(Number((isAlt ? cn.A_Meta : cn.V_Meta) || 0)) : 0;
                     const cFc   = cn ? Math.round(Number((isAlt ? (cn.A_FC != null ? cn.A_FC : cMeta) : (cn.V_FC != null ? cn.V_FC : cMeta)) || 0)) : 0;
                     const cVal  = metasMatrixLayer === 'fc' ? cFc : cMeta;
+                    const cDeltaFc = cFc - cMeta;
                     chSum += cVal;
                     const pStr  = ((weights[ch] || 0) * 100).toFixed(1).replace('.', ',') + '%';
                     const encU  = encodeURIComponent(uKey);
                     const encC  = encodeURIComponent(ch);
                     const cFnt  = getDynamicMetaFontSize(cVal, true);
+                    const chTitle = cDeltaFc !== 0 ? `Meta: ${cMeta} | FC: ${cFc} (${cDeltaFc > 0 ? '+' : ''}${cDeltaFc})` : `Meta = FC: ${cMeta}`;
                     return `<td class="${idx === chList.length - 1 ? 'grp-sep' : ''}">
-                        <input type="number" min="0" step="1" class="meta-inp-ch" style="font-size:${cFnt};" value="${cVal}" oninput="autoFitInputFont(this)" onchange="onMetasChannelInput('${reg}', decodeURIComponent('${encU}'), decodeURIComponent('${encC}'), '${metasMatrixMetric}', this.value)">
+                        <input type="number" min="0" step="1" class="meta-inp-ch" title="${chTitle}" style="font-size:${cFnt}; ${metasMatrixLayer === 'fc' && cDeltaFc !== 0 ? 'background:#E0F2FE !important; border-color:#0284C7 !important;' : ''}" value="${cVal}" oninput="autoFitInputFont(this)" onchange="onMetasChannelInput('${reg}', decodeURIComponent('${encU}'), decodeURIComponent('${encC}'), '${metasMatrixMetric}', this.value)">
                         <span class="meta-peso-sub">${pStr}</span>
                     </td>`;
                 }).join('');
 
-                const diff = chSum - mainVal;
-                const isDiv = (diff !== 0);
+                const uFcVsMeta = uFc - uMeta;
                 const encU = encodeURIComponent(uKey);
                 const mainInpCls = metasMatrixLayer === 'fc' ? 'meta-inp-fc' : 'meta-inp-unit';
                 const uFnt = getDynamicMetaFontSize(mainVal, false);
+                const uTitle = uFcVsMeta !== 0 ? `Unidade ${uKey} — Meta: ${uMeta} | FC: ${uFc} (${uFcVsMeta > 0 ? '+' : ''}${uFcVsMeta})` : `Unidade ${uKey} — Meta = FC: ${uMeta}`;
 
                 h += `<tr>
                     <td class="left grp-sep"><b>${uKey}</b></td>
-                    <td class="grp-sep"><input type="number" min="0" step="1" class="${mainInpCls} ${isDiv ? 'is-divergent' : ''}" style="font-size:${uFnt};" value="${mainVal}" title="${isDiv ? 'Atenção: soma dos canais (' + chSum + ') difere da unidade (' + mainVal + ')' : 'Soma dos canais confere com a unidade'}" oninput="autoFitInputFont(this)" onchange="onMetasUnitTotalInput('${reg}', decodeURIComponent('${encU}'), '${metasMatrixMetric}', this.value)"></td>
+                    <td class="grp-sep"><input type="number" min="0" step="1" class="${mainInpCls}" style="font-size:${uFnt};" value="${mainVal}" title="${uTitle}" oninput="autoFitInputFont(this)" onchange="onMetasUnitTotalInput('${reg}', decodeURIComponent('${encU}'), '${metasMatrixMetric}', this.value)"></td>
                     <td class="grp-sep" style="font-weight:700; color:var(--text-muted);">${fmtInt(pairVal)}</td>
                     ${chCellsHtml}
                     <td><b>${fmtInt(chSum)}</b></td>
-                    <td class="${isDiv ? 'val-red' : 'val-green'}">${isDiv ? ((diff > 0 ? '+' : '') + fmtInt(diff)) : '0'}</td>
+                    <td class="${uFcVsMeta === 0 ? 'val-green' : (uFcVsMeta > 0 ? 'val-green' : 'val-red')}">${uFcVsMeta === 0 ? '0' : ((uFcVsMeta > 0 ? '+' : '') + fmtInt(uFcVsMeta))}</td>
                 </tr>`;
             });
 
@@ -17381,26 +17623,27 @@ gap: 0.75rem;
 
             if (applyM1Metas && STATE.metasNext && STATE.metasNext.byReg) {
                 ALL_REGIONS.forEach(reg => {
+                    reconcileAllMetasUnitsCascade(reg, true);
                     const rNext = STATE.metasNext.byReg[reg];
                     if (!rNext) return;
                     const blNextSum = Object.values(rNext.blUnits || {}).reduce((s, u) => s + (Number(u.A_Meta) || 0) + (Number(u.V_Meta) || 0) + (Number(u.A_FC) || 0) + (Number(u.V_FC) || 0), 0);
                     if (blNextSum > 0) {
                         Object.entries(rNext.blUnits || {}).forEach(([u, un]) => {
                             if (STATE.unitsHist[reg] && STATE.unitsHist[reg][u]) {
-                                const vm = Number(un.V_Meta || un.V_FC || 0);
-                                const vf = Number(un.V_FC != null && un.V_FC > 0 ? un.V_FC : vm);
-                                const am = Number(un.A_Meta || un.A_FC || 0);
-                                const af = Number(un.A_FC != null && un.A_FC > 0 ? un.A_FC : am);
+                                const vm = Number(un.V_Meta != null ? un.V_Meta : 0);
+                                const vf = Number(un.V_FC != null ? un.V_FC : vm);
+                                const am = Number(un.A_Meta != null ? un.A_Meta : 0);
+                                const af = Number(un.A_FC != null ? un.A_FC : am);
                                 STATE.unitsHist[reg][u].Geral.V_Meta = vm;
                                 STATE.unitsHist[reg][u].Geral.V_FC   = vf;
                                 STATE.unitsHist[reg][u].Geral.A_Meta = am;
                                 STATE.unitsHist[reg][u].Geral.A_FC   = af;
                                 Object.entries(un.Canais || {}).forEach(([c, cn]) => {
                                     if (!STATE.unitsHist[reg][u].Canais[c]) STATE.unitsHist[reg][u].Canais[c] = { V_Hist:[], A_Hist:[], V_Meta:0, A_Meta:0, V_FC:0, A_FC:0 };
-                                    const cvm = Number(cn.V_Meta || cn.V_FC || 0);
-                                    const cvf = Number(cn.V_FC != null && cn.V_FC > 0 ? cn.V_FC : cvm);
-                                    const cam = Number(cn.A_Meta || cn.A_FC || 0);
-                                    const caf = Number(cn.A_FC != null && cn.A_FC > 0 ? cn.A_FC : cam);
+                                    const cvm = Number(cn.V_Meta != null ? cn.V_Meta : 0);
+                                    const cvf = Number(cn.V_FC != null ? cn.V_FC : cvm);
+                                    const cam = Number(cn.A_Meta != null ? cn.A_Meta : 0);
+                                    const caf = Number(cn.A_FC != null ? cn.A_FC : cam);
                                     STATE.unitsHist[reg][u].Canais[c].V_Meta = cvm;
                                     STATE.unitsHist[reg][u].Canais[c].V_FC   = cvf;
                                     STATE.unitsHist[reg][u].Canais[c].A_Meta = cam;
@@ -17413,20 +17656,20 @@ gap: 0.75rem;
                     if (mvNextSum > 0) {
                         Object.entries(rNext.mvUnits || {}).forEach(([u, un]) => {
                             if (STATE.movelUnitsHist[reg] && STATE.movelUnitsHist[reg][u]) {
-                                const vm = Number(un.V_Meta || un.V_FC || 0);
-                                const vf = Number(un.V_FC != null && un.V_FC > 0 ? un.V_FC : vm);
-                                const am = Number(un.A_Meta || un.A_FC || 0);
-                                const af = Number(un.A_FC != null && un.A_FC > 0 ? un.A_FC : am);
+                                const vm = Number(un.V_Meta != null ? un.V_Meta : 0);
+                                const vf = Number(un.V_FC != null ? un.V_FC : vm);
+                                const am = Number(un.A_Meta != null ? un.A_Meta : 0);
+                                const af = Number(un.A_FC != null ? un.A_FC : am);
                                 STATE.movelUnitsHist[reg][u].Geral.V_Meta = vm;
                                 STATE.movelUnitsHist[reg][u].Geral.V_FC   = vf;
                                 STATE.movelUnitsHist[reg][u].Geral.A_Meta = am;
                                 STATE.movelUnitsHist[reg][u].Geral.A_FC   = af;
                                 Object.entries(un.Canais || {}).forEach(([c, cn]) => {
                                     if (!STATE.movelUnitsHist[reg][u].Canais[c]) STATE.movelUnitsHist[reg][u].Canais[c] = { V_Hist:[], A_Hist:[], V_Meta:0, A_Meta:0, V_FC:0, A_FC:0 };
-                                    const cvm = Number(cn.V_Meta || cn.V_FC || 0);
-                                    const cvf = Number(cn.V_FC != null && cn.V_FC > 0 ? cn.V_FC : cvm);
-                                    const cam = Number(cn.A_Meta || cn.A_FC || 0);
-                                    const caf = Number(cn.A_FC != null && cn.A_FC > 0 ? cn.A_FC : cam);
+                                    const cvm = Number(cn.V_Meta != null ? cn.V_Meta : 0);
+                                    const cvf = Number(cn.V_FC != null ? cn.V_FC : cvm);
+                                    const cam = Number(cn.A_Meta != null ? cn.A_Meta : 0);
+                                    const caf = Number(cn.A_FC != null ? cn.A_FC : cam);
                                     STATE.movelUnitsHist[reg][u].Canais[c].V_Meta = cvm;
                                     STATE.movelUnitsHist[reg][u].Canais[c].V_FC   = cvf;
                                     STATE.movelUnitsHist[reg][u].Canais[c].A_Meta = cam;
@@ -17487,6 +17730,7 @@ gap: 0.75rem;
                 targetYm: `${afterNext.getFullYear()}-${pad2(afterNext.getMonth() + 1)}`,
                 targetLabel: `${mNamesFull[afterNext.getMonth()]}/${String(afterNext.getFullYear()).slice(-2)}`,
                 duTotal: computeSuggestedDuForMonth(`${afterNext.getFullYear()}-${pad2(afterNext.getMonth() + 1)}`),
+                updatedAt: formatNowBrTimestamp(),
                 byReg: {}
             };
             ensureMetasNextSkeleton();
