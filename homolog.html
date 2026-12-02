@@ -3213,8 +3213,12 @@ gap: 0.75rem;
                 </div>
 
                 <div id="p10-homolog-banner" style="display:none; background:#FEF3C7; border:1.5px solid #F59E0B; border-radius:5px; padding:6px 10px; font-size:0.68rem; color:#78350F; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-                    <span><b><i class="fa-solid fa-flask"></i> MODO HOMOLOGAÇÃO ATIVO:</b> Você está testando neste arquivo/URL isolada (<code>/evo_homolog.json</code>). Os dados ao vivo da operação em <code>/evo.json</code> não são alterados até você publicar no arquivo oficial.</span>
-                    <button type="button" class="btn secondary" style="padding:3px 9px; font-size:0.66rem; background:#FDE68A; color:#78350F; border:1px solid #F59E0B;" onclick="mirrorProductionToHomolog()"><i class="fa-solid fa-clone"></i> Espelhar Dados da Produção</button>
+                    <span><b><i class="fa-solid fa-flask"></i> MODO HOMOLOGAÇÃO ATIVO:</b> Teste isolado em <code>/evo_homolog.json</code>. Ao exportar o <b>HTML Blindado</b> (ou usar os botões ao lado), suas metas e/ou fechamento sobem direto para <b>Produção (<code>/evo.json</code>)</b>.</span>
+                    <div style="display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                        <button type="button" class="btn secondary" style="padding:3px 9px; font-size:0.66rem; background:#FDE68A; color:#78350F; border:1px solid #F59E0B;" onclick="mirrorProductionToHomolog()" title="Copia Produção (/evo) para Homologação (/evo_homolog)"><i class="fa-solid fa-clone"></i> Espelhar da Produção</button>
+                        <button type="button" class="btn" style="padding:3px 9px; font-size:0.66rem; background:#059669; color:#FFFFFF;" onclick="promoteHomologToProduction('metas', false)" title="Publica Metas (Vigente + FC + M+1), Equipe, Rampagem, Vagas e Parceiros direto na Produção (/evo)"><i class="fa-solid fa-bullseye"></i> Subir Só Metas p/ Produção</button>
+                        <button type="button" class="btn primary" style="padding:3px 9px; font-size:0.66rem;" onclick="promoteHomologToProduction('full', false)" title="Publica 100% do estado validado da Homologação (Metas + Virada + Bases + Mês Fechado) direto na Produção (/evo)"><i class="fa-solid fa-rocket"></i> Subir Tudo p/ Produção</button>
+                    </div>
                 </div>
 
                 <div class="p10-quad-grid">
@@ -3376,7 +3380,8 @@ gap: 0.75rem;
                         <input type="file" id="metas-csv-file-inp" accept=".csv,.txt" style="display:none;" onchange="importMetasCsvFile(this)">
                         <button type="button" class="btn secondary" onclick="exportMetasCsvTemplate()" title="Extrai arquivo CSV padrão com todas as metas e FCs do ciclo ativo"><i class="fa-solid fa-file-arrow-down"></i> Extrair CSV</button>
                         <button type="button" class="btn secondary" onclick="document.getElementById('metas-csv-file-inp').click()" title="Importa arquivo CSV padrão preenchido"><i class="fa-solid fa-file-arrow-up"></i> Importar CSV</button>
-                        <button type="button" class="btn primary" id="btn-publish-metas" onclick="saveAndPublishAllMetas()"><i class="fa-solid fa-cloud-arrow-up"></i> Publicar Metas na Nuvem</button>
+                        <button type="button" class="btn primary" id="btn-publish-metas" onclick="saveAndPublishAllMetas()"><i class="fa-solid fa-cloud-arrow-up"></i> <span id="lbl-btn-publish-metas">Publicar Metas na Nuvem</span></button>
+                        <button type="button" class="btn" id="btn-promote-metas-prod" style="display:none; background:#059669; color:#FFFFFF;" onclick="promoteHomologToProduction('metas', false)" title="Envia todas as Metas, FC, M+1, Equipe, Rampagem, Vagas e Parceiros direto da Homologação para a Produção (/evo)"><i class="fa-solid fa-rocket"></i> Subir Metas p/ Produção (/evo)</button>
                     </div>
                 </div>
 
@@ -3573,52 +3578,54 @@ gap: 0.75rem;
                 </div>
             </div>
 
-            <!-- SUB-SEÇÃO 5: GUIA COMPLETO DE METAS, ESTRUTURA, VIRADA (DIA 02 / D-1) & FECHAMENTO M-1 -->
+            <!-- SUB-SEÇÃO 5: GUIA COMPLETO DE METAS, ESTRUTURA, HOMOLOGAÇÃO -> PRODUÇÃO, VIRADA (DIA 02 / D-1) & FECHAMENTO M-1 -->
             <div id="p13-sec-guia" style="display:none; flex-direction:column; gap:0.65rem;">
                 <div class="guide-hero" style="background: linear-gradient(135deg, #78350F 0%, #B45309 55%, #D97706 100%); border-bottom-color: #FDE047;">
                     <div>
-                        <h2><i class="fa-solid fa-bullseye"></i> Manual Executivo Oficial — Construção de Metas, Virada (Dia 02 / D-1) &amp; Fechamento M-1</h2>
-                        <p>Passo a passo completo da Regional ao Agente, regras matemáticas de rateio, impactos em cada aba do painel e ritual mensal de virada e consolidação de delay.</p>
+                        <h2><i class="fa-solid fa-bullseye"></i> Manual Executivo Oficial — Metas &amp; FC em Cascata, Auto-Save, Homologação &rarr; Produção &amp; Virada</h2>
+                        <p>Passo a passo atualizado da construção de metas/FC (Fibra e Móvel), salvamento automático, promoção segura Homologação &rarr; Produção com HTML Blindado e ritual mensal D-1.</p>
                     </div>
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                        <input type="text" id="metas-guide-search" placeholder="Filtrar tópico no guia de metas..." oninput="filterMetasGuideCards()" style="min-width:250px; padding:7px 11px; border:none; border-radius:6px; font-size:0.76rem;">
+                        <input type="text" id="metas-guide-search" placeholder="Filtrar passo a passo no guia de metas..." oninput="filterMetasGuideCards()" style="min-width:250px; padding:7px 11px; border:none; border-radius:6px; font-size:0.76rem;">
                     </div>
                 </div>
 
-                <!-- 1. ARQUITETURA HIERÁRQUICA REGIONAL <- UNIDADES -> CANAIS & FC -->
+                <!-- 1. ARQUITETURA HIERÁRQUICA EM CASCATA (META & FC) + AUTO-SAVE NA NUVEM -->
                 <div class="guide-section-card gold metas-guide-block">
-                    <div class="guide-sec-title"><i class="fa-solid fa-sitemap"></i> 1. Lógica Hierárquica das Metas &amp; Forecast (Regional &larr; Unidades &rarr; Canais)</div>
+                    <div class="guide-sec-title"><i class="fa-solid fa-sitemap"></i> 1. Passo a Passo: Hierarquia em Cascata (Meta &amp; FC) e Salvamento Automático na Nuvem</div>
                     <div class="guide-formula-box">
-                        <b>Meta Regional (Estática)</b> = &Sigma; Metas de todas as Unidades da Regional<br>
-                        <b>Peso 2M do Canal na Unidade</b> = Média 2 Últimos Meses do Canal na Unidade &divide; Média 2 Últimos Meses da Unidade<br>
-                        <b>Meta Automática do Canal na Unidade</b> = Meta da Unidade &times; Peso 2M do Canal (arredondado pelo maior resto)<br>
-                        <b>Meta Total do Canal no Consolidado / Diário</b> = &Sigma; Metas daquele Canal em todas as Unidades da Regional
+                        <b>Camada META:</b> Meta Unidade = &Sigma; Metas Canais da Unidade &nbsp;|&nbsp; Meta Regional = &Sigma; Metas Unidades (alimenta FC automaticamente)<br>
+                        <b>Camada FC (Forecast):</b> FC Unidade = &Sigma; FC Canais da Unidade &nbsp;|&nbsp; FC Regional = &Sigma; FC Unidades (preserva Meta intacta)<br>
+                        <b>Rateio Automático 2M (Unidade &rarr; Canais):</b> Valor da Unidade &times; Peso Médio dos 2 Últimos Meses Realizados (maior resto)
                     </div>
                     <div class="guide-grid-2">
                         <div class="guide-step-list">
                             <div class="guide-step-item rule">
-                                <b>Como Preencher Unidades &amp; Canais (Sub-aba 1):</b><br>
-                                &bull; <b>Passo A:</b> Selecione a <b>Regional</b> (<code>CO</code>, <code>RJ</code>, <code>RS</code> ou <code>SP</code>) e o <b>Ciclo</b>: <code>Mês Vigente</code> (para ajustes imediatos no mês em andamento) ou <code>Planejar M+1</code> (para preparar o próximo mês sem alterar o mês vigente).<br>
-                                &bull; <b>Passo B:</b> Escolha o indicador: <b>Altas Fibra (5 Canais)</b>, <b>Vendas Fibra (5 Canais)</b>, <b>Ativações Móvel (7 Canais)</b> ou <b>Vendas Móvel (7 Canais)</b>.<br>
-                                &bull; <b>Passo C:</b> Na camada <b>META (auto FC)</b>, digite o valor na coluna amarela <b>Meta Unidade</b>. Instantaneamente o sistema: <b>(1)</b> calcula e preenche os canais pelo peso médio dos 2 últimos meses realizados; <b>(2)</b> copia o mesmo valor para o <b>FC (Forecast)</b> da unidade e dos canais; <b>(3)</b> atualiza a linha azul <b>REGIONAL (ESTÁTICO)</b> no topo.
+                                <b>Passo a Passo — Preenchimento de Unidades &amp; Canais (Sub-aba 1):</b><br>
+                                &bull; <b>Passo 1:</b> Selecione a <b>Regional</b> (<code>CO</code>, <code>RJ</code>, <code>RS</code> ou <code>SP</code>) e o <b>Ciclo</b>: <code>Mês Vigente</code> (ajustes imediatos no mês ativo) ou <code>Planejar M+1</code> (planejamento antecipado do próximo mês sem afetar o mês vigente).<br>
+                                &bull; <b>Passo 2:</b> Selecione o indicador: <b>Altas Fibra (5 Canais)</b>, <b>Vendas Fibra (5 Canais)</b>, <b>Ativações Móvel (7 Canais)</b> ou <b>Vendas Móvel (7 Canais)</b>.<br>
+                                &bull; <b>Passo 3 (Pela Unidade):</b> Com <b>Camada: META (auto FC)</b> ativa, digite o total na coluna amarela <b>Meta Unidade</b>: o sistema rateia automaticamente nos canais pelo histórico 2M, replica para o <b>FC</b> e atualiza a linha <b>REGIONAL (ESTÁTICO)</b>.<br>
+                                &bull; <b>Passo 4 (Pelo Canal):</b> Se você editar diretamente qualquer <b>Canal</b> na camada <b>META</b>, o total da <b>Unidade</b> (Meta e FC) e da <b>Regional</b> recalcula e soma na hora.
                             </div>
                             <div class="guide-step-item warn">
-                                <b>Edição Direta nos Canais &amp; Soma Automática em Cascata (Auto-Save):</b><br>
-                                &bull; Todos os campos de canais são <b>editáveis</b> tanto na camada <b>META</b> quanto na camada <b>FC (Forecast)</b>.<br>
-                                &bull; Ao alterar um canal em <b>FC</b>, o <b>FC da Unidade</b> e o <b>FC da Regional</b> somam automaticamente essa diferença, mantendo a <b>Meta</b> original intacta (exibindo o ajuste em <b>&Delta; FC vs. Meta</b>). Toda alteração é <b>salva automaticamente na Nuvem</b>.
+                                <b>Passo a Passo — Ajuste de Discrepâncias na Camada FC (Forecast):</b><br>
+                                &bull; <b>Passo 1:</b> Clique no botão <b>Camada: FC (Forecast)</b>.<br>
+                                &bull; <b>Passo 2:</b> Altere o valor do <b>Canal</b> desejado (ex.: ajustar <code>AA</code> em <code>SPO</code>) ou digite um novo <b>FC Unidade</b> para ratear 2M apenas no FC.<br>
+                                &bull; <b>Soma em Cascata Imediata:</b> O <b>FC Unidade</b> soma automaticamente a diferença dos canais e o <b>FC Regional Estático</b> sobe/desce na mesma proporção, mantendo a <b>Meta</b> original 100% preservada e exibindo o desvio exato na coluna <b>&Delta; FC vs. Meta</b>.<br>
+                                &bull; <b>Onde o FC reflete:</b> Consolidado, Painel Diário (<code>Meta Dia</code>), Unidades, Painel Móvel (Consolidado, Unidades e Canais), Canais &amp; Vendedores e Meta do Líder AA. O botão <b>Igualar FC = Meta</b> desfaz ajustes de FC da visão atual quando necessário.
                             </div>
                         </div>
                         <div class="guide-step-list">
                             <div class="guide-step-item">
-                                <b>Como Usar a Camada FC (Forecast) para Corrigir Discrepâncias:</b><br>
-                                &bull; Sempre que você preenche ou altera uma <b>Meta</b>, o <b>FC</b> recebe automaticamente o mesmo valor.<br>
-                                &bull; Para ajustar o Forecast ao longo do mês sem apagar a Meta original do Planejamento, clique em <b>Camada: FC (Forecast)</b>. Qualquer edição nessa camada altera <b>somente o FC</b> (campos azuis). O botão <b>Igualar FC = Meta</b> restaura a igualdade quando desejado.<br>
-                                &bull; <b>Impacto direto:</b> No <b>Consolidado</b>, <b>Painel Diário</b> e <b>Unidades</b>, os atingimentos <code>% FC</code> e a <code>Meta Dia</code> respondem ao <b>FC</b>.
+                                <b>Auto-Save na Nuvem &amp; Blindagem Anti-Zeramento do M+1:</b><br>
+                                &bull; <b>Gravação Automática:</b> Cada campo editado em <code>Mês Vigente</code> ou <code>Planejar M+1</code> (Unidade, Canal, <code>DU M+1</code>, <code>Ratear 2M</code> ou <code>Igualar FC = Meta</code>) salva instantaneamente no navegador e publica sozinho no Firebase em ~1s (status <i>Salvando automaticamente... &rarr; Salvo na Nuvem &check;</i>), inclusive ao fechar ou trocar de aba.<br>
+                                &bull; <b>Proteção Anti-Zeramento:</b> Na renovação diária de login após as <code>00:00h</code>, se houver metas preenchidas em <code>Planejar M+1</code> localmente, o sistema impede qualquer sobrescrita por estado vazio e ressincroniza automaticamente.<br>
+                                &bull; O botão azul <b>Publicar Metas na Nuvem</b> permanece disponível para forçar uma sincronização manual imediata de todas as sub-abas de uma só vez.
                             </div>
                             <div class="guide-step-item">
-                                <b>Extração e Importação Padrão via Planilha CSV:</b><br>
-                                &bull; Clique em <b>Extrair CSV</b> para baixar a planilha modelo (compatível com Excel PT-BR) contendo Unidades, Canais, Parceiros AA e Fornecedores Digital das 4 regionais.<br>
-                                &bull; Preencha no Excel, salve como CSV e use <b>Importar CSV</b>. Caso deseje recalcular os canais pelos pesos de 2 meses sobre os totais importados das unidades, clique em <b>Ratear 2M</b> e finalize em <b>Publicar Metas na Nuvem</b>.
+                                <b>Extração e Importação em Lote via Planilha CSV:</b><br>
+                                &bull; Clique em <b>Extrair CSV</b> para baixar a planilha completa do ciclo ativo (<code>Mês Vigente</code> ou <code>Planejar M+1</code>) contendo Unidades, Canais (Fibra e Móvel), Parceiros AA e Fornecedores Digital das 4 regionais com colunas separadas de <code>Meta</code> e <code>FC</code>.<br>
+                                &bull; Após editar no Excel (mantendo formato CSV separado por ponto e vírgula), clique em <b>Importar CSV</b>: todas as somas em cascata são reconciliadas e publicadas automaticamente na Nuvem.
                             </div>
                         </div>
                     </div>
@@ -3647,71 +3654,106 @@ gap: 0.75rem;
                         <div class="guide-step-list">
                             <div class="guide-step-item warn">
                                 <b>Exceção Gerente de Canal AA (Kelvin Anzorena / Líder AA Regional):</b><br>
-                                &bull; Recebe <b>100% da Meta/FC de Altas do canal <code>AA</code></b> do Consolidado da regional (sem redutor de 85% e sem regra de vagas).<br>
+                                &bull; Recebe automaticamente <b>100% do FC (ou Meta) de Altas do canal <code>AA</code></b> do Consolidado da regional (sem redutor de 85% e sem regra de vagas), com Meta de Ativações Móvel igual a 20% das Altas.<br>
                                 &bull; <b>Realizado do Líder AA:</b> Altas Fibra vêm do consolidado instalado de <code>AA</code>; Ativações Móvel e Portabilidades somam os analistas de <b>Bko</b> ativos no canal <code>AA</code>.
                             </div>
                             <div class="guide-step-item">
                                 <b>Parceiros AA, Fornecedores Digital, Inside Sales &amp; Analistas Bko:</b><br>
-                                &bull; <b>Parceiros AA &amp; Digital (Sub-aba 3):</b> Metas e FCs editáveis por regional, com inclusão/exclusão e De-Para pela Razão Social do BI (ex.: <code>MUNDIALE</code>, <code>JOY TELECOM</code>, <code>VTE TELECOM</code>, <code>STOCHOS</code>).<br>
-                                &bull; <b>Inside Sales:</b> Sem meta individual obrigatória por enquanto, mas <b>contabilizados com realizados e histórico completo (Fibra + Rede Neutra e Móvel) em todas as regionais onde atuarem</b>.<br>
-                                &bull; <b>Analistas Bko:</b> O <b>1º Indicador</b> apura exclusivamente propostas e altas vinculadas ao canal <b>AA</b> (<code>Vendas Porta à Porta Terceiros</code>) contra a meta individual de eficiência; o <b>2º Indicador</b> já está pronto para ativação quando desejado.
+                                &bull; <b>Parceiros AA &amp; Digital (Sub-aba 3):</b> Ambos contam com campos separados de <b>Meta</b> (<code>M. Vnd</code> / <code>M. Alt</code>) e <b>FC</b> (<code>FC Vnd</code> / <code>FC Alt</code>) por regional, além de De-Para automático pela Razão Social do BI.<br>
+                                &bull; <b>Inside Sales:</b> Sem meta individual obrigatória por enquanto, mas contabilizados com realizados e histórico completo (Fibra + RN e Móvel) em todas as regionais onde atuarem.<br>
+                                &bull; <b>Analistas Bko:</b> O <b>1º Indicador</b> apura propostas e altas exclusivas do canal <b>AA</b> contra a meta individual de eficiência; o <b>2º Indicador</b> opcional soma de forma ponderada quando ativado.
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 3. CRONOGRAMA D-1: VIRADA NO DIA 02, DELAY RETROATIVO & AUDITORIA M-1 -->
-                <div class="guide-section-card green metas-guide-block">
-                    <div class="guide-sec-title"><i class="fa-solid fa-calendar-check"></i> 3. Ritual Mensal Completo — Operação D-1, Virada Todo Dia 02, Delay &amp; Auditoria do Mês Fechado</div>
+                <!-- 3. PASSO A PASSO OFICIAL: HOMOLOGAÇÃO -> PRODUÇÃO & HTML BLINDADO -->
+                <div class="guide-section-card metas-guide-block" style="border-top-color:#059669;">
+                    <div class="guide-sec-title"><i class="fa-solid fa-file-shield" style="color:#059669;"></i> 3. Passo a Passo Oficial: Testar em Homologação (<code>/evo_homolog</code>) e Subir para Produção (<code>/evo</code>)</div>
                     <div class="guide-grid-2">
                         <div class="guide-step-list">
                             <div class="guide-step-item rule">
-                                <b>1º Momento — Dia 01 do Mês (Ex.: 01/12/2026): Visão Preliminar de Fechamento (D-1)</b><br>
-                                &bull; Como trabalhamos sempre em <b>D-1</b> (Vendas, Instalações e Ativações), no dia <code>01/12</code> você <b>NÃO executa a virada de mês</b>: basta colar normalmente a produção realizada até <code>30/11</code>. O painel permanece em <code>Novembro/26</code> com <b>DU Cheio (Fator 1,00x)</b>, entregando a visão preliminar de fechamento.<br>
-                                &bull; Caso queira adiantar o planejamento, você já pode alimentar <b>Planejar M+1</b> sem impactar o mês vigente.
+                                <b>Passo 1 &amp; Passo 2 — Espelhar e Validar Tudo em Homologação:</b><br>
+                                &bull; <b>Como abrir Homologação:</b> Acesse a URL ou arquivo com <code>homolog</code> no nome ou adicione <code>?env=homolog</code> ao final do link (a tarja laranja superior confirma que a Produção <code>/evo</code> está protegida).<br>
+                                &bull; <b>Passo 1 (Opcional):</b> Na aba <b>Atualizar Dados</b>, clique em <b>"Espelhar da Produção"</b> para puxar a fotografia atual de Produção para dentro de <code>/evo_homolog</code>.<br>
+                                &bull; <b>Passo 2:</b> Faça todos os cadastros, ajustes de <b>Metas / FC / M+1</b>, teste a <b>Virada de Mês</b> e processe os 4 quadrantes normalmente em Homologação.
                             </div>
                             <div class="guide-step-item warn">
-                                <b>2º Momento — Todo Dia 02 (Ex.: 02/12/2026): Publicação das Metas &amp; Virada Dinâmica em Nuvem</b><br>
-                                &bull; <b>Passo 1:</b> No dia <code>02</code>, na aba <b>Metas</b> (modo <code>Planejar M+1</code>), conclua os ajustes das metas das 4 regionais e clique em <b>"Publicar Metas na Nuvem"</b>.<br>
-                                &bull; <b>Passo 2:</b> Vá na aba <b>Atualizar Dados</b> e clique em <b>"Fechar Mês (Virada)"</b>. Confirme o novo mês (ex.: <code>Dezembro/26</code>), data inicial (<code>01/12/2026</code>), <code>DU Total</code> e mantenha marcada <b>"Promover Metas planejadas em M+1"</b>.<br>
-                                &bull; <b>O que acontece na hora:</b> Todos os dispositivos abertos e a Nuvem mudam para <b>Dezembro/26</b>; Novembro passa a ser a coluna <b>Nov (M-1)</b>; e uma fotografia integral de Novembro (com metas, vagas e rampagem daquele mês) é salva na nuvem com status <b>M-1 ABERTO p/ Delay</b>.<br>
-                                &bull; <b>Passo 3:</b> Em seguida, cole nos 4 quadrantes os dados extraídos de <b><code>01/11 até 01/12</code></b> e clique em <b>Processar &amp; Publicar na Nuvem</b>.
+                                <b>Passo 3 (Via HTML Blindado) — Promoção Automática p/ Produção:</b><br>
+                                &bull; Ao clicar em <b>HTML Blindado</b> estando em Homologação, o painel abre o <b>Seletor Inteligente de Publicação</b> com 3 opções:<br>
+                                &nbsp;&nbsp;<b>1. Subir Metas &amp; Estrutura p/ Produção (<code>/evo</code>) + Baixar HTML Blindado:</b> Grava na hora todas as Metas, FC, M+1, Equipe, Rampagem, Vagas e Parceiros direto no banco de Produção (preservando as vendas/bases lá existentes e criando backup prévio em <code>/evo_backups</code>) e baixa o <code>index.html</code>.<br>
+                                &nbsp;&nbsp;<b>2. Subir Homologação COMPLETA p/ Produção (<code>/evo</code>) + Baixar HTML Blindado:</b> Promove 100% do ambiente validado (Metas + Virada de Mês já feita + Bases dos 4 quadrantes + Mês Fechado) direto para Produção e baixa o <code>index.html</code>.<br>
+                                &nbsp;&nbsp;<b>3. Apenas Baixar HTML Blindado:</b> Baixa o <code>index.html</code> enxuto sem gravar agora no banco.
+                            </div>
+                        </div>
+                        <div class="guide-step-list">
+                            <div class="guide-step-item">
+                                <b>Como Funciona a Dupla Proteção do Pacote Carimbado no HTML Blindado:</b><br>
+                                &bull; O <b>HTML Blindado</b> continua sem nenhum dado bruto de clientes/propostas (&lt; 1,2 MB), mas agora leva embutido um <b>Pacote Carimbado de Metas &amp; Estrutura</b> (<code>metasEpochMs</code>):<br>
+                                &nbsp;&nbsp;&ndash; Se a Produção estiver na <b>mesma competência</b> e com metas antigas ou zeradas, ao abrir o novo <code>index.html</code> em Produção ele aplica as metas embutidas automaticamente e sincroniza no Firebase.<br>
+                                &nbsp;&nbsp;&ndash; Se a Homologação <b>já tiver virado de mês</b> (ex.: Dezembro) e a Produção ainda estiver no mês anterior (ex.: Novembro), o pacote carrega automaticamente todas as metas do novo mês dentro do <b>Planejar M+1</b> da Produção, prontas para quando você clicar em <i>Fechar Mês</i>.<br>
+                                &nbsp;&nbsp;&ndash; <b>Edições futuras protegidas:</b> Qualquer alteração de meta feita depois diretamente em Produção gera um carimbo mais novo na nuvem, garantindo que o pacote do HTML nunca sobrescreva ajustes posteriores.
+                            </div>
+                            <div class="guide-step-item">
+                                <b>Atalho Diário (Sem Precisar Gerar ou Subir Novo HTML):</b><br>
+                                &bull; Se o código do site já está publicado e você só usou a Homologação para simular e aprovar novas metas ou fechamento, nem precisa baixar HTML: basta clicar no botão verde <b>"Subir Metas p/ Produção (/evo)"</b> (no topo da aba <b>Metas</b>) ou em <b>"Subir Tudo p/ Produção"</b> (na aba <b>Atualizar Dados</b>). Todos os usuários em Produção recebem a atualização em tempo real.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. CRONOGRAMA D-1: VIRADA NO DIA 02, METAS PÓS-VIRADA, DELAY RETROATIVO & AUDITORIA M-1 -->
+                <div class="guide-section-card green metas-guide-block">
+                    <div class="guide-sec-title"><i class="fa-solid fa-calendar-check"></i> 4. Ritual Mensal Completo — Operação D-1, Virada Todo Dia 02, Metas Pós-Virada &amp; Delay M-1</div>
+                    <div class="guide-grid-2">
+                        <div class="guide-step-list">
+                            <div class="guide-step-item rule">
+                                <b>1º Momento — Dia 01 do Mês (Ex.: 01/12): Visão Preliminar de Fechamento (D-1)</b><br>
+                                &bull; Como operamos em <b>D-1</b>, no dia <code>01/12</code> você <b>NÃO vira o mês</b>: cole normalmente a base até <code>30/11</code> para exibir o fechamento preliminar de Novembro com <b>DU Cheio (Fator 1,00x)</b>.<br>
+                                &bull; Enquanto isso, adiante as metas já desdobradas do novo mês em <b>Planejar M+1</b> (elas salvam automaticamente sem alterar o mês vigente).
+                            </div>
+                            <div class="guide-step-item warn">
+                                <b>2º Momento — Todo Dia 02 (Ex.: 02/12): Virada de Mês &amp; Metas Parciais / Pós-Virada</b><br>
+                                &bull; <b>Passo 1:</b> Confira as metas prontas em <code>Planejar M+1</code>.<br>
+                                &bull; <b>Passo 2:</b> Na aba <b>Atualizar Dados</b>, clique em <b>"Fechar Mês (Virada)"</b> mantendo marcada <b>"Promover Metas planejadas em M+1"</b>.<br>
+                                &bull; <b>E se alguma meta (ex.: Móvel) ainda não estiver desdobrada na hora da virada?</b> Pode virar o mês normalmente! Após a virada, todas as metas e FCs do novo mês ficam <b>100% abertas para edição</b> na aba <b>Metas &rarr; Mês Vigente</b> (sem afetar o histórico fechado de M-1).<br>
+                                &bull; <b>Passo 3:</b> Cole nos 4 quadrantes o período contínuo de <b><code>01 do M-1 até 01 do mês atual</code></b> e clique em <b>Processar &amp; Publicar na Nuvem</b>.
                             </div>
                         </div>
                         <div class="guide-step-list">
                             <div class="guide-step-item">
                                 <b>3º Momento — Dias 02, 03 e 04: Consolidação Automática do Delay (Carga Contínua)</b><br>
-                                &bull; Enquanto subirem altas, ativações e portabilidades retroativas do mês anterior, extraia do BI o intervalo contínuo de <b><code>01 do mês anterior até ontem</code></b> (ex.: <code>01/11 a 02/12</code>, <code>01/11 a 03/12</code>) e cole normalmente nos 4 quadrantes.<br>
-                                &bull; Enquanto o M-1 estiver <b>Aberto p/ Delay</b>, o painel separa tudo pela data: alimenta o mês vigente ao vivo (<code>01/12+</code>) e recalcula simultaneamente <b>a coluna M-1 visível no mês vigente</b> e <b>o snapshot fechado de M-1</b> (RKs, Painel Diário dia a dia e Portabilidades soberanas do DMV, preservando Jan–Out intactos).
+                                &bull; Enquanto subirem altas, ativações e portabilidades retroativas de M-1, extraia do BI o intervalo de <b><code>01 do mês anterior até ontem</code></b> e cole nos 4 quadrantes.<br>
+                                &bull; Enquanto o M-1 estiver <b>Aberto p/ Delay</b>, o painel separa tudo pela data: atualiza o mês vigente ao vivo e recalcula simultaneamente <b>a coluna M-1</b> e <b>o snapshot fechado de M-1</b> (RKs, Diário e Portabilidades DMV).
                             </div>
                             <div class="guide-step-item">
-                                <b>4º Momento — Visualizar Mês Fechado, Gerar PNGs dos RKs &amp; Travar Fechamento:</b><br>
-                                &bull; <b>Para rever o fechamento completo de M-1:</b> Na aba <b>Atualizar Dados</b> (protegida por senha), selecione o mês desejado em <i>Mês Fechado p/ Consulta</i> e clique em <b>"Abrir Visão do Mês Fechado (Sessão Local)"</b>. Somente a sua tela carregará o mês fechado (Consolidado, Diário, Produtividade e RKs fechados), com o botão <b>"Baixar Imagem Oficial (PNG HD)"</b> no topo. Clique em <b>Voltar ao Mês Vigente</b> para sair.<br>
-                                &bull; <b>Para encerrar o delay (~Dia 04/05):</b> Clique em <b>"Travar Fechamento M-1"</b>. O fechamento fica blindado e, nos dias seguintes, basta extrair do BI somente a partir do dia <code>01</code> do mês vigente (fluxo idêntico na virada <b>Dez/2026 &rarr; Jan/2027</b>).
+                                <b>4º Momento — Consultar Mês Fechado, Baixar PNGs Oficiais &amp; Travar M-1:</b><br>
+                                &bull; Na aba <b>Atualizar Dados</b>, escolha o mês em <i>Mês Fechado p/ Consulta</i> e clique em <b>"Abrir Visão do Mês Fechado (Sessão Local)"</b> para auditar todas as abas e usar o botão <b>"Baixar Imagem Oficial (PNG HD)"</b> nos RKs.<br>
+                                &bull; Encerrado o delay (~Dia 04/05), clique em <b>"Travar Fechamento M-1"</b> e passe a extrair do BI apenas a partir do dia <code>01</code> do mês vigente.
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 4. MATRIZ DE IMPACTO: ONDE CADA AÇÃO REFLETE NO PAINEL -->
+                <!-- 5. MATRIZ DE IMPACTO: ONDE CADA AÇÃO REFLETE NO PAINEL -->
                 <div class="guide-section-card coral metas-guide-block">
-                    <div class="guide-sec-title"><i class="fa-solid fa-bolt"></i> 4. Mapa Rápido de Impacto — Onde Cada Ação Reflete no Dashboard</div>
+                    <div class="guide-sec-title"><i class="fa-solid fa-bolt"></i> 5. Mapa Rápido de Impacto — Onde Cada Ação Reflete no Dashboard</div>
                     <div class="table-wrap">
                         <table class="guide-tbl">
                             <thead>
                                 <tr>
                                     <th class="left">Ação na Aba Metas / Atualizar Dados</th>
-                                    <th class="left">Cálculo Automático Disparado</th>
+                                    <th class="left">Cálculo &amp; Sincronização Disparados</th>
                                     <th class="left">Abas Impactadas Imediatamente</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr><td class="left"><b>Editar Meta da Unidade (Fibra ou Móvel)</b></td><td class="left">Rateia canais pelos 2 últimos meses + preenche FC + soma Regional</td><td class="left">Consolidado, Diário, Unidades e Painel Móvel (ou reserva em M+1)</td></tr>
-                                <tr><td class="left"><b>Editar Camada FC (Forecast)</b></td><td class="left">Ajusta somente o FC mantendo a Meta original intacta</td><td class="left">KPIs de % FC, Meta Dia no Painel Diário e Matriz Executiva</td></tr>
+                                <tr><td class="left"><b>Editar Meta Unidade ou Canal (Camada META)</b></td><td class="left">Rateia 2M (se Unidade) ou soma Unidade/Regional (se Canal) + iguala FC + Auto-Save</td><td class="left">Consolidado, Diário, Unidades, Canais &amp; Vendedores e Painel Móvel (ou reserva em M+1)</td></tr>
+                                <tr><td class="left"><b>Editar FC Unidade ou Canal (Camada FC)</b></td><td class="left">Soma em cascata Canal &rarr; FC Unidade &rarr; FC Regional mantendo Meta intacta + Auto-Save</td><td class="left">KPIs de FC / % FC, Meta Dia (Diário), Matrizes Fibra e Móvel e Meta Líder AA</td></tr>
+                                <tr><td class="left"><b>Subir Metas p/ Produção (<code>/evo</code>) / HTML Blindado</b></td><td class="left">Cria backup em <code>/evo_backups</code>, promove Metas/FC/M+1/Estrutura p/ Produção + Pacote Carimbado</td><td class="left">Ambiente Oficial de Produção (<code>/evo</code>) atualizado em tempo real para todos os usuários</td></tr>
                                 <tr><td class="left"><b>Alterar Régua de Rampagem ou DU Total</b></td><td class="left">Recalcula Meta de Vendas e Altas de todos os Agentes (Lojas/PaP) e Líderes</td><td class="left">Canais &amp; Vendedores, Prod. Consolidada/Diária, RK Agentes, RK Líderes e Simulador</td></tr>
                                 <tr><td class="left"><b>Inserir / Inativar Agente ou Alterar Vagas do Líder</b></td><td class="left">Atualiza ocupadas vs. livres (85% equipe + 2,5 altas / 1 ativ. por vaga)</td><td class="left">Canais &amp; Vendedores, Painel Móvel, RK Agentes, RK Líderes e Simulador</td></tr>
-                                <tr><td class="left"><b>Editar Parceiros AA / Fornecedores Digital</b></td><td class="left">Atualiza De-Para BI, Meta/FC regional e Móvel automático (AA = 20% Altas)</td><td class="left">Canais &amp; Vendedores (AA / Digital), Painel Móvel e Meta Kelvin (AA)</td></tr>
-                                <tr><td class="left"><b>Configurar Indicadores Bko (1º AA + 2º Ind.)</b></td><td class="left">Filtra propostas/altas exclusivas do canal AA e calcula score ponderado</td><td class="left">RK Bko (Aba 8) e realizado Móvel/Portab. do Líder AA</td></tr>
+                                <tr><td class="left"><b>Editar Parceiros AA / Fornecedores Digital (Meta &amp; FC)</b></td><td class="left">Atualiza De-Para BI, Meta/FC regional separada e Móvel automático (AA = 20% Altas)</td><td class="left">Canais &amp; Vendedores (AA / Digital), Comparativo da Aba Metas e Painel Móvel</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -3725,41 +3767,54 @@ gap: 0.75rem;
     <section class="panel" id="p11">
         <div class="guide-hero">
             <div>
-                <h2><i class="fa-solid fa-book-open"></i> Guia Operacional Diário, Rankings &amp; Glossário Oficial EVO</h2>
-                <p>Manual para operação diária dos 4 quadrantes em nuvem, regras dos rankings/premiações e glossário oficial de siglas e indicadores.</p>
+                <h2><i class="fa-solid fa-book-open"></i> Guia Operacional Diário, Publicação Homologação &rarr; Produção, Rankings &amp; Glossário EVO</h2>
+                <p>Passo a passo para operação diária dos 4 quadrantes em nuvem, promoção segura Homologação &rarr; Produção, regras dos RKs e glossário oficial.</p>
             </div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <input type="text" id="guide-search-input" placeholder="Buscar indicador, gatilho ou rotina..." oninput="filterGuideCards()" style="min-width:250px; padding:7px 11px; border:none; border-radius:6px; font-size:0.78rem;">
+                <input type="text" id="guide-search-input" placeholder="Buscar indicador, passo a passo ou regra..." oninput="filterGuideCards()" style="min-width:250px; padding:7px 11px; border:none; border-radius:6px; font-size:0.78rem;">
             </div>
         </div>
 
         <div class="guide-nav-bar sticky-subbar" id="p11-sticky-bar">
             <span style="font-size:0.71rem; font-weight:700; color:var(--evo-navy); margin-right:4px;"><i class="fa-solid fa-compass"></i> Acesso Rápido:</span>
             <button class="pill-btn active" onclick="filterGuideSection('ALL', this)">Tudo</button>
-            <button class="pill-btn" onclick="filterGuideSection('operacao', this)"><i class="fa-solid fa-cloud-arrow-up"></i> 1. Rotina Diária (4 Quadrantes &amp; Nuvem)</button>
+            <button class="pill-btn" onclick="filterGuideSection('operacao', this)"><i class="fa-solid fa-cloud-arrow-up"></i> 1. Rotina Diária, Metas &amp; Homologação &rarr; Produção</button>
             <button class="pill-btn" onclick="filterGuideSection('rankings', this)"><i class="fa-solid fa-medal"></i> 2. RKs, Gatilhos &amp; Premiações</button>
             <button class="pill-btn" onclick="filterGuideSection('glossario', this)"><i class="fa-solid fa-spell-check"></i> 3. Glossário &amp; Mapa das Abas</button>
         </div>
 
         <div class="guide-section-card cyan guide-block" data-sec="operacao">
-            <div class="guide-sec-title"><i class="fa-solid fa-cloud-arrow-up"></i> 1. Rotina Operacional Diária — Alimentação dos 4 Quadrantes em Nuvem (D-1)</div>
+            <div class="guide-sec-title"><i class="fa-solid fa-cloud-arrow-up"></i> 1. Rotina Operacional Diária (D-1), Metas em Cascata &amp; Publicação Homologação &rarr; Produção</div>
             <div class="guide-grid-2">
                 <div class="guide-step-list">
                     <div class="guide-step-item">
-                        <b>1. Carga Diária nos 4 Quadrantes (Aba Atualizar Dados):</b><br>
-                        &bull; Acesse a aba <b>Atualizar Dados</b> (senha oculta de gestão) e cole os relatórios extraídos do BI:<br>
+                        <b>Passo a Passo — Carga Diária nos 4 Quadrantes (Aba Atualizar Dados):</b><br>
+                        &bull; Acesse a aba <b>Atualizar Dados</b> (senha de gestão) e cole os relatórios extraídos do BI:<br>
                         &nbsp;&nbsp;&ndash; <b>1º Quadrante (BI COM 1001 — BD_Geral):</b> Vendas e Altas de Banda Larga Fixa.<br>
                         &nbsp;&nbsp;&ndash; <b>2º Quadrante (BI OP 1002 — Churn):</b> Baixas com projeção por Unidade/Regional.<br>
                         &nbsp;&nbsp;&ndash; <b>3º Quadrante (BI COM 1007 — Produtos &amp; Móvel):</b> Portfólio de Produtos + Vendas e Ativações Móvel.<br>
                         &nbsp;&nbsp;&ndash; <b>4º Quadrante (DMV - Móvel):</b> Base soberana de Portabilidades (concluídas e em andamento) + Mix/Ticket de pacotes.<br>
-                        &bull; Clique em <b>"Processar &amp; Publicar na Nuvem"</b>: o Firebase atualiza instantaneamente todas as telas conectadas.
+                        &bull; Clique em <b>"Processar &amp; Publicar na Nuvem"</b>: o Firebase atualiza instantaneamente todas as telas conectadas (com ponto de restauração prévio no botão <b>Voltar Última Atualização Total</b>).
+                    </div>
+                    <div class="guide-step-item rule">
+                        <b>Passo a Passo — Gestão de Metas &amp; FC (Auto-Save em Cascata):</b><br>
+                        &bull; Na aba <b>Metas</b>, edite por <b>Unidade</b> (rateio automático 2M nos canais) ou diretamente por <b>Canal</b> (soma automática em cascata para a Unidade e para a Regional, tanto em <b>META</b> quanto em <b>FC</b>, para Fibra e Móvel).<br>
+                        &bull; Toda alteração em <code>Mês Vigente</code> ou <code>Planejar M+1</code> possui <b>salvamento automático na nuvem</b>. Mesmo após virar o mês no dia 02, qualquer meta já preenchida ou que ainda estava zerada (ex.: Móvel) permanece 100% editável em <code>Mês Vigente</code>.
                     </div>
                 </div>
                 <div class="guide-step-list">
                     <div class="guide-step-item warn">
-                        <b>2. Sessão Corporativa Diária &amp; Virada Todo Dia 02 (Regra D-1):</b><br>
-                        &bull; <b>Login Google até 23:59:59:</b> Todo colaborador autentica com sua conta Google corporativa ao iniciar o dia e permanece conectado até às <code>23:59:59</code> (renovando após as <code>00:00h</code>).<br>
-                        &bull; <b>Operação D-1 no Dia 01 e Virada no Dia 02:</b> No dia <code>01</code> de cada mês o painel permanece no mês que se encerrou exibindo a produção D-1 até o último dia do mês. A publicação das metas ajustadas e a <b>Virada de Mês</b> ocorrem sempre no <b>dia 02</b> (manual completo de metas e virada disponível dentro da aba restrita <b>Metas &rarr; 5. Guia de Metas &amp; Virada</b>).
+                        <b>Passo a Passo — Homologação (<code>/evo_homolog</code>) &rarr; Produção (<code>/evo</code>) &amp; HTML Blindado:</b><br>
+                        &bull; <b>1. Testar Isolado:</b> No ambiente de Homologação (tarja laranja), use <b>Espelhar da Produção</b>, valide metas, FC, virada de mês e cargas sem afetar o painel oficial.<br>
+                        &bull; <b>2. Subir p/ Produção com 1 Clique ou HTML Blindado:</b> Ao clicar em <b>HTML Blindado</b> na Homologação, escolha entre:<br>
+                        &nbsp;&nbsp;&ndash; <b>Opção 1 (Só Metas &amp; Estrutura):</b> Promove todas as Metas, FC, M+1, Equipe, Rampagem, Vagas e Parceiros direto para <code>/evo</code> e baixa o <code>index.html</code>.<br>
+                        &nbsp;&nbsp;&ndash; <b>Opção 2 (Homologação Completa):</b> Promove Metas + Virada + Bases BI + Mês Fechado direto para <code>/evo</code> e baixa o <code>index.html</code>.<br>
+                        &bull; Além disso, o <code>index.html</code> Blindado carrega um <b>Pacote Carimbado de Metas</b> (~105 KB, zero dados brutos de clientes) que garante a subida automática das metas ao abrir em Produção, ou use a qualquer momento o botão verde <b>Subir Metas p/ Produção (/evo)</b> na aba Metas.
+                    </div>
+                    <div class="guide-step-item">
+                        <b>Sessão Corporativa Diária &amp; Virada Todo Dia 02 (Regra D-1):</b><br>
+                        &bull; <b>Login Google até 23:59:59:</b> Sessão válida até o fim do dia corrente (renovando após as <code>00:00h</code>).<br>
+                        &bull; <b>Dia 01 vs. Dia 02:</b> No dia <code>01</code> o painel exibe o fechamento preliminar D-1 do mês encerrado; no <b>dia 02</b> executa-se <b>Fechar Mês (Virada)</b> e consolida-se o delay retroativo até travar o M-1.
                     </div>
                 </div>
             </div>
@@ -3814,9 +3869,9 @@ gap: 0.75rem;
                     Estimativa de fechamento mantendo o ritmo atual: <code>Realizado &times; Fator DU</code>.
                 </div>
                 <div class="guide-glossary-item">
-                    <div class="guide-glossary-term"><span>Meta vs. FC (Forecast)</span><span class="badge badge-cyan">Orçamento</span></div>
-                    <b>Meta:</b> Objetivo original definido na abertura do mês.<br>
-                    <b>FC:</b> Forecast ativo para acompanhamento diário e atingimento (<code>% FC</code>).
+                    <div class="guide-glossary-term"><span>Meta vs. FC (Cascata Fibra &amp; Móvel)</span><span class="badge badge-cyan">Orçamento</span></div>
+                    <b>Meta:</b> Objetivo original de abertura (Unidade = &Sigma; Canais; Regional = &Sigma; Unidades).<br>
+                    <b>FC (Forecast):</b> Meta ajustada ativa para <code>% FC</code> e <code>Meta Dia</code> em Fibra e Móvel, com soma automática em cascata ao editar qualquer canal.
                 </div>
                 <div class="guide-glossary-item">
                     <div class="guide-glossary-term"><span>Eficiência Operacional</span><span class="badge badge-good">Conversão</span></div>
@@ -3824,13 +3879,13 @@ gap: 0.75rem;
                     <b>Régua:</b> &lt;85% Vermelho | 85%–89,9% Amarelo | &ge;90% Verde.
                 </div>
                 <div class="guide-glossary-item">
-                    <div class="guide-glossary-term"><span>M-1 (Comparativo Mês Anterior)</span><span class="badge badge-cyan">Histórico</span></div>
-                    Evolução da <b>Projeção atual</b> frente ao <b>Realizado fechado do mês anterior</b>: compara Volume vs. Volume no modo <b>Volume Total</b> e Média/DU vs. Média/DU no modo <b>Média / DU</b>.
+                    <div class="guide-glossary-term"><span>M-1 (Volume Total vs. Média / DU)</span><span class="badge badge-cyan">Histórico</span></div>
+                    Evolução da <b>Projeção atual</b> frente ao <b>Realizado fechado do mês anterior</b>: compara Volume vs. Volume no modo <b>Volume Total</b> e Média/DU vs. Média/DU (<code>Proj./DU &divide; M-1/DU</code>) no modo <b>Média / DU</b>.
                 </div>
                 <div class="guide-glossary-item">
-                    <div class="guide-glossary-term"><span>Canais Presenciais vs. Remotos</span><span class="badge badge-cyan">Estrutura</span></div>
-                    <b>Presenciais:</b> <code>Lojas</code> (Unidades/AR), <code>PaP</code> (Próprio) e <code>AA</code> (Terceiros).<br>
-                    <b>Remotos:</b> <code>Inside Sales</code> e <code>Digital</code>.
+                    <div class="guide-glossary-term"><span>HTML Blindado &amp; Homologação</span><span class="badge badge-good">Deploy Seguro</span></div>
+                    <b>Homologação (<code>/evo_homolog</code>):</b> Ambiente isolado de testes.<br>
+                    <b>HTML Blindado:</b> Exporta <code>index.html</code> sem bases brutas de clientes, promovendo Metas/Fechamento direto para <b>Produção (<code>/evo</code>)</b> + Pacote Carimbado de Metas embutido.
                 </div>
                 <div class="guide-glossary-item">
                     <div class="guide-glossary-term"><span>Meta Dia &amp; Sábado (Painel Diário)</span><span class="badge badge-cyan">Ritmo</span></div>
@@ -3923,6 +3978,34 @@ gap: 0.75rem;
             <button type="button" class="btn secondary" onclick="closeRolloverModal()">Cancelar</button>
             <button type="button" class="btn" id="btn-confirm-rollover" style="background:var(--gold); color:#FFFFFF;" onclick="confirmVirarMesAutomatico()"><i class="fa-solid fa-rocket"></i> Confirmar Virada &amp; Publicar</button>
         </div>
+    </div>
+</div>
+
+<!-- MODAL INTELIGENTE DE EXPORTAÇÃO HTML BLINDADO EM HOMOLOGAÇÃO (PROMOÇÃO P/ PRODUÇÃO) -->
+<div id="homolog-blindado-modal-backdrop" class="evo-custom-modal-backdrop" onclick="if(event.target===this) closeHomologBlindadoModal()">
+    <div class="evo-custom-modal-box" style="max-width:560px; border-top-color:#059669;" onclick="event.stopPropagation()">
+        <div class="box-header" style="border-bottom:1px solid #E2E8F0; padding-bottom:6px;">
+            <div class="box-title"><i class="fa-solid fa-file-shield" style="color:#059669;"></i> Exportar HTML Blindado &amp; Publicar em Produção</div>
+            <button type="button" class="pill-btn" onclick="closeHomologBlindadoModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div style="background:#ECFDF5; border:1px solid #A7F3D0; border-radius:6px; padding:9px 11px; font-size:0.73rem; color:#065F46; line-height:1.45;">
+            <b><i class="fa-solid fa-shield-halved"></i> Proteção Dupla Ativa:</b> O arquivo <code>index.html</code> Blindado já leva um <b>Pacote Carimbado de Metas &amp; Estrutura</b> embutido (zero dados brutos de clientes, mantendo ~1,1 MB) <b>e</b> também pode publicar agora mesmo direto no banco oficial de <b>Produção (<code>/evo</code>)</b>:
+        </div>
+        <div style="display:flex; flex-direction:column; gap:7px; margin-top:2px;">
+            <button type="button" class="btn" id="btn-hmod-metas" style="background:#059669; color:#FFFFFF; justify-content:flex-start; padding:9px 12px; font-size:0.76rem; text-align:left;" onclick="executeHomologBlindadoChoice('metas')">
+                <i class="fa-solid fa-bullseye" style="font-size:1rem; width:20px; text-align:center;"></i>
+                <span><b>1. Subir Metas &amp; Estrutura p/ Produção (/evo) + Baixar HTML Blindado</b><br><span style="font-weight:500; font-size:0.67rem; opacity:0.92;">Atualiza Metas, FC, M+1, Equipe, Rampagem, Vagas e Parceiros em Produção preservando as bases de vendas lá existentes.</span></span>
+            </button>
+            <button type="button" class="btn primary" id="btn-hmod-full" style="justify-content:flex-start; padding:9px 12px; font-size:0.76rem; text-align:left;" onclick="executeHomologBlindadoChoice('full')">
+                <i class="fa-solid fa-rocket" style="font-size:1rem; width:20px; text-align:center;"></i>
+                <span><b>2. Subir Homologação COMPLETA p/ Produção (/evo) + Baixar HTML Blindado</b><br><span style="font-weight:500; font-size:0.67rem; opacity:0.92;">Copia 100% do ambiente validado (Metas + Virada de Mês + Bases BI + Mês Fechado) para Produção com backup prévio.</span></span>
+            </button>
+            <button type="button" class="btn secondary" id="btn-hmod-local" style="justify-content:flex-start; padding:8px 12px; font-size:0.74rem; text-align:left;" onclick="executeHomologBlindadoChoice('only_html')">
+                <i class="fa-solid fa-download" style="font-size:0.95rem; width:20px; text-align:center;"></i>
+                <span><b>3. Apenas Baixar HTML Blindado (Com Pacote de Metas Embutido)</b><br><span style="font-weight:500; font-size:0.66rem; color:var(--text-muted);">Não grava em /evo agora; ao abrir o HTML em Produção, sincroniza automaticamente se as metas embutidas forem mais novas.</span></span>
+            </button>
+        </div>
+        <div id="homolog-blindado-modal-status" style="font-size:0.71rem; font-weight:700; color:var(--evo-blue); min-height:16px;"></div>
     </div>
 </div>
 
@@ -5107,6 +5190,14 @@ gap: 0.75rem;
             ensureRegionSkeletons();
             ensureChurnSkeleton();
             mergeEmbeddedHistDefaults();
+            if (INITIAL_STAMPED_METAS_BUNDLE) {
+                if (applyStampedMetasBundleToTargetState(INITIAL_STAMPED_METAS_BUNDLE, STATE, false)) {
+                    ALL_REGIONS.forEach(rg => {
+                        syncRegionChannelTotalsFromUnits(rg, false);
+                        syncRegionChannelTotalsFromUnits(rg, true);
+                    });
+                }
+            }
             repairCorruptedMovelAndPortState();
             ensureQuadUpdatesSkeleton();
             normalizeLeaderCapacityState();
@@ -5296,6 +5387,10 @@ gap: 0.75rem;
     const INITIAL_HIST_YM = JSON.parse(JSON.stringify((STATE.config && STATE.config.histYm) || ['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10']));
     const INITIAL_FERIADOS = JSON.parse(JSON.stringify((STATE.config && STATE.config.feriados) || []));
     const INITIAL_METAS_NEXT = JSON.parse(JSON.stringify(STATE.metasNext || {}));
+    const INITIAL_STAMPED_METAS_BUNDLE = (STATE.stampedMetasBundle && typeof STATE.stampedMetasBundle === 'object')
+        ? JSON.parse(JSON.stringify(STATE.stampedMetasBundle))
+        : null;
+    if (STATE.stampedMetasBundle) delete STATE.stampedMetasBundle;
     const ALL_REGIONS = ['CO', 'RJ', 'RS', 'SP'];
 
     function mergeSellerHistTreeFromInitial(targetTree, initTree) {
@@ -12808,7 +12903,7 @@ gap: 0.75rem;
     function saveMovelCatalogFromUI() {
         if (!checkAdminPass()) return;
         collectMovelCatalogFromInputs();
-        stampLastUpdate();
+        stampMetasStructureUpdate();
         saveLocalStateCache();
         renderProdutos();
         renderMovelCatalogCrud();
@@ -13383,7 +13478,7 @@ gap: 0.75rem;
         }
 
         syncAllAgentGoalsFromMatrix();
-        stampLastUpdate();
+        stampMetasStructureUpdate();
         saveLocalStateCache();
         renderAll();
         pushCloudState(false);
@@ -13395,7 +13490,7 @@ gap: 0.75rem;
         if (!checkAdminPass()) { renderAll(); return; }
         STATE.agents[idx][6] = (val || '').trim();
         syncAllAgentGoalsFromMatrix();
-        stampLastUpdate();
+        stampMetasStructureUpdate();
         saveLocalStateCache();
         renderAll();
         pushCloudState(false);
@@ -13406,7 +13501,7 @@ gap: 0.75rem;
     function updateAgentLeader(idx, val) {
         if (!checkAdminPass()) { renderAll(); return; }
         STATE.agents[idx][13] = (val || '').trim().toUpperCase();
-        stampLastUpdate();
+        stampMetasStructureUpdate();
         saveLocalStateCache();
         renderAll();
         pushCloudState(false);
@@ -13847,6 +13942,12 @@ gap: 0.75rem;
         localDirtySinceLastSync = true;
     }
 
+    function stampMetasStructureUpdate() {
+        stampLastUpdate();
+        STATE.config.metasUpdatedAt = STATE.config.lastUpdate;
+        STATE.config.metasEpochMs = Date.now();
+    }
+
     function updateAgentPort(idx, val) {
         if (!checkAdminPass()) { renderAll(); return; }
         const nVal = Math.max(0, parseInt(val, 10) || 0);
@@ -13881,7 +13982,7 @@ gap: 0.75rem;
         } else if (field === 'ativ') {
             STATE.agents[idx][10] = num;
         }
-        stampLastUpdate();
+        stampMetasStructureUpdate();
         saveLocalStateCache();
         renderAll();
         pushCloudState(false);
@@ -13920,7 +14021,7 @@ gap: 0.75rem;
                 }
             }
         }
-        stampLastUpdate();
+        stampMetasStructureUpdate();
         saveLocalStateCache(true);
         renderAll();
         if (typeof renderMetasPanel === 'function') renderMetasPanel();
@@ -13989,7 +14090,7 @@ gap: 0.75rem;
         if (document.getElementById('new-aa-mativ')) document.getElementById('new-aa-mativ').value = '';
 
         aaCrudRegion = reg;
-        stampLastUpdate();
+        stampMetasStructureUpdate();
         renderAll();
         pushCloudState(false);
         const fb = document.getElementById('import-feedback');
@@ -14006,7 +14107,7 @@ gap: 0.75rem;
                     delete STATE.config.aaMap[raz];
                 }
             }
-            stampLastUpdate();
+            stampMetasStructureUpdate();
             renderAll();
             pushCloudState(false);
         }
@@ -14050,7 +14151,7 @@ gap: 0.75rem;
         }
         document.getElementById('new-ag-nome').value = '';
         agentsCrudRegion = reg;
-        stampLastUpdate();
+        stampMetasStructureUpdate();
         renderAll();
         pushCloudState(false);
         const fb = document.getElementById('import-feedback');
@@ -14061,7 +14162,7 @@ gap: 0.75rem;
         if (!checkAdminPass()) return;
         if (confirm("Tem certeza que deseja inativar/excluir este colaborador? Ocultará seus resultados da visão individual.")) {
             STATE.agents[idx][7] = 'Inativo';
-            stampLastUpdate();
+            stampMetasStructureUpdate();
             saveLocalStateCache();
             renderAll();
             pushCloudState(false);
@@ -14856,10 +14957,525 @@ gap: 0.75rem;
         }
     }
 
-    function exportUpdatedHTML(cloudOnly = false) {
+
+    function buildCompactUnitMetasMap(regUnitsObj, chList) {
+        const out = {};
+        Object.keys(regUnitsObj || {}).forEach(uk => {
+            const uo = regUnitsObj[uk] || {};
+            const g = uo.Geral || {};
+            const cMap = uo.Canais || {};
+            const chCompact = {};
+            chList.forEach(ck => {
+                const cn = cMap[ck] || {};
+                const vm = Math.round(Number(cn.V_Meta || 0));
+                const vf = Math.round(Number(cn.V_FC != null ? cn.V_FC : vm));
+                const am = Math.round(Number(cn.A_Meta || 0));
+                const af = Math.round(Number(cn.A_FC != null ? cn.A_FC : am));
+                chCompact[ck] = [vm, vf, am, af];
+            });
+            const uvm = Math.round(Number(g.V_Meta || 0));
+            const uvf = Math.round(Number(g.V_FC != null ? g.V_FC : uvm));
+            const uam = Math.round(Number(g.A_Meta || 0));
+            const uaf = Math.round(Number(g.A_FC != null ? g.A_FC : uam));
+            out[uk] = {
+                l: uo.label || uk,
+                g: [uvm, uvf, uam, uaf],
+                c: chCompact
+            };
+        });
+        return out;
+    }
+
+    function buildStampedMetasBundleFromState(srcState) {
+        const st = srcState || STATE;
+        const cfg = (st && st.config) || {};
+        const blChs = ['Inside Sales', 'Digital', 'Lojas', 'PaP Próprio', 'AA'];
+        const mvChs = ['Inside Sales', 'Digital', 'Lojas', 'PaP Próprio', 'AA', 'Fidelização', 'Venda Direta'];
+        const blByReg = {};
+        const mvByReg = {};
+
+        ALL_REGIONS.forEach(rg => {
+            if (typeof reconcileAllMetasUnitsCascade === 'function' && st === STATE) {
+                reconcileAllMetasUnitsCascade(rg, false);
+                reconcileAllMetasUnitsCascade(rg, true);
+            }
+            const uBl = (st.unitsHist && st.unitsHist[rg]) || {};
+            const hBl = (st.historico && st.historico[rg]) || {};
+            blByReg[rg] = {
+                order: (st.unitsHist && st.unitsHist.unitOrder && st.unitsHist.unitOrder[rg]) || Object.keys(uBl),
+                metasNov: JSON.parse(JSON.stringify(hBl.metasNov || { vendas:{}, fcVendas:{}, altas:{}, fcAltas:{} })),
+                units: buildCompactUnitMetasMap(uBl, blChs)
+            };
+
+            const uMv = (st.movelUnitsHist && st.movelUnitsHist[rg]) || {};
+            const hMv = (st.movelHist && st.movelHist[rg]) || {};
+            mvByReg[rg] = {
+                order: (st.movelUnitsHist && st.movelUnitsHist.unitOrder && st.movelUnitsHist.unitOrder[rg]) || Object.keys(uMv),
+                metasVendas: JSON.parse(JSON.stringify(hMv.metasVendas || {})),
+                fcVendas: JSON.parse(JSON.stringify(hMv.fcVendas || hMv.metasVendas || {})),
+                metasAtiv: JSON.parse(JSON.stringify(hMv.metasAtiv || {})),
+                fcAtiv: JSON.parse(JSON.stringify(hMv.fcAtiv || hMv.metasAtiv || {})),
+                units: buildCompactUnitMetasMap(uMv, mvChs)
+            };
+        });
+
+        const cleanAgents = (st.agents || []).map(ag => {
+            if (!Array.isArray(ag)) return ag;
+            const copy = [...ag];
+            copy[12] = 0; // Não expõe nem sobrescreve contagem realizada de portabilidade no pacote estrutural
+            return copy;
+        });
+
+        const epochNow = Number(cfg.metasEpochMs) || parseUpdateTimestamp(cfg.metasUpdatedAt || cfg.lastUpdate || '') || Date.now();
+        const stampStr = cfg.metasUpdatedAt || cfg.lastUpdate || formatNowBrTimestamp();
+
+        return sanitizeFirebasePayload({
+            v: 1,
+            bundleEpochMs: epochNow,
+            metasUpdatedAt: stampStr,
+            mesVigente: cfg.mesVigente || 'Novembro/26',
+            dtInicial: cfg.dtInicial || '2026-11-01',
+            duTotal: Number(cfg.duTotal) || 21,
+            blByReg,
+            mvByReg,
+            metasNext: JSON.parse(JSON.stringify(st.metasNext || {})),
+            agents: cleanAgents,
+            structure: {
+                prodRules: JSON.parse(JSON.stringify(cfg.prodRules || {})),
+                leaderCapacity: JSON.parse(JSON.stringify(cfg.leaderCapacity || {})),
+                aaMetas: JSON.parse(JSON.stringify(cfg.aaMetas || {})),
+                aaMap: JSON.parse(JSON.stringify(cfg.aaMap || {})),
+                digitalMetas: JSON.parse(JSON.stringify(cfg.digitalMetas || {})),
+                digitalMap: JSON.parse(JSON.stringify(cfg.digitalMap || {})),
+                bkoConfig: JSON.parse(JSON.stringify(cfg.bkoConfig || {})),
+                movelCatalog: JSON.parse(JSON.stringify(cfg.movelCatalog || {})),
+                kelvinMeta: JSON.parse(JSON.stringify(cfg.kelvinMeta || {})),
+                feriados: JSON.parse(JSON.stringify(cfg.feriados || [])),
+                showTeamGapInMetas: cfg.showTeamGapInMetas !== false
+            }
+        });
+    }
+
+    function applyStampedMetasBundleToTargetState(bundle, dstState, forceApply = false) {
+        if (!bundle || typeof bundle !== 'object' || !dstState || !dstState.config) return false;
+        const bEpoch = Number(bundle.bundleEpochMs || 0);
+        const dstEpoch = Number(dstState.config.metasEpochMs || 0);
+
+        const sameMonth = String(bundle.dtInicial || '').slice(0, 7) === String(dstState.config.dtInicial || '').slice(0, 7);
+        let dstMissingRegMetas = false;
+        if (sameMonth && bundle.blByReg) {
+            ALL_REGIONS.forEach(rg => {
+                const bUnits = (bundle.blByReg[rg] && bundle.blByReg[rg].units) || {};
+                const bSum = Object.values(bUnits).reduce((s, u) => s + Number((u.g && u.g[2]) || 0), 0);
+                const dUnits = (dstState.unitsHist && dstState.unitsHist[rg]) || {};
+                const dSum = Object.values(dUnits).reduce((s, u) => s + Number((u && u.Geral && u.Geral.A_Meta) || 0), 0);
+                if (bSum > 0 && dSum === 0) dstMissingRegMetas = true;
+            });
+        }
+
+        if (!forceApply && bEpoch <= dstEpoch && !dstMissingRegMetas) {
+            return false;
+        }
+
+        const st = bundle.structure || {};
+        if (st.prodRules && Object.keys(st.prodRules).length > 0) dstState.config.prodRules = JSON.parse(JSON.stringify(st.prodRules));
+        if (st.leaderCapacity && Object.keys(st.leaderCapacity).length > 0) dstState.config.leaderCapacity = JSON.parse(JSON.stringify(st.leaderCapacity));
+        if (st.aaMetas && Object.keys(st.aaMetas).length > 0) dstState.config.aaMetas = JSON.parse(JSON.stringify(st.aaMetas));
+        if (st.aaMap && Object.keys(st.aaMap).length > 0) dstState.config.aaMap = JSON.parse(JSON.stringify(st.aaMap));
+        if (st.digitalMetas && Object.keys(st.digitalMetas).length > 0) dstState.config.digitalMetas = JSON.parse(JSON.stringify(st.digitalMetas));
+        if (st.digitalMap && Object.keys(st.digitalMap).length > 0) dstState.config.digitalMap = JSON.parse(JSON.stringify(st.digitalMap));
+        if (st.bkoConfig && typeof st.bkoConfig === 'object') dstState.config.bkoConfig = JSON.parse(JSON.stringify(st.bkoConfig));
+        if (st.movelCatalog && Array.isArray(st.movelCatalog.planos)) dstState.config.movelCatalog = JSON.parse(JSON.stringify(st.movelCatalog));
+        if (st.kelvinMeta && Object.keys(st.kelvinMeta).length > 0) dstState.config.kelvinMeta = JSON.parse(JSON.stringify(st.kelvinMeta));
+        if (Array.isArray(st.feriados) && st.feriados.length > 0) dstState.config.feriados = [...new Set([...(dstState.config.feriados || []), ...st.feriados])];
+        if (st.showTeamGapInMetas !== undefined) dstState.config.showTeamGapInMetas = !!st.showTeamGapInMetas;
+
+        if (Array.isArray(bundle.agents) && bundle.agents.length > 0) {
+            const portByRegAndName = {};
+            (dstState.agents || []).forEach(ag => {
+                if (Array.isArray(ag) && ag[0]) {
+                    portByRegAndName[`${ag[2]}|${normName(ag[0])}`] = Number(ag[12]) || 0;
+                }
+            });
+            dstState.agents = bundle.agents.map(ag => {
+                const copy = [...ag];
+                const pk = `${copy[2]}|${normName(copy[0])}`;
+                if (sameMonth && portByRegAndName[pk] !== undefined) {
+                    copy[12] = portByRegAndName[pk];
+                }
+                return copy;
+            });
+        }
+
+        const blChs = ['Inside Sales', 'Digital', 'Lojas', 'PaP Próprio', 'AA'];
+        const mvChs = ['Inside Sales', 'Digital', 'Lojas', 'PaP Próprio', 'AA', 'Fidelização', 'Venda Direta'];
+        const bYm = String(bundle.dtInicial || '').slice(0, 7);
+        const dYm = String(dstState.config.dtInicial || '').slice(0, 7);
+
+        if (bYm === dYm) {
+            if (Number(bundle.duTotal) > 0) dstState.config.duTotal = Number(bundle.duTotal);
+            if (!dstState.unitsHist) dstState.unitsHist = { unitOrder: {} };
+            if (!dstState.unitsHist.unitOrder) dstState.unitsHist.unitOrder = {};
+            if (!dstState.movelUnitsHist) dstState.movelUnitsHist = { unitOrder: {} };
+            if (!dstState.movelUnitsHist.unitOrder) dstState.movelUnitsHist.unitOrder = {};
+
+            ALL_REGIONS.forEach(rg => {
+                const nLen = (dstState.historico && dstState.historico[rg] && Array.isArray(dstState.historico[rg].meses)) ? dstState.historico[rg].meses.length : 10;
+                const bReg = bundle.blByReg && bundle.blByReg[rg];
+                if (bReg && bReg.units) {
+                    if (!dstState.unitsHist[rg]) dstState.unitsHist[rg] = {};
+                    if (Array.isArray(bReg.order) && bReg.order.length > 0) dstState.unitsHist.unitOrder[rg] = [...bReg.order];
+                    Object.entries(bReg.units).forEach(([uk, uCompact]) => {
+                        if (!dstState.unitsHist[rg][uk]) {
+                            dstState.unitsHist[rg][uk] = {
+                                label: uCompact.l || uk,
+                                Geral: { V_Hist: Array(nLen).fill(0), A_Hist: Array(nLen).fill(0), V_Meta: 0, V_FC: 0, A_Meta: 0, A_FC: 0 },
+                                Canais: Object.fromEntries(blChs.map(c => [c, { V_Hist: Array(nLen).fill(0), A_Hist: Array(nLen).fill(0), V_Meta: 0, V_FC: 0, A_Meta: 0, A_FC: 0 }]))
+                            };
+                        }
+                        const dstU = dstState.unitsHist[rg][uk];
+                        if (!dstU.Geral) dstU.Geral = { V_Hist: Array(nLen).fill(0), A_Hist: Array(nLen).fill(0), V_Meta: 0, V_FC: 0, A_Meta: 0, A_FC: 0 };
+                        if (!dstU.Canais) dstU.Canais = {};
+                        const [uvm, uvf, uam, uaf] = uCompact.g || [0, 0, 0, 0];
+                        dstU.Geral.V_Meta = uvm; dstU.Geral.V_FC = uvf; dstU.Geral.A_Meta = uam; dstU.Geral.A_FC = uaf;
+                        blChs.forEach(ck => {
+                            if (!dstU.Canais[ck]) dstU.Canais[ck] = { V_Hist: Array(nLen).fill(0), A_Hist: Array(nLen).fill(0), V_Meta: 0, V_FC: 0, A_Meta: 0, A_FC: 0 };
+                            const [cvm, cvf, cam, caf] = (uCompact.c && uCompact.c[ck]) || [0, 0, 0, 0];
+                            dstU.Canais[ck].V_Meta = cvm; dstU.Canais[ck].V_FC = cvf; dstU.Canais[ck].A_Meta = cam; dstU.Canais[ck].A_FC = caf;
+                        });
+                    });
+                    if (dstState.historico && dstState.historico[rg] && bReg.metasNov) {
+                        dstState.historico[rg].metasNov = JSON.parse(JSON.stringify(bReg.metasNov));
+                    }
+                }
+
+                const mReg = bundle.mvByReg && bundle.mvByReg[rg];
+                if (mReg && mReg.units) {
+                    if (!dstState.movelUnitsHist[rg]) dstState.movelUnitsHist[rg] = {};
+                    if (Array.isArray(mReg.order) && mReg.order.length > 0) dstState.movelUnitsHist.unitOrder[rg] = [...mReg.order];
+                    Object.entries(mReg.units).forEach(([uk, uCompact]) => {
+                        if (!dstState.movelUnitsHist[rg][uk]) {
+                            dstState.movelUnitsHist[rg][uk] = {
+                                label: uCompact.l || uk,
+                                Geral: { V_Hist: Array(nLen).fill(0), A_Hist: Array(nLen).fill(0), V_Meta: 0, V_FC: 0, A_Meta: 0, A_FC: 0 },
+                                Canais: Object.fromEntries(mvChs.map(c => [c, { V_Hist: Array(nLen).fill(0), A_Hist: Array(nLen).fill(0), V_Meta: 0, V_FC: 0, A_Meta: 0, A_FC: 0 }]))
+                            };
+                        }
+                        const dstMU = dstState.movelUnitsHist[rg][uk];
+                        if (!dstMU.Geral) dstMU.Geral = { V_Hist: Array(nLen).fill(0), A_Hist: Array(nLen).fill(0), V_Meta: 0, V_FC: 0, A_Meta: 0, A_FC: 0 };
+                        if (!dstMU.Canais) dstMU.Canais = {};
+                        const [uvm, uvf, uam, uaf] = uCompact.g || [0, 0, 0, 0];
+                        dstMU.Geral.V_Meta = uvm; dstMU.Geral.V_FC = uvf; dstMU.Geral.A_Meta = uam; dstMU.Geral.A_FC = uaf;
+                        mvChs.forEach(ck => {
+                            if (!dstMU.Canais[ck]) dstMU.Canais[ck] = { V_Hist: Array(nLen).fill(0), A_Hist: Array(nLen).fill(0), V_Meta: 0, V_FC: 0, A_Meta: 0, A_FC: 0 };
+                            const [cvm, cvf, cam, caf] = (uCompact.c && uCompact.c[ck]) || [0, 0, 0, 0];
+                            dstMU.Canais[ck].V_Meta = cvm; dstMU.Canais[ck].V_FC = cvf; dstMU.Canais[ck].A_Meta = cam; dstMU.Canais[ck].A_FC = caf;
+                        });
+                    });
+                    if (dstState.movelHist && dstState.movelHist[rg]) {
+                        if (mReg.metasVendas) dstState.movelHist[rg].metasVendas = JSON.parse(JSON.stringify(mReg.metasVendas));
+                        if (mReg.fcVendas)    dstState.movelHist[rg].fcVendas    = JSON.parse(JSON.stringify(mReg.fcVendas));
+                        if (mReg.metasAtiv)   dstState.movelHist[rg].metasAtiv   = JSON.parse(JSON.stringify(mReg.metasAtiv));
+                        if (mReg.fcAtiv)      dstState.movelHist[rg].fcAtiv      = JSON.parse(JSON.stringify(mReg.fcAtiv));
+                    }
+                }
+            });
+
+            if (bundle.metasNext && bundle.metasNext.byReg && computeMetasNextVolumeSum(bundle.metasNext) > 0) {
+                dstState.metasNext = JSON.parse(JSON.stringify(bundle.metasNext));
+            }
+        } else if (bYm > dYm) {
+            const nextByReg = {};
+            ALL_REGIONS.forEach(rg => {
+                const blUOut = {};
+                const bReg = (bundle.blByReg && bundle.blByReg[rg]) || {};
+                Object.entries(bReg.units || {}).forEach(([uk, uCompact]) => {
+                    const [uvm, uvf, uam, uaf] = uCompact.g || [0, 0, 0, 0];
+                    const cOut = {};
+                    blChs.forEach(ck => {
+                        const [cvm, cvf, cam, caf] = (uCompact.c && uCompact.c[ck]) || [0, 0, 0, 0];
+                        cOut[ck] = { V_Meta: cvm, V_FC: cvf, A_Meta: cam, A_FC: caf };
+                    });
+                    blUOut[uk] = { V_Meta: uvm, V_FC: uvf, A_Meta: uam, A_FC: uaf, Canais: cOut };
+                });
+
+                const mvUOut = {};
+                const mReg = (bundle.mvByReg && bundle.mvByReg[rg]) || {};
+                Object.entries(mReg.units || {}).forEach(([uk, uCompact]) => {
+                    const [uvm, uvf, uam, uaf] = uCompact.g || [0, 0, 0, 0];
+                    const cOut = {};
+                    mvChs.forEach(ck => {
+                        const [cvm, cvf, cam, caf] = (uCompact.c && uCompact.c[ck]) || [0, 0, 0, 0];
+                        cOut[ck] = { V_Meta: cvm, V_FC: cvf, A_Meta: cam, A_FC: caf };
+                    });
+                    mvUOut[uk] = { V_Meta: uvm, V_FC: uvf, A_Meta: uam, A_FC: uaf, Canais: cOut };
+                });
+                nextByReg[rg] = { blUnits: blUOut, mvUnits: mvUOut };
+            });
+
+            dstState.metasNext = {
+                targetYm: bYm,
+                targetLabel: bundle.mesVigente || bYm,
+                duTotal: Number(bundle.duTotal) || 22,
+                updatedAt: bundle.metasUpdatedAt || formatNowBrTimestamp(),
+                byReg: nextByReg
+            };
+        }
+
+        dstState.config.metasEpochMs = bEpoch || Date.now();
+        dstState.config.metasUpdatedAt = bundle.metasUpdatedAt || formatNowBrTimestamp();
+        return true;
+    }
+
+    async function readProductionStateFromCloud() {
+        const prodUrl = normalizeCloudUrl(STATE.config.cloudSyncUrl || '');
+        if (!prodUrl) throw new Error('URL da Nuvem não configurada.');
+        const m = prodUrl.match(/^https?:\/\/[^\/]+(\/.*?)\.json$/i);
+        const prodPath = (m && m[1]) ? m[1] : '/evo';
+
+        await waitForFirebaseAuthUser(2200);
+        const hasDbSdk = (typeof firebase !== 'undefined' && typeof firebase.database === 'function' && window.location.protocol !== 'file:');
+        if (hasDbSdk && ensureFirebaseInit()) {
+            try {
+                if (firebase.database().goOnline) firebase.database().goOnline();
+                const snap = await Promise.race([
+                    firebase.database().ref(prodPath).once('value'),
+                    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout_read_prod')), 5500))
+                ]);
+                const val = snap && snap.val ? snap.val() : null;
+                if (val && val.config) return { prodData: val, prodPath, prodUrl };
+            } catch (e) {
+                console.warn('Fallback REST em readProductionStateFromCloud:', e);
+            }
+        }
+        const targetUrl = prodUrl + (prodUrl.includes('?') ? '&' : '?') + 't=' + Date.now();
+        const res = await fetchFirebaseJsonWithRetry(targetUrl);
+        if (res.ok) {
+            const val = await res.json();
+            if (val && val.config) return { prodData: val, prodPath, prodUrl };
+        }
+        return { prodData: null, prodPath, prodUrl };
+    }
+
+    async function writeProductionStateToCloud(cleanProdPayload, prodPath, prodUrl) {
+        const hasDbSdk = (typeof firebase !== 'undefined' && typeof firebase.database === 'function' && window.location.protocol !== 'file:');
+        if (hasDbSdk && ensureFirebaseInit()) {
+            try {
+                if (firebase.database().goOnline) firebase.database().goOnline();
+                await Promise.race([
+                    firebase.database().ref(prodPath).set(cleanProdPayload),
+                    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout_write_prod')), 6500))
+                ]);
+                return true;
+            } catch (e) {
+                console.warn('Fallback REST PUT em writeProductionStateToCloud:', e);
+            }
+        }
+        let authParam = await getFirebaseAuthQueryParam(prodUrl.includes('?'), false);
+        let res = await fetch(prodUrl + authParam, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(cleanProdPayload)
+        });
+        if ((res.status === 401 || res.status === 403) && firebaseAuthReady && firebase.auth().currentUser) {
+            authParam = await getFirebaseAuthQueryParam(prodUrl.includes('?'), true);
+            res = await fetch(prodUrl + authParam, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(cleanProdPayload)
+            });
+        }
+        return res.ok;
+    }
+
+    async function saveProductionSafetyBackup(prodData, prodPath, prodUrl) {
+        if (!prodData || !prodData.config) return;
+        try {
+            const bkpPath = prodPath + '_backups';
+            const bkpUrl = prodUrl.replace(/\.json$/i, '_backups.json');
+            const entry = sanitizeFirebasePayload({
+                savedAt: formatNowBrTimestamp(),
+                sourceLastUpdate: prodData.config.lastUpdate || '',
+                reason: 'pre_homolog_promotion',
+                state: prodData
+            });
+            const hasDbSdk = (typeof firebase !== 'undefined' && typeof firebase.database === 'function' && window.location.protocol !== 'file:');
+            if (hasDbSdk && ensureFirebaseInit()) {
+                const snap = await Promise.race([
+                    firebase.database().ref(bkpPath).once('value'),
+                    new Promise(r => setTimeout(() => r(null), 3000))
+                ]);
+                const curList = (snap && snap.val && Array.isArray(snap.val())) ? snap.val() : [];
+                await firebase.database().ref(bkpPath).set([entry, ...curList].slice(0, 3));
+                return;
+            }
+            let authParam = await getFirebaseAuthQueryParam(bkpUrl.includes('?'), false);
+            await fetch(bkpUrl + authParam, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify([entry])
+            });
+        } catch (e) {}
+    }
+
+    async function copyHomologClosedMonthsToProduction(prodPath, prodUrl) {
+        try {
+            const cmMeta = (STATE.config && STATE.config.closedMonthsMeta) || {};
+            const ymKeys = Object.keys(cmMeta);
+            if (!ymKeys.length) return;
+            const hasDbSdk = (typeof firebase !== 'undefined' && typeof firebase.database === 'function' && window.location.protocol !== 'file:');
+            for (const ym of ymKeys) {
+                const snapObj = await loadClosedMonthSnapshotFromCloud(ym);
+                if (!snapObj || !snapObj.state) continue;
+                if (hasDbSdk && ensureFirebaseInit()) {
+                    await Promise.race([
+                        firebase.database().ref(`${prodPath}_closed_months/${ym}`).set(sanitizeFirebasePayload(snapObj)),
+                        new Promise(r => setTimeout(r, 4000))
+                    ]);
+                } else {
+                    const cUrl = prodUrl.replace(/\.json$/i, `_closed_months/${ym}.json`);
+                    const authP = await getFirebaseAuthQueryParam(false, false);
+                    await fetch(cUrl + authP, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sanitizeFirebasePayload(snapObj)) });
+                }
+            }
+        } catch (e) {}
+    }
+
+    async function promoteHomologToProduction(mode = 'metas', silentSuccess = false) {
+        if (!checkAdminPass(() => promoteHomologToProduction(mode, silentSuccess))) return false;
+        if (window.location.protocol === 'file:') {
+            alert('Para publicar direto no banco de Produção (/evo), abra pela URL hospedada (https://) autenticado com Google, ou baixe o HTML Blindado (que já leva o Pacote de Metas Embutido).');
+            return false;
+        }
+        const st10 = document.getElementById('cloud-sync-status');
+        const fb10 = document.getElementById('import-feedback');
+        const fb13 = document.getElementById('p13-feedback-lbl');
+        const modSt = document.getElementById('homolog-blindado-modal-status');
+        const setMsg = (txt, col = 'var(--evo-blue)') => {
+            [st10, fb10, fb13, modSt].forEach(el => { if (el) { el.style.color = col; el.textContent = txt; } });
+        };
+
+        try {
+            ALL_REGIONS.forEach(rg => {
+                syncRegionChannelTotalsFromUnits(rg, false);
+                syncRegionChannelTotalsFromUnits(rg, true);
+            });
+            collectMovelCatalogFromInputs();
+            saveBkoGlobalConfig(false);
+            normalizeLeaderCapacityState();
+            syncAllAgentGoalsFromMatrix();
+            stampMetasStructureUpdate();
+            saveLocalStateCache(true);
+
+            setMsg('Sincronizando Homologação e lendo Produção (/evo)...', 'var(--evo-blue)');
+            await pushCloudState(false);
+
+            const { prodData, prodPath, prodUrl } = await readProductionStateFromCloud();
+            if (prodData) {
+                await saveProductionSafetyBackup(prodData, prodPath, prodUrl);
+            }
+
+            let targetProdPayload = null;
+            if (mode === 'full' || !prodData || !prodData.config) {
+                const fullClone = createCleanStateSnapshotWithoutRollback();
+                if (prodData && prodData.config && prodData.config.accessLogsMirror) {
+                    const mergedLogs = JSON.parse(JSON.stringify(prodData.config.accessLogsMirror));
+                    Object.entries((fullClone.config && fullClone.config.accessLogsMirror) || {}).forEach(([dk, mapObj]) => {
+                        if (!mergedLogs[dk]) mergedLogs[dk] = mapObj;
+                        else Object.assign(mergedLogs[dk], mapObj);
+                    });
+                    fullClone.config.accessLogsMirror = mergedLogs;
+                }
+                fullClone.config.syncRev = Math.max(Number(fullClone.config.syncRev) || 0, Number(prodData && prodData.config && prodData.config.syncRev) || 0) + 1;
+                fullClone.config.lastUpdate = formatNowBrTimestamp();
+                fullClone.config.metasUpdatedAt = fullClone.config.lastUpdate;
+                fullClone.config.metasEpochMs = Date.now();
+                targetProdPayload = sanitizeFirebasePayload(fullClone);
+                await copyHomologClosedMonthsToProduction(prodPath, prodUrl);
+            } else {
+                const mergedProd = JSON.parse(JSON.stringify(prodData));
+                delete mergedProd.config.rollbackHistory;
+                delete mergedProd.config.rollbackSnapshot;
+                const bundle = buildStampedMetasBundleFromState(STATE);
+                applyStampedMetasBundleToTargetState(bundle, mergedProd, true);
+                mergedProd.config.syncRev = (Number(mergedProd.config.syncRev) || 0) + 1;
+                mergedProd.config.lastUpdate = formatNowBrTimestamp();
+                mergedProd.config.metasUpdatedAt = mergedProd.config.lastUpdate;
+                mergedProd.config.metasEpochMs = Date.now();
+                targetProdPayload = sanitizeFirebasePayload(mergedProd);
+            }
+
+            setMsg('Gravando na Produção (/evo)...', 'var(--evo-blue)');
+            const ok = await writeProductionStateToCloud(targetProdPayload, prodPath, prodUrl);
+            if (ok) {
+                const stampTxt = targetProdPayload.config.lastUpdate;
+                const msgOk = mode === 'full'
+                    ? `Homologação COMPLETA publicada em Produção (/evo) às ${stampTxt} ✓`
+                    : `Metas & Estrutura publicadas em Produção (/evo) às ${stampTxt} ✓`;
+                setMsg(msgOk, 'var(--green)');
+                return true;
+            } else {
+                setMsg('Falha de permissão/rede ao gravar em Produção (/evo). Verifique o login Google corporativo.', 'var(--red)');
+                return false;
+            }
+        } catch (err) {
+            console.error('Erro em promoteHomologToProduction:', err);
+            setMsg('Erro ao publicar em Produção: ' + (err && err.message ? err.message : String(err)), 'var(--red)');
+            return false;
+        }
+    }
+
+    function closeHomologBlindadoModal() {
+        const bd = document.getElementById('homolog-blindado-modal-backdrop');
+        if (bd) bd.classList.remove('open');
+    }
+
+    async function executeHomologBlindadoChoice(choice) {
+        const b1 = document.getElementById('btn-hmod-metas');
+        const b2 = document.getElementById('btn-hmod-full');
+        const b3 = document.getElementById('btn-hmod-local');
+        [b1, b2, b3].forEach(b => { if (b) b.disabled = true; });
+        try {
+            if (choice === 'metas') {
+                const ok = await promoteHomologToProduction('metas', true);
+                if (!ok) return;
+            } else if (choice === 'full') {
+                const ok = await promoteHomologToProduction('full', true);
+                if (!ok) return;
+            }
+            closeHomologBlindadoModal();
+            await performActualHtmlExport(true);
+        } finally {
+            [b1, b2, b3].forEach(b => { if (b) b.disabled = false; });
+        }
+    }
+
+    async function exportUpdatedHTML(cloudOnly = false) {
         if (cloudOnly && !(STATE.config.cloudSyncUrl || '').trim()) {
             alert('Para exportar o HTML Blindado (Só Nuvem), salve primeiro a URL do Firebase.');
             return;
+        }
+        if (cloudOnly && IS_HOMOLOG_MODE && window.location.protocol !== 'file:') {
+            const modSt = document.getElementById('homolog-blindado-modal-status');
+            if (modSt) modSt.textContent = '';
+            const bd = document.getElementById('homolog-blindado-modal-backdrop');
+            if (bd) {
+                bd.classList.add('open');
+                return;
+            }
+        }
+        await performActualHtmlExport(cloudOnly);
+    }
+
+    async function performActualHtmlExport(cloudOnly = false) {
+        ALL_REGIONS.forEach(rg => {
+            if (typeof syncRegionChannelTotalsFromUnits === 'function') {
+                syncRegionChannelTotalsFromUnits(rg, false);
+                syncRegionChannelTotalsFromUnits(rg, true);
+            }
+        });
+        if (cloudOnly && window.location.protocol !== 'file:' && STATE.config && STATE.config.lastUpdate && STATE.config.lastUpdate !== '00/00/0000 00:00:00') {
+            try { await pushCloudState(false); } catch (e) {}
         }
         const cloneDoc = document.documentElement.cloneNode(true);
         cloneDoc.removeAttribute('style');
@@ -14899,9 +15515,7 @@ gap: 0.75rem;
             delete exportState.config.rollbackSnapshot;
         }
         if (cloudOnly) {
-            if (window.location.protocol !== 'file:' && STATE.config && STATE.config.lastUpdate && STATE.config.lastUpdate !== '00/00/0000 00:00:00') {
-                pushCloudState(false).catch(() => {});
-            }
+            exportState.stampedMetasBundle = buildStampedMetasBundleFromState(STATE);
             exportState.bl = [];
             exportState.movel = [];
             exportState.agents = [];
@@ -14965,6 +15579,14 @@ gap: 0.75rem;
         const p10Unlocked = cloneDoc.querySelector('#p10-unlocked');
         if (p10Locked) p10Locked.style.display = 'flex';
         if (p10Unlocked) p10Unlocked.style.display = 'none';
+        const p13Locked = cloneDoc.querySelector('#p13-locked');
+        const p13Unlocked = cloneDoc.querySelector('#p13-unlocked');
+        if (p13Locked) p13Locked.style.display = 'flex';
+        if (p13Unlocked) p13Unlocked.style.display = 'none';
+        ['#homolog-blindado-modal-backdrop', '#rollover-modal-backdrop', '#admin-pass-modal-backdrop'].forEach(sel => {
+            const mEl = cloneDoc.querySelector(sel);
+            if (mEl) mEl.classList.remove('open');
+        });
 
         // 3. Esvaziar todos os contêineres de tabelas/KPIs renderizados na sessão para manter o HTML limpo e leve
         const dynamicContainers = [
@@ -15448,6 +16070,15 @@ gap: 0.75rem;
                     });
                 });
             });
+        }
+        if (INITIAL_STAMPED_METAS_BUNDLE && !IS_HOMOLOG_MODE) {
+            if (applyStampedMetasBundleToTargetState(INITIAL_STAMPED_METAS_BUNDLE, STATE, false)) {
+                ALL_REGIONS.forEach(rg => {
+                    syncRegionChannelTotalsFromUnits(rg, false);
+                    syncRegionChannelTotalsFromUnits(rg, true);
+                });
+                needsCloudMigrationPush = true;
+            }
         }
         const didHealCorruptedMovelOrPort = repairCorruptedMovelAndPortState();
         ensureQuadUpdatesSkeleton();
@@ -16052,7 +16683,7 @@ gap: 0.75rem;
         const duInp  = document.getElementById('cfg-next-du-tt');
         if (lblInp && lblInp.value.trim()) STATE.metasNext.targetLabel = lblInp.value.trim();
         if (duInp && Number(duInp.value) > 0) STATE.metasNext.duTotal = Number(duInp.value);
-        stampLastUpdate();
+        stampMetasStructureUpdate();
         STATE.metasNext.updatedAt = STATE.config.lastUpdate;
         saveLocalStateCache(true);
         renderMetasPanel();
@@ -16305,7 +16936,7 @@ gap: 0.75rem;
         }
 
         syncRegionChannelTotalsFromUnits(reg, isNext);
-        stampLastUpdate();
+        stampMetasStructureUpdate();
         if (isNext && STATE.metasNext) STATE.metasNext.updatedAt = STATE.config.lastUpdate;
         saveLocalStateCache(true);
         renderMetasPanel();
@@ -16373,7 +17004,7 @@ gap: 0.75rem;
         }
 
         syncRegionChannelTotalsFromUnits(reg, isNext);
-        stampLastUpdate();
+        stampMetasStructureUpdate();
         if (isNext && STATE.metasNext) STATE.metasNext.updatedAt = STATE.config.lastUpdate;
         saveLocalStateCache(true);
         renderMetasPanel();
@@ -16410,7 +17041,7 @@ gap: 0.75rem;
         });
 
         syncRegionChannelTotalsFromUnits(reg, isNext);
-        stampLastUpdate();
+        stampMetasStructureUpdate();
         if (isNext && STATE.metasNext) STATE.metasNext.updatedAt = STATE.config.lastUpdate;
         saveLocalStateCache(true);
         renderMetasPanel();
@@ -16446,7 +17077,7 @@ gap: 0.75rem;
         });
 
         syncRegionChannelTotalsFromUnits(reg, isNext);
-        stampLastUpdate();
+        stampMetasStructureUpdate();
         if (isNext && STATE.metasNext) STATE.metasNext.updatedAt = STATE.config.lastUpdate;
         saveLocalStateCache(true);
         renderMetasPanel();
@@ -16467,7 +17098,7 @@ gap: 0.75rem;
         saveBkoGlobalConfig(false);
         normalizeLeaderCapacityState();
         syncAllAgentGoalsFromMatrix();
-        stampLastUpdate();
+        stampMetasStructureUpdate();
         saveLocalStateCache();
         renderAll();
         renderMetasPanel();
@@ -16504,7 +17135,7 @@ gap: 0.75rem;
         });
 
         if (showMsg) {
-            stampLastUpdate();
+            stampMetasStructureUpdate();
             saveLocalStateCache();
             renderRankings();
             pushCloudState(false);
@@ -16519,7 +17150,7 @@ gap: 0.75rem;
         const cfg = STATE.config.bkoConfig;
         if (!cfg.byAgent[agKey]) cfg.byAgent[agKey] = { metaEficAA: cfg.ind1MetaDefault || 85, metaInd2: 100, realInd2: 0 };
         cfg.byAgent[agKey][field] = Math.max(0, Number(String(rawVal).replace(',', '.')) || 0);
-        stampLastUpdate();
+        stampMetasStructureUpdate();
         saveLocalStateCache();
         renderRankings();
         pushCloudState(false);
@@ -16590,7 +17221,7 @@ gap: 0.75rem;
             if (field === 'mA') mr.fcA = n;
             info.metasByReg[reg] = mr;
         }
-        stampLastUpdate();
+        stampMetasStructureUpdate();
         saveLocalStateCache();
         renderAll();
         renderMetasPanel();
@@ -16621,7 +17252,7 @@ gap: 0.75rem;
         document.getElementById('new-dig-raz').value = '';
         document.getElementById('new-dig-mv').value = '';
         document.getElementById('new-dig-ma').value = '';
-        stampLastUpdate();
+        stampMetasStructureUpdate();
         saveLocalStateCache();
         renderAll();
         renderMetasPanel();
@@ -16636,7 +17267,7 @@ gap: 0.75rem;
             delete STATE.config.digitalMap[info.raz];
         }
         delete STATE.config.digitalMetas[fant];
-        stampLastUpdate();
+        stampMetasStructureUpdate();
         saveLocalStateCache();
         renderAll();
         renderMetasPanel();
@@ -16650,6 +17281,10 @@ gap: 0.75rem;
         }
         ensureMetasNextSkeleton();
         syncAdminUnlockUI();
+        const btnPromProd = document.getElementById('btn-promote-metas-prod');
+        if (btnPromProd) btnPromProd.style.display = IS_HOMOLOG_MODE ? 'inline-flex' : 'none';
+        const lblPubMetas = document.getElementById('lbl-btn-publish-metas');
+        if (lblPubMetas) lblPubMetas.textContent = IS_HOMOLOG_MODE ? 'Salvar em Homolog' : 'Publicar Metas na Nuvem';
 
         const reg = getMetasEditorReg();
         const isNext = (metasCycleMode === 'next');
@@ -16988,7 +17623,7 @@ gap: 0.75rem;
                 });
 
                 ALL_REGIONS.forEach(r => syncRegionChannelTotalsFromUnits(r, isNext));
-                stampLastUpdate();
+                stampMetasStructureUpdate();
                 saveLocalStateCache();
                 renderAll();
                 renderMetasPanel();
@@ -17720,6 +18355,8 @@ gap: 0.75rem;
             STATE.config.dtInicial = novoDtIni;
             STATE.config.duTotal = novoDuTotal;
             STATE.config.mesVigente = novoMesVigente;
+            STATE.config.metasUpdatedAt = formatNowBrTimestamp();
+            STATE.config.metasEpochMs = Date.now();
             STATE.config.closedMonthsMeta[curYm] = { ym: curYm, label: curMesLabel, locked: false, closedAt: formatNowBrTimestamp() };
 
             const [ny, nm] = novoDtIni.slice(0, 7).split('-').map(Number);
@@ -18108,7 +18745,7 @@ gap: 0.75rem;
         
         STATE.config.leaderCapacity[currentCapacityRegion][nome] = { livresAR: 0, livresPaP: 0, ocupadasAR: 0, ocupadasPaP: 0 };
         inputEl.value = '';
-        stampLastUpdate();
+        stampMetasStructureUpdate();
         saveLocalStateCache();
         renderCapacityTable();
         renderRankings();
@@ -18120,7 +18757,7 @@ gap: 0.75rem;
         if (!confirm(`Deseja realmente excluir o líder ${nome} das vagas?`)) return;
         if (STATE.config.leaderCapacity && STATE.config.leaderCapacity[currentCapacityRegion] && STATE.config.leaderCapacity[currentCapacityRegion][nome]) {
             delete STATE.config.leaderCapacity[currentCapacityRegion][nome];
-            stampLastUpdate();
+            stampMetasStructureUpdate();
             saveLocalStateCache();
             renderCapacityTable();
             renderRankings();
@@ -18216,7 +18853,7 @@ function updateLeaderCapacity(lider, field, value) {
         
         const val = parseInt(value, 10) || 0;
         STATE.config.leaderCapacity[currentCapacityRegion][lider][field] = val;
-        stampLastUpdate();
+        stampMetasStructureUpdate();
         saveLocalStateCache();
         renderCapacityTable();
         renderRankings();
