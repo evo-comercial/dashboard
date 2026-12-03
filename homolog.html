@@ -3481,26 +3481,31 @@ gap: 0.75rem;
 
                 <div class="card-box">
                     <div class="box-header">
-                        <div class="box-title"><i class="fa-solid fa-users"></i> Cadastro, Admissão &amp; Metas Individuais — Agentes (Lojas, PaP, IS) &amp; Bko (<span id="p10-agents-reg-lbl">SP</span>)</div>
+                        <div class="box-title"><i class="fa-solid fa-users"></i> Cadastro, Alocação (Unidade / Loja / Coord.), Admissão &amp; Metas Individuais — Agentes &amp; Bko (<span id="p10-agents-reg-lbl">SP</span>)</div>
+                        <button type="button" class="pill-btn" id="btn-toggle-inactive-agents" style="font-size:0.64rem; padding:3px 9px;" onclick="toggleShowInactiveAgentsCrud()"><i class="fa-solid fa-user-clock"></i> <span id="lbl-toggle-inactive-agents">Exibir Inativos</span></button>
                     </div>
+                    <datalist id="dl-ag-units"></datalist>
+                    <datalist id="dl-ag-areas"></datalist>
+                    <datalist id="dl-ag-leaders"></datalist>
                     <div style="background:#F1F5F9; border:1px solid #CBD5E1; border-radius:5px; padding:6px 8px; display:flex; flex-direction:column; gap:5px;">
                         <div class="filter-bar">
-                            <input type="text" id="new-ag-nome" placeholder="Nome Exato BI" style="min-width:150px; flex:1.5;">
-                            <select id="new-ag-reg" onchange="setRegion(this.value)" style="width:56px;"><option value="CO">CO</option><option value="RJ">RJ</option><option value="RS">RS</option><option value="SP" selected>SP</option></select>
-                            <input type="text" id="new-ag-uni" placeholder="Unidade (ex: GRS)" style="width:105px;">
-                            <select id="new-ag-canal" onchange="if(this.value==='Bko' && !document.getElementById('new-ag-lider').value) document.getElementById('new-ag-lider').value='BRENNA MOURA';" style="width:102px;"><option value="Lojas">Lojas</option><option value="PaP">PaP</option><option value="Inside Sales">Inside Sales</option><option value="Bko">Bko</option></select>
-                            <input type="text" id="new-ag-lider" placeholder="Líder" style="width:125px;">
-                            <label style="font-weight:600; color:var(--evo-navy);">Admissão: <input type="date" id="new-ag-adm" title="Data de Admissão (Rampagem)" style="width:116px;"></label>
-                            <label style="font-weight:600; color:var(--evo-navy);" title="Para Lojas e PaP a meta é automática pela Matriz; para Bko define % Meta Efic. AA">M. Altas / %AA: <input type="number" id="new-ag-meta-altas" placeholder="Auto" min="0" style="width:58px; text-align:center; font-weight:600;"></label>
-                            <label style="font-weight:600; color:var(--evo-navy);">M. Ativ.: <input type="number" id="new-ag-meta-ativ" placeholder="Ex: 5" min="0" style="width:56px; text-align:center; font-weight:600;"></label>
-                            <button class="btn" style="padding:5px 12px;" onclick="addAgentManual()"><i class="fa-solid fa-plus"></i> Inserir</button>
+                            <input type="text" id="new-ag-nome" placeholder="Nome Exato no BI (ex: ANANDA SOUZA SILVA CHAGAS)" style="min-width:170px; flex:1.6;">
+                            <select id="new-ag-reg" onchange="setRegion(this.value)" style="width:54px;" title="Regional"><option value="CO">CO</option><option value="RJ">RJ</option><option value="RS">RS</option><option value="SP" selected>SP</option></select>
+                            <select id="new-ag-canal" onchange="onNewAgentFormAutoFill('canal')" style="width:96px;" title="Canal / Cargo"><option value="Lojas">Lojas</option><option value="PaP">PaP</option><option value="Inside Sales">Inside Sales</option><option value="Bko">Bko</option></select>
+                            <input type="text" id="new-ag-uni" list="dl-ag-units" placeholder="Unidade (ex: SPB)" oninput="onNewAgentFormAutoFill('uni')" onchange="onNewAgentFormAutoFill('uni')" style="width:118px;" title="Unidade (ex: SPB ou AMIGO SP SPB)">
+                            <input type="text" id="new-ag-area" list="dl-ag-areas" placeholder="Loja / Coord. (Auto)" style="width:124px; background:#EFF6FF; border-color:#93C5FD; font-weight:600;" title="Agrupamento em Canais & Vendedores e Painel Móvel (ex: AN - SPB, AN - Ponte Alta, Coor Ariana)">
+                            <input type="text" id="new-ag-lider" list="dl-ag-leaders" placeholder="Líder / Gestor" oninput="onNewAgentFormAutoFill('lider')" onchange="onNewAgentFormAutoFill('lider')" style="width:126px;" title="Líder Comercial / Supervisor">
+                            <label style="font-weight:600; color:var(--evo-navy);">Adm.: <input type="date" id="new-ag-adm" title="Data de Admissão (Regra do Dia 13)" style="width:112px;"></label>
+                            <label style="font-weight:600; color:var(--evo-navy);" title="Lojas/PaP: Meta automática pela Rampagem | IS: Meta Altas | Bko: % Meta Eficiência AA">M.Alt/%AA: <input type="number" id="new-ag-meta-altas" placeholder="Auto" min="0" style="width:52px; text-align:center; font-weight:600;"></label>
+                            <label style="font-weight:600; color:var(--evo-navy);" title="Meta Mensal de Ativações Móvel (Vendas Móvel = +20% auto)">M.Ativ.: <input type="number" id="new-ag-meta-ativ" placeholder="5" min="0" style="width:48px; text-align:center; font-weight:600;"></label>
+                            <button type="button" class="btn primary" style="padding:5px 12px;" onclick="addAgentManual()"><i class="fa-solid fa-plus"></i> Inserir</button>
                         </div>
                     </div>
                     <div class="filter-bar" style="justify-content:space-between;">
-                        <input type="text" id="p10-search-agent" placeholder="Filtrar colaborador, canal, unidade ou líder..." oninput="renderAgentsCrudTable()" style="flex:1; min-width:200px;">
-                        <span style="font-size:0.62rem; color:var(--text-muted);">Portabilidade: DMV - Móvel soberano | Lojas &amp; PaP: Meta Fibra dinâmica por Rampagem | Bko: Meta Efic. AA + Ind. 2</span>
+                        <input type="text" id="p10-search-agent" placeholder="Filtrar colaborador, loja/coord., unidade, canal ou líder..." oninput="renderAgentsCrudTable()" style="flex:1; min-width:210px;">
+                        <span style="font-size:0.61rem; color:var(--text-muted);">Edição direta na tabela (Canal, Unidade, Loja/Coord., Admissão, Líder, Metas e Status) c/ gravação imediata na Nuvem</span>
                     </div>
-                    <div class="table-wrap" style="max-height:360px; overflow-y:auto;" id="p10-agents-crud"></div>
+                    <div class="table-wrap" style="max-height:390px; overflow-y:auto;" id="p10-agents-crud"></div>
                 </div>
             </div>
 
@@ -3649,7 +3654,7 @@ gap: 0.75rem;
                                 &bull; Na sub-aba <b>2. Líderes, Rampagem, Agentes &amp; Bko</b>, edite a régua diária (<code>Vendas/DU</code> e <code>Altas/DU</code>) nas 3 faixas: <b>1º Mês (40%)</b>, <b>2º Mês (70%)</b> e <b>3º+ Mês (100% Cheia)</b>.<br>
                                 &bull; <b>Meta Mensal Automática:</b> <code>Arredondar(Meta Diária da Faixa &times; DU Total do Mês)</code>.<br>
                                 &bull; <b>Regra do Dia 13 (Admissão):</b> Admitidos <b>até o dia 13</b> contam o mês de entrada como <code>1º Mês</code>; admitidos <b>após o dia 13</b> mantêm o restante do mês de entrada <b>e</b> todo o mês seguinte como <code>1º Mês</code>.<br>
-                                &bull; <b>Móvel Agentes:</b> A Meta de Ativações Móvel é editável por agente, e Vendas Móvel é calculada automaticamente como <b>+20%</b> sobre a Meta de Ativações.
+                                &bull; <b>Alocação Automática em Loja / Coordenação &amp; Edição Completa:</b> Ao inserir ou editar um colaborador, digitar a Unidade (ex.: <code>SPB</code> ou <code>AMIGO SP SPB</code>) já aloca automaticamente na Loja/Área correta (ex.: <code>AN - SPB</code>; para unidades com múltiplas lojas como <code>GRS</code>, escolha entre <code>AN - Ponte Alta</code>, <code>AN - Izildinha</code> ou <code>AN - Paulistano</code>; para <code>PaP</code>, vincula à <code>Coor ...</code> do Líder). Todas as colunas (Canal, Unidade, Loja/Coord., Admissão, Líder, Metas, Status Ativo/Inativo e Razão Social BI de Parceiros) são editáveis direto na tabela com gravação imediata na Nuvem.
                             </div>
                             <div class="guide-step-item">
                                 <b>Líderes Comerciais (Lojas &amp; PaP) &amp; Posições Vagas:</b><br>
@@ -8496,8 +8501,341 @@ gap: 0.75rem;
         return { mV: 0, fcV: 0, mA: 0, fcA: 0, mAtiv: 0, mVMovel: 0 };
     }
 
+    
+    let showInactiveAgentsCrud = false;
+
+    function toggleShowInactiveAgentsCrud() {
+        showInactiveAgentsCrud = !showInactiveAgentsCrud;
+        const btn = document.getElementById('btn-toggle-inactive-agents');
+        const lbl = document.getElementById('lbl-toggle-inactive-agents');
+        if (btn) btn.classList.toggle('active', showInactiveAgentsCrud);
+        if (lbl) lbl.textContent = showInactiveAgentsCrud ? 'Ocultar Inativos' : 'Exibir Inativos';
+        renderAgentsCrudTable();
+    }
+
+    function toTitleWord(w) {
+        const s = String(w || '').trim();
+        if (!s) return '';
+        return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+    }
+
+    function resolveCanonicalAgentUnit(reg, rawUni) {
+        const rg = ALL_REGIONS.includes(reg) ? reg : 'SP';
+        const raw = String(rawUni || '').replace(/\s+/g, ' ').trim().toUpperCase();
+        if (!raw) {
+            const defU = rg === 'SP' ? 'GRS' : (rg === 'RJ' ? 'SQR' : (rg === 'RS' ? 'SMA' : 'CBA'));
+            return resolveCanonicalAgentUnit(rg, defU);
+        }
+        if (/^AMIGO\s+(CO|MS|MT|RJ|RS|SP)\s+/i.test(raw)) {
+            const uShort = normalizeUnitKey(raw);
+            const prefixMatch = raw.match(/^(AMIGO\s+(?:CO|MS|MT|RJ|RS|SP))\s+/i);
+            return `${prefixMatch[1].toUpperCase()} ${uShort}`;
+        }
+        const uKey = resolveKnownUnitKeyForReg(rg, raw, false);
+        const fromAg = (STATE.agents || []).find(a => a && a[2] === rg && normalizeUnitKey(a[3]) === uKey && /^AMIGO\s+/i.test(a[3] || ''));
+        if (fromAg) return String(fromAg[3]).replace(/\s+/g, ' ').trim().toUpperCase();
+        const fromBl = (STATE.bl || []).find(r => r && r[3] === rg && normalizeUnitKey(r[2]) === uKey && /^AMIGO\s+/i.test(r[2] || ''));
+        if (fromBl) return String(fromBl[2]).replace(/\s+/g, ' ').trim().toUpperCase();
+        const msSet = new Set(['CXM', 'KCA', 'PDG', 'RVG', 'SWZ', 'SYW']);
+        if (rg === 'CO') return `AMIGO ${msSet.has(uKey) ? 'MS' : 'MT'} ${uKey}`;
+        return `AMIGO ${rg} ${uKey}`;
+    }
+
+    function derivePapGroupFromLeader(reg, liderNome, savedPapGroups) {
+        const ln = normName(liderNome || '');
+        if (ln === 'ARIANA PAZ' || ln === 'ARIANA') return 'Coor Ariana';
+        if (ln === 'YASMIN COELHO' || ln === 'YASMIN') return 'Coor Yasmin';
+        if (ln === 'GUSTAVO DANTAS') return 'Coor Gustavo D.';
+        const mate = (STATE.agents || []).find(a => a && a[2] === reg && a[4] === 'PaP' && a[7] !== 'Inativo' && normName(a[13] || '') === ln && /^COOR\b/i.test(String(a[5] || '').trim()));
+        if (mate) return String(mate[5]).trim();
+        if (ln) {
+            const parts = ln.split(' ').filter(Boolean);
+            const candidate = 'Coor ' + toTitleWord(parts[0]);
+            const hitSaved = (savedPapGroups || []).find(g => normName(g.grupo) === normName(candidate));
+            return hitSaved ? hitSaved.grupo : candidate;
+        }
+        return (savedPapGroups && savedPapGroups[0] && savedPapGroups[0].grupo) || ('PaP ' + reg);
+    }
+
+    function resolveCanonicalAgentArea(reg, canal, canonUni, rawArea, liderNome, forceAutoFromUnitOrLeader = false) {
+        const rg = ALL_REGIONS.includes(reg) ? reg : 'SP';
+        const ch = String(canal || 'Lojas').trim();
+        const uShort = normalizeUnitKey(canonUni || '');
+        const raw = String(rawArea || '').replace(/\s+/g, ' ').trim();
+        const rawNorm = normName(raw);
+        const uNorm = normName(uShort);
+        const canonUniNorm = normName(canonUni || '');
+
+        const savedLojasGroups = (STATE.sellerHist && STATE.sellerHist[rg] && STATE.sellerHist[rg].Lojas && STATE.sellerHist[rg].Lojas.groups) || [];
+        const savedPapGroups   = (STATE.sellerHist && STATE.sellerHist[rg] && STATE.sellerHist[rg].PaP && STATE.sellerHist[rg].PaP.groups) || [];
+
+        if (ch === 'Lojas') {
+            const isInvalidLojaArea = !raw || forceAutoFromUnitOrLeader || /^AMIGO\s+/i.test(raw) || /^COOR\b/i.test(raw) || /^IS\s+/i.test(raw) || rawNorm === canonUniNorm || rawNorm === uNorm;
+            if (!isInvalidLojaArea) {
+                const hit = savedLojasGroups.find(g => normName(g.grupo) === rawNorm);
+                if (hit) return hit.grupo;
+                if (/^AN\s*-/i.test(raw)) return 'AN - ' + raw.replace(/^AN\s*-\s*/i, '').trim();
+                return raw;
+            }
+            if (rg === 'SP' && uShort === 'SPO') return 'AN - Cisper';
+            if (rg === 'SP' && uShort === 'GRS') return 'AN - Ponte Alta';
+            const targetAn = 'AN - ' + uShort;
+            const hitAn = savedLojasGroups.find(g => normName(g.grupo) === normName(targetAn));
+            return hitAn ? hitAn.grupo : targetAn;
+        }
+
+        if (ch === 'PaP') {
+            const isInvalidPapArea = !raw || forceAutoFromUnitOrLeader || /^AMIGO\s+/i.test(raw) || /^AN\s*-/i.test(raw) || /^IS\s+/i.test(raw) || rawNorm === canonUniNorm || rawNorm === uNorm;
+            if (!isInvalidPapArea) {
+                const hit = savedPapGroups.find(g => normName(g.grupo) === rawNorm);
+                if (hit) return hit.grupo;
+                return raw;
+            }
+            return derivePapGroupFromLeader(rg, liderNome, savedPapGroups);
+        }
+
+        if (ch === 'Inside Sales') {
+            return (!raw || /^AMIGO\s+/i.test(raw) || /^AN\s*-/i.test(raw) || /^COOR\b/i.test(raw)) ? ('IS ' + rg) : raw;
+        }
+
+        if (ch === 'Bko') {
+            return (!raw || /^AMIGO\s+/i.test(raw)) ? ('Loja ' + uShort) : raw;
+        }
+
+        return raw || ('AN - ' + uShort);
+    }
+
+    function ensureSellerHistEntryForAgent(a) {
+        if (!Array.isArray(a) || !a[0]) return;
+        const reg = ALL_REGIONS.includes(a[2]) ? a[2] : 'SP';
+        const canal = a[4];
+        if (canal !== 'Lojas' && canal !== 'PaP' && canal !== 'Inside Sales') return;
+        const nome = String(a[0]).trim().toUpperCase();
+        const apelido = a[1] || toTitleWord(nome.split(' ')[0]);
+        const area = String(a[5] || '').trim();
+        const k = normName(nome);
+        const totM = ((STATE.historico && STATE.historico[reg] && STATE.historico[reg].meses) || []).length || 10;
+
+        if (!STATE.sellerHist) STATE.sellerHist = {};
+        if (!STATE.sellerHist[reg]) STATE.sellerHist[reg] = {};
+        if (!STATE.sellerHist[reg][canal]) STATE.sellerHist[reg][canal] = { groups: [], byKey: {} };
+        if (!STATE.sellerHist[reg][canal].byKey) STATE.sellerHist[reg][canal].byKey = {};
+        if (!STATE.sellerHist[reg][canal].byKey[k]) {
+            STATE.sellerHist[reg][canal].byKey[k] = { nome, apelido, grupo: area, vHist: Array(totM).fill(null), aHist: Array(totM).fill(null) };
+        } else {
+            STATE.sellerHist[reg][canal].byKey[k].grupo = area;
+            if (!STATE.sellerHist[reg][canal].byKey[k].apelido) STATE.sellerHist[reg][canal].byKey[k].apelido = apelido;
+        }
+
+        if (!STATE.movelSellerHist) STATE.movelSellerHist = {};
+        if (!STATE.movelSellerHist[reg]) STATE.movelSellerHist[reg] = {};
+        if (!STATE.movelSellerHist[reg][canal]) STATE.movelSellerHist[reg][canal] = { groups: [], byKey: {} };
+        if (!STATE.movelSellerHist[reg][canal].byKey) STATE.movelSellerHist[reg][canal].byKey = {};
+        if (!STATE.movelSellerHist[reg][canal].byKey[k]) {
+            STATE.movelSellerHist[reg][canal].byKey[k] = { nome, apelido, grupo: area, vHist: Array(totM).fill(null), aHist: Array(totM).fill(null) };
+        } else {
+            STATE.movelSellerHist[reg][canal].byKey[k].grupo = area;
+            if (!STATE.movelSellerHist[reg][canal].byKey[k].apelido) STATE.movelSellerHist[reg][canal].byKey[k].apelido = apelido;
+        }
+    }
+
+    function syncLeaderOccupiedFromAgents(regTarget) {
+        const regs = regTarget ? [regTarget] : ALL_REGIONS;
+        if (!STATE.config.leaderCapacity) STATE.config.leaderCapacity = {};
+        regs.forEach(rg => {
+            if (!STATE.config.leaderCapacity[rg]) STATE.config.leaderCapacity[rg] = {};
+            const counts = {};
+            (STATE.agents || []).forEach(a => {
+                if (!Array.isArray(a) || a[2] !== rg || a[7] === 'Inativo') return;
+                if (a[4] !== 'Lojas' && a[4] !== 'PaP') return;
+                const ln = String(a[13] || '').trim().toUpperCase();
+                if (!ln || ln === 'KELVIN ANZORENA' || ln.startsWith('LÍDER AA') || /^AMIGO\s+/i.test(ln)) return;
+                if (!counts[ln]) counts[ln] = { ar: 0, pap: 0 };
+                if (a[4] === 'Lojas') counts[ln].ar++;
+                else if (a[4] === 'PaP') counts[ln].pap++;
+            });
+            Object.keys(counts).forEach(ln => {
+                if (!STATE.config.leaderCapacity[rg][ln]) {
+                    STATE.config.leaderCapacity[rg][ln] = { livresAR: 0, livresPaP: 0, ocupadasAR: counts[ln].ar, ocupadasPaP: counts[ln].pap };
+                } else {
+                    STATE.config.leaderCapacity[rg][ln].ocupadasAR = counts[ln].ar;
+                    STATE.config.leaderCapacity[rg][ln].ocupadasPaP = counts[ln].pap;
+                }
+            });
+            Object.keys(STATE.config.leaderCapacity[rg]).forEach(ln => {
+                if (!counts[ln] && STATE.config.leaderCapacity[rg][ln]) {
+                    STATE.config.leaderCapacity[rg][ln].ocupadasAR = 0;
+                    STATE.config.leaderCapacity[rg][ln].ocupadasPaP = 0;
+                }
+            });
+        });
+    }
+
+    function healAllAgentsStructure(autoSyncOccupied = false) {
+        let changed = false;
+        if (!Array.isArray(STATE.agents)) { STATE.agents = []; return false; }
+        if (!STATE.config.bkoConfig) STATE.config.bkoConfig = { ind1MetaDefault: 85, ind2Enabled: false, ind2Nome: '2º Indicador Operacional Bko', ind2Formato: 'pct', pesoInd1: 70, pesoInd2: 30, byAgent: {} };
+        if (!STATE.config.bkoConfig.byAgent) STATE.config.bkoConfig.byAgent = {};
+
+        STATE.agents.forEach(a => {
+            if (!Array.isArray(a) || !a[0]) return;
+            const reg = ALL_REGIONS.includes(a[2]) ? a[2] : 'SP';
+            if (a[2] !== reg) { a[2] = reg; changed = true; }
+
+            const cleanNome = String(a[0]).replace(/\s+/g, ' ').trim().toUpperCase();
+            if (a[0] !== cleanNome) { a[0] = cleanNome; changed = true; }
+            if (!a[1] || !String(a[1]).trim()) { a[1] = toTitleWord(cleanNome.split(' ')[0]); changed = true; }
+            if (a[7] !== 'Ativo' && a[7] !== 'Inativo') { a[7] = 'Ativo'; changed = true; }
+
+            const ch = a[4] || 'Lojas';
+            if (ch !== 'Aprendiz') {
+                const canonU = resolveCanonicalAgentUnit(reg, a[3]);
+                if (a[3] !== canonU) { a[3] = canonU; changed = true; }
+
+                let curLider = String(a[13] || '').replace(/\s+/g, ' ').trim().toUpperCase();
+                if (ch === 'Bko' && (!curLider || /^AMIGO\s+/i.test(curLider))) {
+                    curLider = 'BRENNA MOURA';
+                    a[13] = curLider;
+                    changed = true;
+                } else if ((ch === 'Lojas' || ch === 'PaP') && /^AMIGO\s+/i.test(curLider)) {
+                    const peer = STATE.agents.find(p => p !== a && p && p[2] === reg && p[4] === ch && p[7] === 'Ativo' && normalizeUnitKey(p[3]) === normalizeUnitKey(canonU) && p[13] && !/^AMIGO\s+/i.test(p[13]));
+                    if (peer) { curLider = String(peer[13]).trim().toUpperCase(); a[13] = curLider; changed = true; }
+                } else if (a[13] !== curLider) {
+                    a[13] = curLider;
+                    changed = true;
+                }
+
+                const canonArea = resolveCanonicalAgentArea(reg, ch, canonU, a[5], curLider, false);
+                if (a[5] !== canonArea) {
+                    a[5] = canonArea;
+                    changed = true;
+                }
+
+                if (ch === 'Bko') {
+                    const bk = normName(cleanNome);
+                    if (!STATE.config.bkoConfig.byAgent[bk]) {
+                        STATE.config.bkoConfig.byAgent[bk] = { metaEficAA: Number(STATE.config.bkoConfig.ind1MetaDefault) || 85, metaInd2: 100, realInd2: 0 };
+                        changed = true;
+                    }
+                }
+                ensureSellerHistEntryForAgent(a);
+            }
+        });
+
+        if (autoSyncOccupied) {
+            syncLeaderOccupiedFromAgents();
+        }
+        return changed;
+    }
+
+    async function commitStructureAndSyncCloud(statusMsg) {
+        healAllAgentsStructure(false);
+        normalizeLeaderCapacityState();
+        syncAllAgentGoalsFromMatrix();
+        stampMetasStructureUpdate();
+        saveLocalStateCache(true);
+
+        const fb13 = document.getElementById('p13-feedback-lbl');
+        const fb10 = document.getElementById('import-feedback');
+        [fb13, fb10].forEach(el => {
+            if (el) {
+                el.style.color = 'var(--evo-blue)';
+                el.textContent = `${statusMsg} • Sincronizando na Nuvem...`;
+            }
+        });
+
+        renderAll();
+        if (activePanelIdx === 13 && typeof renderMetasPanel === 'function') {
+            renderMetasPanel();
+        }
+
+        const ok = await pushCloudState(false);
+        const hhmm = (String(STATE.config.lastUpdate || '').split(' ')[1] || '');
+        [fb13, fb10].forEach(el => {
+            if (!el) return;
+            if (ok) {
+                el.style.color = 'var(--green)';
+                el.textContent = `${statusMsg} — Salvo na Nuvem ✓ (${hhmm})`;
+            } else {
+                el.style.color = '#D97706';
+                el.textContent = `${statusMsg} — Salvo neste navegador (${hhmm}); aguardando conexão com a Nuvem`;
+            }
+        });
+        return ok;
+    }
+
+    function populateAgentFormDatalists(reg) {
+        const rg = ALL_REGIONS.includes(reg) ? reg : 'SP';
+        const dlU = document.getElementById('dl-ag-units');
+        const dlA = document.getElementById('dl-ag-areas');
+        const dlL = document.getElementById('dl-ag-leaders');
+        if (dlU) {
+            const uKeys = Object.keys((STATE.unitsHist && STATE.unitsHist[rg]) || {});
+            dlU.innerHTML = uKeys.map(uk => {
+                const full = resolveCanonicalAgentUnit(rg, uk);
+                return `<option value="${full}">${uk}</option>`;
+            }).join('');
+        }
+        if (dlA) {
+            const areaSet = new Set();
+            ((STATE.sellerHist && STATE.sellerHist[rg] && STATE.sellerHist[rg].Lojas && STATE.sellerHist[rg].Lojas.groups) || []).forEach(g => { if (g && g.grupo) areaSet.add(g.grupo); });
+            ((STATE.sellerHist && STATE.sellerHist[rg] && STATE.sellerHist[rg].PaP && STATE.sellerHist[rg].PaP.groups) || []).forEach(g => { if (g && g.grupo) areaSet.add(g.grupo); });
+            Object.keys((STATE.unitsHist && STATE.unitsHist[rg]) || {}).forEach(uk => {
+                areaSet.add(resolveCanonicalAgentArea(rg, 'Lojas', resolveCanonicalAgentUnit(rg, uk), '', '', true));
+            });
+            (STATE.agents || []).filter(a => a && a[2] === rg && a[5]).forEach(a => areaSet.add(a[5]));
+            dlA.innerHTML = Array.from(areaSet).sort().map(ar => `<option value="${ar}"></option>`).join('');
+        }
+        if (dlL) {
+            const ldrSet = new Set(Object.keys((STATE.config.leaderCapacity && STATE.config.leaderCapacity[rg]) || {}));
+            (STATE.agents || []).filter(a => a && a[2] === rg && a[13] && !/^AMIGO\s+/i.test(a[13])).forEach(a => ldrSet.add(String(a[13]).toUpperCase().trim()));
+            dlL.innerHTML = Array.from(ldrSet).sort().map(ld => `<option value="${ld}"></option>`).join('');
+        }
+    }
+
+    function onNewAgentFormAutoFill(triggerSource) {
+        const regEl = document.getElementById('new-ag-reg');
+        const chEl  = document.getElementById('new-ag-canal');
+        const uniEl = document.getElementById('new-ag-uni');
+        const arEl  = document.getElementById('new-ag-area');
+        const ldEl  = document.getElementById('new-ag-lider');
+        if (!chEl || !uniEl || !arEl || !ldEl) return;
+
+        const rg = (regEl && regEl.value) || getMetasEditorReg();
+        const ch = chEl.value || 'Lojas';
+        const rawUni = uniEl.value.trim();
+        const curLider = ldEl.value.trim().toUpperCase();
+
+        if (triggerSource === 'canal') {
+            if (ch === 'Bko' && !curLider) ldEl.value = 'BRENNA MOURA';
+        }
+
+        if (ch === 'Lojas' && rawUni) {
+            const canonU = resolveCanonicalAgentUnit(rg, rawUni);
+            const suggestedArea = resolveCanonicalAgentArea(rg, 'Lojas', canonU, '', curLider, true);
+            if (triggerSource === 'uni' || triggerSource === 'canal' || !arEl.value.trim() || /^Coor\b/i.test(arEl.value) || /^IS\s+/i.test(arEl.value)) {
+                arEl.value = suggestedArea;
+            }
+            if (!curLider) {
+                const peer = (STATE.agents || []).find(a => a && a[2] === rg && a[4] === 'Lojas' && a[7] === 'Ativo' && normName(a[5]) === normName(arEl.value || suggestedArea) && a[13]);
+                if (peer) ldEl.value = String(peer[13]).toUpperCase().trim();
+            }
+        } else if (ch === 'PaP') {
+            const canonU = resolveCanonicalAgentUnit(rg, rawUni || (rg === 'SP' ? 'GRS' : ''));
+            if (triggerSource === 'lider' || triggerSource === 'canal' || !arEl.value.trim() || /^AN\s*-/i.test(arEl.value) || /^IS\s+/i.test(arEl.value)) {
+                arEl.value = resolveCanonicalAgentArea(rg, 'PaP', canonU, '', ldEl.value.trim(), true);
+            }
+        } else if (ch === 'Inside Sales') {
+            arEl.value = 'IS ' + rg;
+        } else if (ch === 'Bko') {
+            const canonU = resolveCanonicalAgentUnit(rg, rawUni || (rg === 'SP' ? 'GRS' : ''));
+            arEl.value = 'Loja ' + normalizeUnitKey(canonU);
+        }
+    }
+
     function syncAllAgentGoalsFromMatrix() {
         ensureRegionSkeletons();
+        healAllAgentsStructure(false);
         if (Array.isArray(STATE.agents)) {
             STATE.agents.forEach(a => {
                 if (a && (a[4] === 'Lojas' || a[4] === 'PaP')) {
@@ -8921,14 +9259,15 @@ gap: 0.75rem;
             if (a[2] !== currentRegion || a[7] === 'Inativo') return;
             if (a[4] === 'Bko' || a[4] === 'Aprendiz') return;
             const k = normName(a[0]);
-            const hRec = byKeyHist[k] || {};
+            const hRec = resolveHistEntryBySellerKey(byKeyHist, k) || {};
             pM[k] = {
                 key: k,
                 nome: a[0].toUpperCase(),
                 apelido: a[1] || a[0].split(' ')[0],
                 un: a[3],
                 ch: a[4],
-                ar: (a[5] || '').trim(),
+                lider: (a[13] || '').trim(),
+                ar: resolveCanonicalAgentArea(currentRegion, a[4], a[3], a[5], a[13], false),
                 mV: Number(a[8]) || 0,
                 mA: Number(a[9]) || 0,
                 v: 0,
@@ -9086,9 +9425,20 @@ gap: 0.75rem;
             } else {
                 rawKey = r[4] || '';
             }
-            const k = normName(rawKey);
+            let k = normName(rawKey);
             if (!k) return;
             if (ch !== 'AA' && ch !== 'Digital' && (k === 'NAO IDENTIFICADO' || k === 'N IDENTIFICADO')) return;
+            if (!pM[k] && (ch === 'Lojas' || ch === 'PaP')) {
+                const rp = k.split(' ').filter(Boolean);
+                if (rp.length >= 2) {
+                    const hitKey = Object.keys(pM).find(pk => {
+                        if (pM[pk].ch !== ch) return false;
+                        const pp = pk.split(' ').filter(Boolean);
+                        return pp.length >= 2 && pp[0] === rp[0] && pp[pp.length - 1] === rp[rp.length - 1];
+                    });
+                    if (hitKey) k = hitKey;
+                }
+            }
             if (!pM[k]) {
                 if (ch === 'PaP' || ch === 'Lojas') return;
                 if (ch !== 'Inside Sales' && ch !== 'Digital') {
@@ -9245,9 +9595,9 @@ gap: 0.75rem;
             'row-total row-unit-hdr'
         );
 
-        // Hierarchical grouping for Lojas (by AN - Loja) and PaP (by Coordenação)
+        // Hierarchical grouping for Lojas (by AN - Loja) and PaP (by Coordenação) — supports dynamic stores & all regionals
         const savedGroups = regSellerHist.groups || [];
-        if ((channelFilter === 'Lojas' || channelFilter === 'PaP') && savedGroups.length > 0) {
+        if ((channelFilter === 'Lojas' || channelFilter === 'PaP') && (savedGroups.length > 0 || channelItems.length > 0)) {
             const groupedMap = {};
             savedGroups.forEach(g => {
                 groupedMap[normName(g.grupo)] = {
@@ -9260,11 +9610,28 @@ gap: 0.75rem;
 
             const ungrouped = [];
             channelItems.forEach(it => {
-                const gk = normName(it.ar);
-                if (groupedMap[gk]) {
+                const resolvedAr = resolveCanonicalAgentArea(currentRegion, channelFilter, it.un, it.ar, it.lider || '', false);
+                it.ar = resolvedAr;
+                const gk = normName(resolvedAr);
+                if (gk) {
+                    if (!groupedMap[gk]) {
+                        groupedMap[gk] = {
+                            grupo: resolvedAr,
+                            vHist: Array(totalMeses).fill(null),
+                            aHist: Array(totalMeses).fill(null),
+                            members: []
+                        };
+                    }
                     groupedMap[gk].members.push(it);
                 } else {
                     ungrouped.push(it);
+                }
+            });
+            Object.values(groupedMap).forEach(grp => {
+                const hasRealGrpHist = Array.isArray(grp.vHist) && grp.vHist.some(x => x !== null && x !== undefined);
+                if (!hasRealGrpHist && grp.members.length > 0) {
+                    grp.vHist = sumHistArrays(grp.members, 'vHist', totalMeses);
+                    grp.aHist = sumHistArrays(grp.members, 'aHist', totalMeses);
                 }
             });
 
@@ -10664,7 +11031,7 @@ gap: 0.75rem;
                 const pCnt = getAgentPortCount(a, currentRegion);
                 pM[k] = {
                     key: k, nome: a[0].toUpperCase(), apelido: a[1] || a[0].split(' ')[0],
-                    un: a[3], ar: (a[5] || '').trim(), mV: agMVMovel, mA: agMAtiv,
+                    un: a[3], lider: (a[13] || '').trim(), ar: resolveCanonicalAgentArea(currentRegion, a[4], a[3], a[5], a[13], false), mV: agMVMovel, mA: agMAtiv,
                     v: 0, a: 0, port: pCnt,
                     vHist: Array.isArray(hRec.vHist) ? hRec.vHist : Array(nM).fill(null),
                     aHist: Array.isArray(hRec.aHist) ? hRec.aHist : Array(nM).fill(null)
@@ -10842,14 +11209,20 @@ gap: 0.75rem;
         const regSellerHist = (STATE.sellerHist && STATE.sellerHist[currentRegion] && STATE.sellerHist[currentRegion][chTarget]) || { groups: [] };
         const savedGroups = regSellerHist.groups || [];
 
-        if ((chTarget === 'Lojas' || chTarget === 'PaP') && savedGroups.length > 0) {
+        if ((chTarget === 'Lojas' || chTarget === 'PaP') && (savedGroups.length > 0 || channelItems.length > 0)) {
             const groupedMap = {};
             savedGroups.forEach(g => { groupedMap[normName(g.grupo)] = { grupo: g.grupo, members: [] }; });
             const ungrouped = [];
             channelItems.forEach(it => {
-                const gk = normName(it.ar);
-                if (groupedMap[gk]) groupedMap[gk].members.push(it);
-                else ungrouped.push(it);
+                const resolvedAr = resolveCanonicalAgentArea(currentRegion, chTarget, it.un, it.ar, it.lider || '', false);
+                it.ar = resolvedAr;
+                const gk = normName(resolvedAr);
+                if (gk) {
+                    if (!groupedMap[gk]) groupedMap[gk] = { grupo: resolvedAr, members: [] };
+                    groupedMap[gk].members.push(it);
+                } else {
+                    ungrouped.push(it);
+                }
             });
             Object.values(groupedMap).forEach(grp => {
                 const matchingMembers = grp.members.filter(m => !query || normName(m.nome).includes(query) || normName(m.apelido).includes(query) || normName(grp.grupo).includes(query));
@@ -13267,6 +13640,23 @@ gap: 0.75rem;
         };
 
         const leadersMap = {};
+        const regCapsMap = (STATE.config && STATE.config.leaderCapacity && STATE.config.leaderCapacity[reg]) || {};
+        Object.keys(regCapsMap).forEach(capLdr => {
+            const c = regCapsMap[capLdr] || {};
+            const hasCap = (Number(c.livresAR) || 0) + (Number(c.livresPaP) || 0) + (Number(c.ocupadasAR) || 0) + (Number(c.ocupadasPaP) || 0) > 0;
+            if (!hasCap || capLdr === 'KELVIN ANZORENA' || capLdr.startsWith('LÍDER AA')) return;
+            const cSet = new Set();
+            if ((Number(c.livresAR) || 0) > 0 || (Number(c.ocupadasAR) || 0) > 0) cSet.add('UND');
+            if ((Number(c.livresPaP) || 0) > 0 || (Number(c.ocupadasPaP) || 0) > 0) cSet.add('PaP');
+            if (cSet.size === 0) cSet.add('UND');
+            leadersMap[capLdr] = {
+                nome: capLdr,
+                canais: cSet,
+                metaAltas: 0, realAltas: 0, projAltas: 0,
+                metaAtiv: 0,  realAtiv: 0,  projAtiv: 0,
+                metaPort: 0,  realPort: 0
+            };
+        });
         let kelvinPortReal = 0;
 
         STATE.agents.forEach(a => {
@@ -13663,26 +14053,73 @@ gap: 0.75rem;
     }
 
     function updateAgentAdm(idx, val) {
-        if (!checkAdminPass()) { renderAll(); return; }
+        if (!checkAdminPass(() => renderAgentsCrudTable())) { renderAgentsCrudTable(); return; }
+        if (!STATE.agents[idx]) return;
         STATE.agents[idx][6] = (val || '').trim();
-        syncAllAgentGoalsFromMatrix();
-        stampMetasStructureUpdate();
-        saveLocalStateCache();
-        renderAll();
-        pushCloudState(false);
-        const fb = document.getElementById('import-feedback');
-        if (fb) fb.textContent = 'Data de admissão / rampagem atualizada e sincronizada na Nuvem!';
+        commitStructureAndSyncCloud(`Admissão/Rampagem de "${STATE.agents[idx][0]}" atualizada`);
     }
 
     function updateAgentLeader(idx, val) {
-        if (!checkAdminPass()) { renderAll(); return; }
-        STATE.agents[idx][13] = (val || '').trim().toUpperCase();
-        stampMetasStructureUpdate();
-        saveLocalStateCache();
-        renderAll();
-        pushCloudState(false);
-        const fb = document.getElementById('import-feedback');
-        if (fb) fb.textContent = 'Líder atualizado e sincronizado na Nuvem!';
+        if (!checkAdminPass(() => renderAgentsCrudTable())) { renderAgentsCrudTable(); return; }
+        const ag = STATE.agents[idx];
+        if (!ag) return;
+        const oldLeader = String(ag[13] || '').trim().toUpperCase();
+        const newLeader = String(val || '').replace(/\s+/g, ' ').trim().toUpperCase();
+        ag[13] = newLeader;
+        if (ag[4] === 'PaP') {
+            const oldDerived = derivePapGroupFromLeader(ag[2], oldLeader, []);
+            if (!ag[5] || normName(ag[5]) === normName(oldDerived) || /^AMIGO\s+/i.test(ag[5])) {
+                ag[5] = resolveCanonicalAgentArea(ag[2], 'PaP', ag[3], '', newLeader, true);
+            }
+        }
+        syncLeaderOccupiedFromAgents(ag[2]);
+        commitStructureAndSyncCloud(`Líder de "${ag[0]}" atualizado para ${newLeader || '-'}`);
+    }
+
+    function updateAgentField(idx, field, rawVal) {
+        if (!checkAdminPass(() => renderAgentsCrudTable())) { renderAgentsCrudTable(); return; }
+        const ag = STATE.agents[idx];
+        if (!ag) return;
+        const reg = ag[2] || getMetasEditorReg();
+
+        if (field === 'canal') {
+            const newCh = String(rawVal || 'Lojas').trim();
+            ag[4] = newCh;
+            if (newCh === 'Bko' && (!ag[13] || /^AMIGO\s+/i.test(ag[13]))) ag[13] = 'BRENNA MOURA';
+            ag[5] = resolveCanonicalAgentArea(reg, newCh, ag[3], '', ag[13], true);
+            syncLeaderOccupiedFromAgents(reg);
+            commitStructureAndSyncCloud(`Canal de "${ag[0]}" alterado para ${newCh}`);
+        } else if (field === 'uni') {
+            const canonU = resolveCanonicalAgentUnit(reg, rawVal);
+            ag[3] = canonU;
+            if (ag[4] === 'Lojas') {
+                ag[5] = resolveCanonicalAgentArea(reg, 'Lojas', canonU, '', ag[13], true);
+            } else if (ag[4] === 'Bko') {
+                ag[5] = 'Loja ' + normalizeUnitKey(canonU);
+            }
+            commitStructureAndSyncCloud(`Unidade de "${ag[0]}" atualizada para ${canonU} (${ag[5]})`);
+        } else if (field === 'area') {
+            const newArea = resolveCanonicalAgentArea(reg, ag[4], ag[3], rawVal, ag[13], false);
+            ag[5] = newArea;
+            ensureSellerHistEntryForAgent(ag);
+            commitStructureAndSyncCloud(`Alocação de "${ag[0]}" atualizada para ${newArea}`);
+        } else if (field === 'status') {
+            ag[7] = (rawVal === 'Inativo') ? 'Inativo' : 'Ativo';
+            syncLeaderOccupiedFromAgents(reg);
+            commitStructureAndSyncCloud(`Status de "${ag[0]}" alterado para ${ag[7]}`);
+        }
+    }
+
+    function deleteAgentPermanently(idx) {
+        if (!checkAdminPass(() => deleteAgentPermanently(idx))) return;
+        const ag = STATE.agents[idx];
+        if (!ag) return;
+        if (!confirm(`Excluir DEFINITIVAMENTE o cadastro de "${ag[0]}" (${ag[2]})?\n\nDica: Se quiser apenas ocultar mantendo histórico de admissão, mude o Status para "Inativo".`)) return;
+        const removedName = ag[0];
+        const reg = ag[2];
+        STATE.agents.splice(idx, 1);
+        syncLeaderOccupiedFromAgents(reg);
+        commitStructureAndSyncCloud(`Cadastro de "${removedName}" excluído definitivamente`);
     }
 
     let agentsCrudRegion = 'SP';
@@ -13692,56 +14129,123 @@ gap: 0.75rem;
         const tblEl = document.getElementById('p10-agents-crud');
         if (!tblEl) return;
 
-        const agReg = currentRegion || agentsCrudRegion || 'SP';
-        const cnt = STATE.agents.filter(a => a[2] === agReg && a[7] !== 'Inativo').length;
+        const agReg = getMetasEditorReg();
+        agentsCrudRegion = agReg;
+        populateAgentFormDatalists(agReg);
+
+        const activeCnt = STATE.agents.filter(a => a && a[2] === agReg && a[7] !== 'Inativo' && a[4] !== 'Aprendiz').length;
+        const inactCnt  = STATE.agents.filter(a => a && a[2] === agReg && a[7] === 'Inativo' && a[4] !== 'Aprendiz').length;
         const lblEl = document.getElementById('p10-agents-reg-lbl');
-        if (lblEl) lblEl.textContent = `${agReg} (${cnt})`;
+        if (lblEl) lblEl.textContent = `${agReg} (${activeCnt} ativos${inactCnt > 0 ? ' • ' + inactCnt + ' inativos' : ''})`;
         const selEl = document.getElementById('new-ag-reg');
         if (selEl && selEl.value !== agReg) selEl.value = agReg;
 
+        const bToggleInact = document.getElementById('btn-toggle-inactive-agents');
+        const lToggleInact = document.getElementById('lbl-toggle-inactive-agents');
+        if (bToggleInact) bToggleInact.classList.toggle('active', showInactiveAgentsCrud);
+        if (lToggleInact) lToggleInact.textContent = showInactiveAgentsCrud ? `Ocultar Inativos (${inactCnt})` : `Exibir Inativos (${inactCnt})`;
+
+        const bkoCfg = (STATE.config && STATE.config.bkoConfig) || {};
+        const showBkoInd2 = !!bkoCfg.ind2Enabled;
+
         const q = normName((document.getElementById('p10-search-agent') && document.getElementById('p10-search-agent').value) || '');
-        let hCrud = `<table><thead><tr><th class="left">Vendedor / Bko (${agReg})</th><th>Canal</th><th>Admissão</th><th>Líder</th><th>M. Altas</th><th>M. Ativ.</th><th class="grp-sep">Portab.</th><th>Ação</th></tr></thead><tbody>`;
+        let hCrud = `<table><thead><tr>
+            <th class="left">Colaborador (${agReg})</th>
+            <th>Canal</th>
+            <th>Unidade</th>
+            <th>Loja / Coord. (Grupo)</th>
+            <th>Admissão</th>
+            <th>Líder</th>
+            <th>M. Altas / %AA</th>
+            ${showBkoInd2 ? '<th>Ind.2 Bko (Meta/Real)</th>' : ''}
+            <th>M. Ativ.</th>
+            <th class="grp-sep">Portab.</th>
+            <th>Status</th>
+            <th>Ação</th>
+        </tr></thead><tbody>`;
 
         const sortedAgents = STATE.agents
             .map((a, idx) => ({ data: a, idx: idx }))
-            .filter(item => item.data[2] === agReg && item.data[7] !== 'Inativo')
-            .filter(item => !q || normName(item.data[0]).includes(q) || normName(item.data[4]).includes(q) || normName(item.data[13]).includes(q) || normName(item.data[3]).includes(q))
-            .sort((a, b) => a.data[0].localeCompare(b.data[0]));
+            .filter(item => item.data && item.data[2] === agReg && item.data[4] !== 'Aprendiz')
+            .filter(item => showInactiveAgentsCrud || item.data[7] !== 'Inativo')
+            .filter(item => !q || normName(item.data[0]).includes(q) || normName(item.data[4]).includes(q) || normName(item.data[13]).includes(q) || normName(item.data[3]).includes(q) || normName(item.data[5]).includes(q))
+            .sort((a, b) => {
+                if ((a.data[7] === 'Inativo') !== (b.data[7] === 'Inativo')) return a.data[7] === 'Inativo' ? 1 : -1;
+                return String(a.data[0] || '').localeCompare(String(b.data[0] || ''));
+            });
 
+        const colSpanEmpty = showBkoInd2 ? 12 : 11;
         if (sortedAgents.length === 0) {
-            hCrud += `<tr><td colspan="8" style="padding:14px; color:var(--text-muted); font-style:italic;">Nenhum colaborador encontrado para REG. ${agReg}.</td></tr>`;
+            hCrud += `<tr><td colspan="${colSpanEmpty}" style="padding:14px; color:var(--text-muted); font-style:italic;">Nenhum colaborador encontrado para REG. ${agReg}. Utilize a barra superior para inserir.</td></tr>`;
         } else {
             sortedAgents.forEach(item => {
                 const a = item.data;
                 const idx = item.idx;
-                const isSeller = (a[4] === 'Lojas' || a[4] === 'PaP' || a[4] === 'Inside Sales');
-                const allowPort = (a[4] === 'Bko' || a[4] === 'Lojas' || a[4] === 'PaP');
-                const isAutoMeta = (a[4] === 'Lojas' || a[4] === 'PaP');
-                const mAltasCell = isSeller
-                    ? (isAutoMeta 
-                        ? `<div title="Meta gerada dinamicamente via Matriz de Produtividade x DU Total" style="width:40px; text-align:center; font-weight:700; color:var(--evo-blue); background:#F1F5F9; border:1px solid #CBD5E1; border-radius:4px; padding:1px 0; margin:0 auto; cursor:help;">${Number(a[9]) || 0}</div>`
-                        : `<input type="number" min="0" value="${Number(a[9]) || 0}" style="width:40px; text-align:center; font-weight:600; background:#FFFBEB; border:1px solid #C59B27;" onchange="updateAgentMeta(${idx}, 'altas', this.value)">`
-                      )
-                    : `<span style="color:var(--text-muted);">-</span>`;
+                const ch = a[4] || 'Lojas';
+                const isInact = (a[7] === 'Inativo');
+                const isSeller = (ch === 'Lojas' || ch === 'PaP' || ch === 'Inside Sales');
+                const allowPort = (ch === 'Bko' || ch === 'Lojas' || ch === 'PaP');
+                const isAutoMeta = (ch === 'Lojas' || ch === 'PaP');
+                const uShortDisp = normalizeUnitKey(a[3] || '');
+                const bkoKey = normName(a[0]);
+                const bkoRec = (bkoCfg.byAgent && bkoCfg.byAgent[bkoKey]) || { metaEficAA: bkoCfg.ind1MetaDefault || 85, metaInd2: 100, realInd2: 0 };
+                const encBko = encodeURIComponent(bkoKey);
+
+                let mAltasCell = `<span style="color:var(--text-muted);">-</span>`;
+                if (isAutoMeta) {
+                    const ramp = getAgentRampInfo(a[6], ch, agReg);
+                    mAltasCell = `<div title="Meta automática via Rampagem (${ramp.tierLabel} • Vendas: ${Number(a[8])||0})" style="width:44px; text-align:center; font-weight:700; color:var(--evo-blue); background:#F1F5F9; border:1px solid #CBD5E1; border-radius:4px; padding:2px 0; margin:0 auto; cursor:help;">${Number(a[9]) || 0}</div>`;
+                } else if (ch === 'Inside Sales') {
+                    mAltasCell = `<input type="number" min="0" value="${Number(a[9]) || 0}" style="width:46px; text-align:center; font-weight:600; background:#FFFBEB; border:1px solid #C59B27;" onchange="updateAgentMeta(${idx}, 'altas', this.value)">`;
+                } else if (ch === 'Bko') {
+                    mAltasCell = `<input type="number" min="0" max="100" step="0.5" title="Meta % Eficiência Canal AA (Analista Bko)" value="${Number(bkoRec.metaEficAA != null ? bkoRec.metaEficAA : 85)}" style="width:48px; text-align:center; font-weight:700; background:#EFF6FF; border:1px solid #0284C7; color:#0C4A6E;" onchange="updateBkoAgentMetric(decodeURIComponent('${encBko}'), 'metaEficAA', this.value)">`;
+                }
+
+                const bkoInd2Cell = showBkoInd2
+                    ? (ch === 'Bko'
+                        ? `<div style="display:inline-flex; gap:3px; align-items:center;">
+                            <input type="number" min="0" step="0.5" title="Meta 2º Indicador" value="${Number(bkoRec.metaInd2 || 0)}" style="width:42px; text-align:center;" onchange="updateBkoAgentMetric(decodeURIComponent('${encBko}'), 'metaInd2', this.value)">
+                            <input type="number" min="0" step="0.5" title="Realizado 2º Indicador" value="${Number(bkoRec.realInd2 || 0)}" style="width:42px; text-align:center; background:#FFFBEB; border:1px solid #C59B27;" onchange="updateBkoAgentMetric(decodeURIComponent('${encBko}'), 'realInd2', this.value)">
+                           </div>`
+                        : `<span style="color:var(--text-muted);">-</span>`)
+                    : '';
+
                 const mAtivCell = isSeller
-                    ? `<input type="number" min="0" value="${Number(a[10]) || 0}" style="width:40px; text-align:center; font-weight:600; background:#FFFBEB; border:1px solid #C59B27;" onchange="updateAgentMeta(${idx}, 'ativ', this.value)">`
+                    ? `<input type="number" min="0" value="${Number(a[10]) || 0}" style="width:44px; text-align:center; font-weight:600; background:#FFFBEB; border:1px solid #C59B27;" onchange="updateAgentMeta(${idx}, 'ativ', this.value)">`
                     : `<span style="color:var(--text-muted);">-</span>`;
                 const portCell = allowPort
-                    ? `<input type="number" min="0" value="${Number(a[12]) || 0}" style="width:40px; text-align:center; font-weight:600; background:#FFFBEB; border:1px solid #C59B27;" onchange="updateAgentPort(${idx}, this.value)">`
+                    ? `<input type="number" min="0" value="${Number(a[12]) || 0}" style="width:44px; text-align:center; font-weight:600; background:#FFFBEB; border:1px solid #C59B27;" onchange="updateAgentPort(${idx}, this.value)">`
                     : `<span style="color:var(--text-muted);">-</span>`;
                 const admIsoVal = parseAdmIso(a[6]) || '';
                 const admCell = isSeller
                     ? `<input type="date" value="${admIsoVal}" style="width:94px; padding:1px 2px; font-size:0.61rem; border:1px solid #CBD5E1;" onchange="updateAgentAdm(${idx}, this.value)">`
                     : `<span style="color:var(--text-muted);">-</span>`;
-                hCrud += `<tr>
-                    <td class="left" title="${a[0]} (${a[3]})"><span class="p10-ag-name"><b>${a[0]}</b></span></td>
-                    <td>${a[4]}</td>
+
+                hCrud += `<tr style="${isInact ? 'opacity:0.58; background:#F8FAFC;' : ''}">
+                    <td class="left" title="${a[0]} (${a[3]} • ${a[5]})"><span class="p10-ag-name"><b>${a[0]}</b></span></td>
+                    <td>
+                        <select style="width:74px; padding:2px; font-size:0.62rem; font-weight:600; border:1px solid #CBD5E1;" onchange="updateAgentField(${idx}, 'canal', this.value)">
+                            <option value="Lojas" ${ch === 'Lojas' ? 'selected' : ''}>Lojas</option>
+                            <option value="PaP" ${ch === 'PaP' ? 'selected' : ''}>PaP</option>
+                            <option value="Inside Sales" ${ch === 'Inside Sales' ? 'selected' : ''}>Inside Sales</option>
+                            <option value="Bko" ${ch === 'Bko' ? 'selected' : ''}>Bko</option>
+                        </select>
+                    </td>
+                    <td><input type="text" list="dl-ag-units" value="${uShortDisp}" title="${a[3] || ''}" style="width:62px; padding:2px 4px; font-size:0.62rem; font-weight:700; text-align:center; border:1px solid #CBD5E1; text-transform:uppercase;" onchange="updateAgentField(${idx}, 'uni', this.value)"></td>
+                    <td><input type="text" list="dl-ag-areas" value="${a[5] || ''}" title="Grupo de alocação em Canais & Vendedores e Painel Móvel" style="width:104px; padding:2px 4px; font-size:0.62rem; font-weight:700; color:var(--evo-navy); background:#EFF6FF; border:1px solid #93C5FD;" onchange="updateAgentField(${idx}, 'area', this.value)"></td>
                     <td>${admCell}</td>
-                    <td><input type="text" value="${(a[13] || a[5] || '').toUpperCase()}" style="width:112px; padding:2px 4px; font-size:0.63rem; font-weight:600; border:1px solid #CBD5E1; text-transform:uppercase;" onchange="updateAgentLeader(${idx}, this.value)"></td>
+                    <td><input type="text" list="dl-ag-leaders" value="${(a[13] || '').toUpperCase()}" style="width:106px; padding:2px 4px; font-size:0.62rem; font-weight:600; border:1px solid #CBD5E1; text-transform:uppercase;" onchange="updateAgentLeader(${idx}, this.value)"></td>
                     <td>${mAltasCell}</td>
+                    ${bkoInd2Cell}
                     <td>${mAtivCell}</td>
                     <td class="grp-sep">${portCell}</td>
-                    <td><button class="btn danger" onclick="removeAgent(${idx})"><i class="fa-solid fa-trash-can"></i></button></td>
+                    <td>
+                        <select style="width:60px; padding:2px; font-size:0.62rem; font-weight:700; color:${isInact ? 'var(--red)' : 'var(--green)'}; border:1px solid #CBD5E1;" onchange="updateAgentField(${idx}, 'status', this.value)">
+                            <option value="Ativo" ${!isInact ? 'selected' : ''}>Ativo</option>
+                            <option value="Inativo" ${isInact ? 'selected' : ''}>Inativo</option>
+                        </select>
+                    </td>
+                    <td><button type="button" class="btn danger" title="Excluir cadastro definitivamente" onclick="deleteAgentPermanently(${idx})"><i class="fa-solid fa-trash-can"></i></button></td>
                 </tr>`;
             });
         }
@@ -13753,7 +14257,8 @@ gap: 0.75rem;
         const tblEl = document.getElementById('p10-aa-crud');
         if (!tblEl) return;
 
-        const aaReg = currentRegion || aaCrudRegion || 'SP';
+        const aaReg = getMetasEditorReg();
+        aaCrudRegion = aaReg;
         const lblEl = document.getElementById('p10-aa-reg-lbl');
         if (lblEl) lblEl.textContent = aaReg;
         const aaMetas = STATE.config.aaMetas || {};
@@ -13772,7 +14277,7 @@ gap: 0.75rem;
                 return a.localeCompare(b);
             });
 
-        let hAa = `<table><thead><tr><th class="left">Parceiro AA (${aaReg})</th><th>M. Vnd</th><th class="grp-sep">FC Vnd</th><th>M. Alt</th><th class="grp-sep">FC Alt</th><th class="grp-sep">Ativ. Móv.</th><th>Status</th><th>Ação</th></tr></thead><tbody>`;
+        let hAa = `<table><thead><tr><th class="left">Parceiro AA &amp; Razão Social BI (${aaReg})</th><th>M. Vnd</th><th class="grp-sep">FC Vnd</th><th>M. Alt</th><th class="grp-sep">FC Alt</th><th class="grp-sep">Ativ. Móv.</th><th>Status</th><th>Ação</th></tr></thead><tbody>`;
         if (filteredKeys.length === 0) {
             hAa += `<tr><td colspan="8" style="padding:14px; color:var(--text-muted); font-style:italic;">Nenhum parceiro AA encontrado. Utilize o formulário acima para inserir.</td></tr>`;
         } else {
@@ -13780,20 +14285,22 @@ gap: 0.75rem;
                 const info = aaMetas[fantasia];
                 const regGoals = getAaRegionGoals(info, aaReg);
                 const encKey = encodeURIComponent(fantasia);
-                const razTitle = info.raz ? `${fantasia} — ${info.raz}` : fantasia;
-                const razSub = (info.raz && info.raz !== fantasia) ? `<div class="p10-aa-name" style="font-size:0.57rem; color:var(--text-muted); font-weight:400;">${info.raz}</div>` : '';
-                hAa += `<tr>
-                    <td class="left" title="${razTitle}"><div class="p10-aa-name"><b>${fantasia}</b></div>${razSub}</td>
-                    <td><input type="number" min="0" value="${regGoals.mV}" style="width:40px; text-align:center; font-weight:600; background:#FFFBEB; border:1px solid #C59B27;" onchange="updateAaMeta(decodeURIComponent('${encKey}'), 'mV', this.value, '${aaReg}')"></td>
-                    <td class="grp-sep"><input type="number" min="0" value="${regGoals.fcV}" style="width:40px; text-align:center; font-weight:600; background:#E0F2FE; border:1px solid #0284C7;" onchange="updateAaMeta(decodeURIComponent('${encKey}'), 'fcV', this.value, '${aaReg}')"></td>
-                    <td><input type="number" min="0" value="${regGoals.mA}" style="width:40px; text-align:center; font-weight:600; background:#FFFBEB; border:1px solid #C59B27;" onchange="updateAaMeta(decodeURIComponent('${encKey}'), 'mA', this.value, '${aaReg}')"></td>
-                    <td class="grp-sep"><input type="number" min="0" value="${regGoals.fcA}" style="width:40px; text-align:center; font-weight:600; background:#E0F2FE; border:1px solid #0284C7;" onchange="updateAaMeta(decodeURIComponent('${encKey}'), 'fcA', this.value, '${aaReg}')"></td>
+                const isNId = (normName(fantasia) === 'N IDENTIFICADO');
+                const razInput = isNId
+                    ? `<div style="font-size:0.56rem; color:var(--text-muted);">Padrão s/ vínculo</div>`
+                    : `<input type="text" value="${(info.raz || fantasia).replace(/"/g, '&quot;')}" title="Razão Social exata no BI (De-Para automático)" style="width:138px; padding:1px 4px; font-size:0.58rem; color:var(--text-muted); border:1px dashed #CBD5E1; margin-top:1px; text-transform:uppercase;" onchange="updateAaMeta(decodeURIComponent('${encKey}'), 'raz', this.value, '${aaReg}')">`;
+                hAa += `<tr style="${info.status === 'Inativo' ? 'opacity:0.6;' : ''}">
+                    <td class="left" title="${fantasia} — ${info.raz || fantasia}"><div class="p10-aa-name"><b>${fantasia}</b></div>${razInput}</td>
+                    <td><input type="number" min="0" value="${regGoals.mV}" style="width:42px; text-align:center; font-weight:600; background:#FFFBEB; border:1px solid #C59B27;" onchange="updateAaMeta(decodeURIComponent('${encKey}'), 'mV', this.value, '${aaReg}')"></td>
+                    <td class="grp-sep"><input type="number" min="0" value="${regGoals.fcV}" style="width:42px; text-align:center; font-weight:600; background:#E0F2FE; border:1px solid #0284C7;" onchange="updateAaMeta(decodeURIComponent('${encKey}'), 'fcV', this.value, '${aaReg}')"></td>
+                    <td><input type="number" min="0" value="${regGoals.mA}" style="width:42px; text-align:center; font-weight:600; background:#FFFBEB; border:1px solid #C59B27;" onchange="updateAaMeta(decodeURIComponent('${encKey}'), 'mA', this.value, '${aaReg}')"></td>
+                    <td class="grp-sep"><input type="number" min="0" value="${regGoals.fcA}" style="width:42px; text-align:center; font-weight:600; background:#E0F2FE; border:1px solid #0284C7;" onchange="updateAaMeta(decodeURIComponent('${encKey}'), 'fcA', this.value, '${aaReg}')"></td>
                     <td class="grp-sep"><div title="Ativações Móvel automática: 20% de Altas (Vendas Móvel: ${regGoals.mVMovel})" style="width:38px; text-align:center; font-weight:700; color:var(--evo-blue); background:#F1F5F9; border:1px solid #CBD5E1; border-radius:4px; padding:1px 0; margin:0 auto; cursor:help;">${regGoals.mAtiv}</div></td>
                     <td><select style="width:60px; font-weight:600; border:1px solid #CBD5E1;" onchange="updateAaMeta(decodeURIComponent('${encKey}'), 'status', this.value, '${aaReg}')">
                         <option value="Ativo" ${info.status === 'Ativo' ? 'selected' : ''}>Ativo</option>
                         <option value="Inativo" ${info.status === 'Inativo' ? 'selected' : ''}>Inativo</option>
                     </select></td>
-                    <td><button class="btn danger" title="Excluir Parceiro AA" onclick="removeAaPartner(decodeURIComponent('${encKey}'))"><i class="fa-solid fa-trash-can"></i></button></td>
+                    <td>${isNId ? '-' : `<button type="button" class="btn danger" title="Excluir Parceiro AA" onclick="removeAaPartner(decodeURIComponent('${encKey}'))"><i class="fa-solid fa-trash-can"></i></button>`}</td>
                 </tr>`;
             });
         }
@@ -14125,9 +14632,10 @@ gap: 0.75rem;
     }
 
     function updateAgentPort(idx, val) {
-        if (!checkAdminPass()) { renderAll(); return; }
+        if (!checkAdminPass(() => renderAgentsCrudTable())) { renderAgentsCrudTable(); return; }
         const nVal = Math.max(0, parseInt(val, 10) || 0);
         const ag = STATE.agents[idx];
+        if (!ag) return;
         ag[12] = nVal;
         ensureMovelPortSkeleton();
         const rg = ALL_REGIONS.includes(ag[2]) ? ag[2] : currentRegion;
@@ -14141,74 +14649,71 @@ gap: 0.75rem;
         } else {
             STATE.movelPort.bySeller[rg][nk].total = nVal;
         }
-        stampLastUpdate();
-        saveLocalStateCache();
-        renderAll();
-        pushCloudState(false);
-        const fb = document.getElementById('import-feedback');
-        if (fb) fb.textContent = 'Portabilidade atualizada e publicada automaticamente na Nuvem!';
+        commitStructureAndSyncCloud(`Portabilidade de "${ag[0]}" atualizada para ${nVal}`);
     }
 
     function updateAgentMeta(idx, field, val) {
-        if (!checkAdminPass()) { renderAll(); return; }
+        if (!checkAdminPass(() => renderAgentsCrudTable())) { renderAgentsCrudTable(); return; }
+        const ag = STATE.agents[idx];
+        if (!ag) return;
         const num = Math.max(0, parseInt(val, 10) || 0);
         if (field === 'altas') {
-            STATE.agents[idx][9] = num;
-            STATE.agents[idx][8] = Math.round(num * 1.25);
+            ag[9] = num;
+            ag[8] = Math.round(num * 1.25);
         } else if (field === 'ativ') {
-            STATE.agents[idx][10] = num;
+            ag[10] = num;
         }
-        stampMetasStructureUpdate();
-        saveLocalStateCache();
-        renderAll();
-        pushCloudState(false);
-        const fb = document.getElementById('import-feedback');
-        if (fb) fb.textContent = 'Meta do colaborador atualizada e sincronizada!';
+        commitStructureAndSyncCloud(`Meta individual de "${ag[0]}" atualizada`);
     }
 
     function updateAaMeta(fantasia, field, val, regTarget) {
-        if (!checkAdminPass()) { renderAll(); return; }
-        const targetReg = regTarget || aaCrudRegion || currentRegion || 'SP';
-        if (STATE.config.aaMetas && STATE.config.aaMetas[fantasia]) {
-            const info = STATE.config.aaMetas[fantasia];
-            if (field === 'status') {
-                info[field] = val;
-            } else {
-                const numVal = Math.max(0, parseInt(val, 10) || 0);
-                if (!info.metasByReg) info.metasByReg = {};
-                if (!info.metasByReg[targetReg]) {
-                    const curG = getAaRegionGoals(info, targetReg);
-                    info.metasByReg[targetReg] = Object.assign({}, curG);
-                }
-                info.metasByReg[targetReg][field] = numVal;
-                if (field === 'mV') info.metasByReg[targetReg].fcV = numVal;
-                if (field === 'mA') info.metasByReg[targetReg].fcA = numVal;
-                const effA = info.metasByReg[targetReg].fcA != null ? info.metasByReg[targetReg].fcA : info.metasByReg[targetReg].mA;
-                const { mAtiv, mVMovel } = calcAaMovelGoals(effA);
-                info.metasByReg[targetReg].mAtiv = mAtiv;
-                info.metasByReg[targetReg].mVMovel = mVMovel;
-                if ((info.reg || 'SP') === targetReg) {
-                    info.mV = info.metasByReg[targetReg].mV;
-                    info.fcV = info.metasByReg[targetReg].fcV;
-                    info.mA = info.metasByReg[targetReg].mA;
-                    info.fcA = info.metasByReg[targetReg].fcA;
-                    info.mAtiv = mAtiv;
-                    info.mVMovel = mVMovel;
-                }
+        if (!checkAdminPass(() => renderAaCrudTable())) { renderAaCrudTable(); return; }
+        const targetReg = regTarget || getMetasEditorReg();
+        if (!STATE.config.aaMetas || !STATE.config.aaMetas[fantasia]) return;
+        const info = STATE.config.aaMetas[fantasia];
+
+        if (field === 'status') {
+            info.status = val;
+        } else if (field === 'raz') {
+            const newRaz = String(val || '').replace(/\s+/g, ' ').trim().toUpperCase() || fantasia;
+            const oldRaz = info.raz;
+            if (!STATE.config.aaMap) STATE.config.aaMap = {};
+            if (oldRaz && oldRaz !== fantasia && STATE.config.aaMap[oldRaz] === fantasia) {
+                delete STATE.config.aaMap[oldRaz];
+            }
+            info.raz = newRaz;
+            STATE.config.aaMap[newRaz] = fantasia;
+            STATE.config.aaMap[fantasia] = fantasia;
+        } else {
+            const numVal = Math.max(0, parseInt(val, 10) || 0);
+            if (!info.metasByReg) info.metasByReg = {};
+            if (!info.metasByReg[targetReg]) {
+                info.metasByReg[targetReg] = Object.assign({}, getAaRegionGoals(info, targetReg));
+            }
+            info.metasByReg[targetReg][field] = numVal;
+            if (field === 'mV') info.metasByReg[targetReg].fcV = numVal;
+            if (field === 'mA') info.metasByReg[targetReg].fcA = numVal;
+            const effA = info.metasByReg[targetReg].fcA != null ? info.metasByReg[targetReg].fcA : info.metasByReg[targetReg].mA;
+            const { mAtiv, mVMovel } = calcAaMovelGoals(effA);
+            info.metasByReg[targetReg].mAtiv = mAtiv;
+            info.metasByReg[targetReg].mVMovel = mVMovel;
+            if ((info.reg || 'SP') === targetReg) {
+                info.mV = info.metasByReg[targetReg].mV;
+                info.fcV = info.metasByReg[targetReg].fcV;
+                info.mA = info.metasByReg[targetReg].mA;
+                info.fcA = info.metasByReg[targetReg].fcA;
+                info.mAtiv = mAtiv;
+                info.mVMovel = mVMovel;
             }
         }
-        stampMetasStructureUpdate();
-        saveLocalStateCache(true);
-        renderAll();
-        if (typeof renderMetasPanel === 'function') renderMetasPanel();
-        pushCloudState(false);
+        commitStructureAndSyncCloud(`Parceiro AA "${fantasia}" (${targetReg}) atualizado`);
     }
 
     function addAaManual() {
-        if (!checkAdminPass()) return;
-        const fantasia = (document.getElementById('new-aa-fantasia').value || '').trim().toUpperCase();
-        const razRaw   = (document.getElementById('new-aa-raz').value || '').trim().toUpperCase();
-        const reg      = document.getElementById('new-aa-reg').value || currentRegion;
+        if (!checkAdminPass(() => addAaManual())) return;
+        const fantasia = (document.getElementById('new-aa-fantasia').value || '').replace(/\s+/g, ' ').trim().toUpperCase();
+        const razRaw   = (document.getElementById('new-aa-raz').value || '').replace(/\s+/g, ' ').trim().toUpperCase();
+        const reg      = document.getElementById('new-aa-reg').value || getMetasEditorReg();
         const mV       = Math.max(0, parseInt(document.getElementById('new-aa-mv').value, 10) || 0);
         const mA       = Math.max(0, parseInt(document.getElementById('new-aa-ma').value, 10) || 0);
         const { mAtiv, mVMovel } = calcAaMovelGoals(mA);
@@ -14222,127 +14727,140 @@ gap: 0.75rem;
         if (!STATE.config.aaMetas) STATE.config.aaMetas = {};
         if (!STATE.config.aaMap) STATE.config.aaMap = {};
 
-        const metasByReg = {};
+        const existing = STATE.config.aaMetas[fantasia];
+        if (existing && existing.raz && existing.raz !== fantasia && STATE.config.aaMap[existing.raz] === fantasia) {
+            delete STATE.config.aaMap[existing.raz];
+        }
+        const metasByReg = (existing && existing.metasByReg) ? JSON.parse(JSON.stringify(existing.metasByReg)) : {};
         ALL_REGIONS.forEach(r => {
-            metasByReg[r] = (r === reg)
-                ? { mV: mV, mA: mA, mAtiv: mAtiv, mVMovel: mVMovel }
-                : { mV: 0, mA: 0, mAtiv: 0, mVMovel: 0 };
+            if (r === reg) {
+                metasByReg[r] = { mV, fcV: mV, mA, fcA: mA, mAtiv, mVMovel };
+            } else if (!metasByReg[r]) {
+                metasByReg[r] = { mV: 0, fcV: 0, mA: 0, fcA: 0, mAtiv: 0, mVMovel: 0 };
+            }
         });
 
         STATE.config.aaMetas[fantasia] = {
-            raz: raz,
-            reg: reg,
-            mV: mV,
-            mA: mA,
-            mAtiv: mAtiv,
-            mVMovel: mVMovel,
-            metasByReg: metasByReg,
+            raz,
+            reg: (existing && existing.reg) || reg,
+            mV, fcV: mV, mA, fcA: mA, mAtiv, mVMovel,
+            metasByReg,
             status: 'Ativo'
         };
         STATE.config.aaMap[raz] = fantasia;
-        if (raz !== fantasia) {
-            STATE.config.aaMap[fantasia] = fantasia;
-        }
-        const totM = ((STATE.historico[reg] && STATE.historico[reg].meses) || []).length || 10;
-        if (!STATE.sellerHist) STATE.sellerHist = {};
-        if (!STATE.sellerHist[reg]) STATE.sellerHist[reg] = {};
-        if (!STATE.sellerHist[reg].AA) STATE.sellerHist[reg].AA = { order: [], byKey: {} };
+        STATE.config.aaMap[fantasia] = fantasia;
+
         const aaKey = normName(fantasia);
-        if (!STATE.sellerHist[reg].AA.byKey[aaKey]) {
-            STATE.sellerHist[reg].AA.byKey[aaKey] = {
-                nome: fantasia,
-                vHist: Array(totM).fill(null),
-                aHist: Array(totM).fill(null)
-            };
-        }
-        if (Array.isArray(STATE.sellerHist[reg].AA.order) && !STATE.sellerHist[reg].AA.order.includes(fantasia)) {
-            STATE.sellerHist[reg].AA.order.push(fantasia);
-        }
+        ALL_REGIONS.forEach(r => {
+            const totM = ((STATE.historico[r] && STATE.historico[r].meses) || []).length || 10;
+            if (!STATE.sellerHist) STATE.sellerHist = {};
+            if (!STATE.sellerHist[r]) STATE.sellerHist[r] = {};
+            if (!STATE.sellerHist[r].AA) STATE.sellerHist[r].AA = { order: [], byKey: {} };
+            if (!STATE.sellerHist[r].AA.byKey) STATE.sellerHist[r].AA.byKey = {};
+            if (!STATE.sellerHist[r].AA.byKey[aaKey]) {
+                STATE.sellerHist[r].AA.byKey[aaKey] = { nome: fantasia, vHist: Array(totM).fill(null), aHist: Array(totM).fill(null) };
+            }
+            if (!STATE.movelSellerHist) STATE.movelSellerHist = {};
+            if (!STATE.movelSellerHist[r]) STATE.movelSellerHist[r] = {};
+            if (!STATE.movelSellerHist[r].AA) STATE.movelSellerHist[r].AA = { groups: [], byKey: {} };
+            if (!STATE.movelSellerHist[r].AA.byKey) STATE.movelSellerHist[r].AA.byKey = {};
+            if (!STATE.movelSellerHist[r].AA.byKey[aaKey]) {
+                STATE.movelSellerHist[r].AA.byKey[aaKey] = { nome: fantasia, vHist: Array(totM).fill(null), aHist: Array(totM).fill(null) };
+            }
+        });
 
         document.getElementById('new-aa-fantasia').value = '';
         document.getElementById('new-aa-raz').value = '';
         document.getElementById('new-aa-mv').value = '';
         document.getElementById('new-aa-ma').value = '';
-        if (document.getElementById('new-aa-mativ')) document.getElementById('new-aa-mativ').value = '';
-
         aaCrudRegion = reg;
-        stampMetasStructureUpdate();
-        renderAll();
-        pushCloudState(false);
-        const fb = document.getElementById('import-feedback');
-        if (fb) fb.textContent = `Parceiro AA "${fantasia}" (${reg}) cadastrado e sincronizado na nuvem!`;
+        commitStructureAndSyncCloud(`Parceiro AA "${fantasia}" (${reg}) cadastrado`);
     }
 
     function removeAaPartner(fantasia) {
-        if (!checkAdminPass()) return;
+        if (!checkAdminPass(() => removeAaPartner(fantasia))) return;
+        if (normName(fantasia) === 'N IDENTIFICADO') return;
         if (confirm(`Deseja excluir o parceiro AA "${fantasia}" da lista de metas?`)) {
             if (STATE.config.aaMetas && STATE.config.aaMetas[fantasia]) {
-                const raz = STATE.config.aaMetas[fantasia].raz;
                 delete STATE.config.aaMetas[fantasia];
-                if (raz && STATE.config.aaMap && STATE.config.aaMap[raz] === fantasia) {
-                    delete STATE.config.aaMap[raz];
-                }
             }
-            stampMetasStructureUpdate();
-            renderAll();
-            pushCloudState(false);
+            if (STATE.config.aaMap) {
+                Object.keys(STATE.config.aaMap).forEach(k => {
+                    if (STATE.config.aaMap[k] === fantasia || normName(k) === normName(fantasia)) {
+                        delete STATE.config.aaMap[k];
+                    }
+                });
+            }
+            commitStructureAndSyncCloud(`Parceiro AA "${fantasia}" excluído`);
         }
     }
 
     function addAgentManual() {
-        if (!checkAdminPass()) return;
-        const nome = document.getElementById('new-ag-nome').value.trim().toUpperCase();
-        const reg  = document.getElementById('new-ag-reg').value;
-        const uni  = document.getElementById('new-ag-uni').value.trim().toUpperCase() || ('AMIGO ' + reg + ' GRS');
-        const canal = document.getElementById('new-ag-canal').value;
-        const lider = document.getElementById('new-ag-lider').value.trim().toUpperCase() || (canal === 'Bko' ? 'BRENNA MOURA' : uni);
+        if (!checkAdminPass(() => addAgentManual())) return;
+        const nome = (document.getElementById('new-ag-nome').value || '').replace(/\s+/g, ' ').trim().toUpperCase();
+        const reg  = document.getElementById('new-ag-reg').value || getMetasEditorReg();
+        const canal = document.getElementById('new-ag-canal').value || 'Lojas';
+        const rawUni = (document.getElementById('new-ag-uni').value || '').trim();
+        const rawArea = (document.getElementById('new-ag-area') && document.getElementById('new-ag-area').value || '').trim();
+        const rawLider = (document.getElementById('new-ag-lider').value || '').replace(/\s+/g, ' ').trim().toUpperCase();
         const admInp = (document.getElementById('new-ag-adm') && document.getElementById('new-ag-adm').value) || new Date().toISOString().slice(0, 10);
-        const metaAltas = Number(document.getElementById('new-ag-meta-altas').value) || 12;
-        const metaAtiv = Number((document.getElementById('new-ag-meta-ativ') && document.getElementById('new-ag-meta-ativ').value) || 5) || 5;
-        if (!nome) { alert('Informe o nome exato do vendedor.'); return; }
-        const firstWord = nome.split(' ')[0];
-        const apelido = firstWord.charAt(0).toUpperCase() + firstWord.slice(1).toLowerCase();
+        const rawMetaAltas = document.getElementById('new-ag-meta-altas').value;
+        const metaAltas = rawMetaAltas !== '' ? Math.max(0, Number(rawMetaAltas) || 0) : 12;
+        const rawMetaAtiv = document.getElementById('new-ag-meta-ativ') ? document.getElementById('new-ag-meta-ativ').value : '';
+        const metaAtiv = rawMetaAtiv !== '' ? Math.max(0, Number(rawMetaAtiv) || 0) : 5;
+
+        if (!nome) {
+            alert('Informe o nome completo exato do colaborador conforme o BI.');
+            document.getElementById('new-ag-nome').focus();
+            return;
+        }
+
+        const canonUni = resolveCanonicalAgentUnit(reg, rawUni);
+        let lider = rawLider;
+        if (!lider) {
+            if (canal === 'Bko') {
+                lider = 'BRENNA MOURA';
+            } else if (canal === 'Lojas') {
+                const tempArea = resolveCanonicalAgentArea(reg, 'Lojas', canonUni, rawArea, '', false);
+                const peer = (STATE.agents || []).find(a => a && a[2] === reg && a[4] === 'Lojas' && a[7] === 'Ativo' && normName(a[5]) === normName(tempArea) && a[13]);
+                lider = peer ? String(peer[13]).toUpperCase().trim() : '';
+            }
+        }
+        const canonArea = resolveCanonicalAgentArea(reg, canal, canonUni, rawArea, lider, false);
+        const apelido = toTitleWord(nome.split(' ')[0]);
         const nomeNorm = normName(nome);
-        const existingIdx = STATE.agents.findIndex(ag => ag[2] === reg && normName(ag[0]) === nomeNorm);
+
+        const existingIdx = STATE.agents.findIndex(ag => ag && ag[2] === reg && normName(ag[0]) === nomeNorm);
         if (existingIdx !== -1) {
-            STATE.agents[existingIdx] = [nome, apelido, reg, uni, canal, uni, admInp, 'Ativo', Math.round(metaAltas * 1.25), metaAltas, metaAtiv, STATE.agents[existingIdx][11] || 4, STATE.agents[existingIdx][12] || 0, lider];
+            const prevPort = Number(STATE.agents[existingIdx][12]) || 0;
+            const prevMPort = Number(STATE.agents[existingIdx][11]) || 4;
+            STATE.agents[existingIdx] = [nome, apelido, reg, canonUni, canal, canonArea, admInp, 'Ativo', Math.round(metaAltas * 1.25), metaAltas, metaAtiv, prevMPort, prevPort, lider];
         } else {
-            STATE.agents.push([nome, apelido, reg, uni, canal, uni, admInp, 'Ativo', Math.round(metaAltas * 1.25), metaAltas, metaAtiv, 4, 0, lider]);
+            STATE.agents.push([nome, apelido, reg, canonUni, canal, canonArea, admInp, 'Ativo', Math.round(metaAltas * 1.25), metaAltas, metaAtiv, 4, 0, lider]);
         }
-        syncAllAgentGoalsFromMatrix();
-        const totM = ((STATE.historico[reg] && STATE.historico[reg].meses) || []).length || 10;
-        if (canal === 'Lojas' || canal === 'PaP' || canal === 'Inside Sales') {
-            if (!STATE.sellerHist) STATE.sellerHist = {};
-            if (!STATE.sellerHist[reg]) STATE.sellerHist[reg] = {};
-            if (!STATE.sellerHist[reg][canal]) STATE.sellerHist[reg][canal] = { groups: [], byKey: {} };
-            if (!STATE.sellerHist[reg][canal].byKey[nomeNorm]) {
-                STATE.sellerHist[reg][canal].byKey[nomeNorm] = { nome, apelido, grupo: uni, vHist: Array(totM).fill(null), aHist: Array(totM).fill(null) };
-            }
-            if (!STATE.movelSellerHist) STATE.movelSellerHist = {};
-            if (!STATE.movelSellerHist[reg]) STATE.movelSellerHist[reg] = {};
-            if (!STATE.movelSellerHist[reg][canal]) STATE.movelSellerHist[reg][canal] = { groups: [], byKey: {} };
-            if (!STATE.movelSellerHist[reg][canal].byKey[nomeNorm]) {
-                STATE.movelSellerHist[reg][canal].byKey[nomeNorm] = { nome, apelido, grupo: uni, vHist: Array(totM).fill(null), aHist: Array(totM).fill(null) };
-            }
+
+        if (canal === 'Bko') {
+            if (!STATE.config.bkoConfig) STATE.config.bkoConfig = { ind1MetaDefault: 85, ind2Enabled: false, ind2Nome: '2º Indicador Operacional Bko', ind2Formato: 'pct', pesoInd1: 70, pesoInd2: 30, byAgent: {} };
+            if (!STATE.config.bkoConfig.byAgent) STATE.config.bkoConfig.byAgent = {};
+            const bkoPct = rawMetaAltas !== '' ? Math.min(100, Math.max(0, Number(rawMetaAltas) || 85)) : (Number(STATE.config.bkoConfig.ind1MetaDefault) || 85);
+            STATE.config.bkoConfig.byAgent[nomeNorm] = Object.assign(
+                { metaEficAA: bkoPct, metaInd2: 100, realInd2: 0 },
+                STATE.config.bkoConfig.byAgent[nomeNorm] || {},
+                rawMetaAltas !== '' ? { metaEficAA: bkoPct } : {}
+            );
         }
+
+        ensureSellerHistEntryForAgent(STATE.agents[existingIdx !== -1 ? existingIdx : (STATE.agents.length - 1)]);
+        syncLeaderOccupiedFromAgents(reg);
+
         document.getElementById('new-ag-nome').value = '';
+        if (document.getElementById('new-ag-meta-altas')) document.getElementById('new-ag-meta-altas').value = '';
         agentsCrudRegion = reg;
-        stampMetasStructureUpdate();
-        renderAll();
-        pushCloudState(false);
-        const fb = document.getElementById('import-feedback');
-        if (fb) fb.textContent = `Colaborador "${nome}" (${reg}) cadastrado e sincronizado na nuvem!`;
+        commitStructureAndSyncCloud(`Colaborador "${nome}" (${reg} • ${canonArea}) cadastrado`);
     }
 
     function removeAgent(idx) {
-        if (!checkAdminPass()) return;
-        if (confirm("Tem certeza que deseja inativar/excluir este colaborador? Ocultará seus resultados da visão individual.")) {
-            STATE.agents[idx][7] = 'Inativo';
-            stampMetasStructureUpdate();
-            saveLocalStateCache();
-            renderAll();
-            pushCloudState(false);
-        }
+        updateAgentField(idx, 'status', 'Inativo');
     }
 
     // =========================================================================
@@ -15253,20 +15771,23 @@ gap: 0.75rem;
             return false;
         }
 
+        const bundleIsNewerOrForced = (forceApply || bEpoch > dstEpoch);
         const st = bundle.structure || {};
-        if (st.prodRules && Object.keys(st.prodRules).length > 0) dstState.config.prodRules = JSON.parse(JSON.stringify(st.prodRules));
-        if (st.leaderCapacity && Object.keys(st.leaderCapacity).length > 0) dstState.config.leaderCapacity = JSON.parse(JSON.stringify(st.leaderCapacity));
-        if (st.aaMetas && Object.keys(st.aaMetas).length > 0) dstState.config.aaMetas = JSON.parse(JSON.stringify(st.aaMetas));
-        if (st.aaMap && Object.keys(st.aaMap).length > 0) dstState.config.aaMap = JSON.parse(JSON.stringify(st.aaMap));
-        if (st.digitalMetas && Object.keys(st.digitalMetas).length > 0) dstState.config.digitalMetas = JSON.parse(JSON.stringify(st.digitalMetas));
-        if (st.digitalMap && Object.keys(st.digitalMap).length > 0) dstState.config.digitalMap = JSON.parse(JSON.stringify(st.digitalMap));
-        if (st.bkoConfig && typeof st.bkoConfig === 'object') dstState.config.bkoConfig = JSON.parse(JSON.stringify(st.bkoConfig));
-        if (st.movelCatalog && Array.isArray(st.movelCatalog.planos)) dstState.config.movelCatalog = JSON.parse(JSON.stringify(st.movelCatalog));
-        if (st.kelvinMeta && Object.keys(st.kelvinMeta).length > 0) dstState.config.kelvinMeta = JSON.parse(JSON.stringify(st.kelvinMeta));
+        if (bundleIsNewerOrForced) {
+            if (st.prodRules && Object.keys(st.prodRules).length > 0) dstState.config.prodRules = JSON.parse(JSON.stringify(st.prodRules));
+            if (st.leaderCapacity && Object.keys(st.leaderCapacity).length > 0) dstState.config.leaderCapacity = JSON.parse(JSON.stringify(st.leaderCapacity));
+            if (st.aaMetas && Object.keys(st.aaMetas).length > 0) dstState.config.aaMetas = JSON.parse(JSON.stringify(st.aaMetas));
+            if (st.aaMap && Object.keys(st.aaMap).length > 0) dstState.config.aaMap = JSON.parse(JSON.stringify(st.aaMap));
+            if (st.digitalMetas && Object.keys(st.digitalMetas).length > 0) dstState.config.digitalMetas = JSON.parse(JSON.stringify(st.digitalMetas));
+            if (st.digitalMap && Object.keys(st.digitalMap).length > 0) dstState.config.digitalMap = JSON.parse(JSON.stringify(st.digitalMap));
+            if (st.bkoConfig && typeof st.bkoConfig === 'object') dstState.config.bkoConfig = JSON.parse(JSON.stringify(st.bkoConfig));
+            if (st.movelCatalog && Array.isArray(st.movelCatalog.planos)) dstState.config.movelCatalog = JSON.parse(JSON.stringify(st.movelCatalog));
+            if (st.kelvinMeta && Object.keys(st.kelvinMeta).length > 0) dstState.config.kelvinMeta = JSON.parse(JSON.stringify(st.kelvinMeta));
+            if (st.showTeamGapInMetas !== undefined) dstState.config.showTeamGapInMetas = !!st.showTeamGapInMetas;
+        }
         if (Array.isArray(st.feriados) && st.feriados.length > 0) dstState.config.feriados = [...new Set([...(dstState.config.feriados || []), ...st.feriados])];
-        if (st.showTeamGapInMetas !== undefined) dstState.config.showTeamGapInMetas = !!st.showTeamGapInMetas;
 
-        if (Array.isArray(bundle.agents) && bundle.agents.length > 0) {
+        if (bundleIsNewerOrForced && Array.isArray(bundle.agents) && bundle.agents.length > 0) {
             const portByRegAndName = {};
             (dstState.agents || []).forEach(ag => {
                 if (Array.isArray(ag) && ag[0]) {
@@ -16102,11 +16623,14 @@ gap: 0.75rem;
         if (remote.agents) {
             STATE.agents = remote.agents;
             STATE.agents.forEach(ag => {
-                if (ag && ag[4] === 'Bko' && (ag[13] || '').toUpperCase().trim() !== 'BRENNA MOURA') {
+                if (ag && ag[4] === 'Bko' && !(ag[13] || '').trim()) {
                     ag[13] = 'BRENNA MOURA';
                     needsCloudMigrationPush = true;
                 }
             });
+            if (healAllAgentsStructure(false)) {
+                needsCloudMigrationPush = true;
+            }
         }
         if (remote.bl) STATE.bl = remote.bl;
         if (remote.movel) STATE.movel = remote.movel;
@@ -17321,15 +17845,12 @@ gap: 0.75rem;
     }
 
     function updateBkoAgentMetric(agKey, field, rawVal) {
-        if (!checkAdminPass(() => renderAgentsCrudTable())) return;
+        if (!checkAdminPass(() => renderAgentsCrudTable())) { renderAgentsCrudTable(); return; }
         ensureMetasNextSkeleton();
         const cfg = STATE.config.bkoConfig;
         if (!cfg.byAgent[agKey]) cfg.byAgent[agKey] = { metaEficAA: cfg.ind1MetaDefault || 85, metaInd2: 100, realInd2: 0 };
         cfg.byAgent[agKey][field] = Math.max(0, Number(String(rawVal).replace(',', '.')) || 0);
-        stampMetasStructureUpdate();
-        saveLocalStateCache();
-        renderRankings();
-        pushCloudState(false);
+        commitStructureAndSyncCloud(`Indicador Bko (${agKey}) atualizado`);
     }
 
     function getDigitalRegionGoals(info, reg) {
@@ -17339,7 +17860,9 @@ gap: 0.75rem;
         const fcV = Math.max(0, Number(mr.fcV != null ? mr.fcV : mV));
         const mA = Math.max(0, Number(mr.mA || 0));
         const fcA = Math.max(0, Number(mr.fcA != null ? mr.fcA : mA));
-        return { mV, fcV, mA, fcA, mAtiv: Math.max(0, Number(mr.mAtiv || 0)), mVMovel: Math.max(0, Number(mr.mVMovel || 0)) };
+        const mAtiv = Math.max(0, Number(mr.mAtiv || 0));
+        const mVMovel = Math.max(0, Number(mr.mVMovel != null && mr.mVMovel > 0 ? mr.mVMovel : Math.round(mAtiv * 1.20)));
+        return { mV, fcV, mA, fcA, mAtiv, mVMovel };
     }
 
     function renderDigitalCrudTable() {
@@ -17356,25 +17879,33 @@ gap: 0.75rem;
         const digMap = STATE.config.digitalMetas || {};
         const keys = Object.keys(digMap)
             .filter(k => !q || normName(k).includes(q) || normName((digMap[k] && digMap[k].raz) || '').includes(q))
-            .sort((a, b) => a.localeCompare(b));
+            .sort((a, b) => {
+                if (normName(a) === 'N IDENTIFICADO') return 1;
+                if (normName(b) === 'N IDENTIFICADO') return -1;
+                return a.localeCompare(b);
+            });
 
-        let h = `<table><thead><tr><th class="left">Fornecedor Digital (${reg})</th><th>M. Vnd</th><th>FC Vnd</th><th class="grp-sep">M. Alt</th><th>FC Alt</th><th class="grp-sep">M. Ativ.</th><th>Status</th><th>Ação</th></tr></thead><tbody>`;
+        let h = `<table><thead><tr><th class="left">Fornecedor Digital &amp; Razão BI (${reg})</th><th>M. Vnd</th><th>FC Vnd</th><th class="grp-sep">M. Alt</th><th>FC Alt</th><th class="grp-sep">M. Ativ.</th><th>Status</th><th>Ação</th></tr></thead><tbody>`;
         keys.forEach(fant => {
             const info = digMap[fant];
             const g = getDigitalRegionGoals(info, reg);
             const enc = encodeURIComponent(fant);
-            h += `<tr>
-                <td class="left" title="${info.raz || fant}"><div class="p10-aa-name"><b>${fant}</b></div></td>
-                <td><input type="number" min="0" value="${g.mV}" style="width:40px;text-align:center;" onchange="updateDigitalMeta(decodeURIComponent('${enc}'),'mV',this.value,'${reg}')"></td>
-                <td><input type="number" min="0" value="${g.fcV}" style="width:40px;text-align:center;background:#E0F2FE;" onchange="updateDigitalMeta(decodeURIComponent('${enc}'),'fcV',this.value,'${reg}')"></td>
-                <td class="grp-sep"><input type="number" min="0" value="${g.mA}" style="width:40px;text-align:center;" onchange="updateDigitalMeta(decodeURIComponent('${enc}'),'mA',this.value,'${reg}')"></td>
-                <td><input type="number" min="0" value="${g.fcA}" style="width:40px;text-align:center;background:#E0F2FE;" onchange="updateDigitalMeta(decodeURIComponent('${enc}'),'fcA',this.value,'${reg}')"></td>
-                <td class="grp-sep"><input type="number" min="0" value="${g.mAtiv}" style="width:38px;text-align:center;" onchange="updateDigitalMeta(decodeURIComponent('${enc}'),'mAtiv',this.value,'${reg}')"></td>
-                <td><select style="width:58px;" onchange="updateDigitalMeta(decodeURIComponent('${enc}'),'status',this.value,'${reg}')">
+            const isNId = (normName(fant) === 'N IDENTIFICADO');
+            const razInp = isNId
+                ? `<div style="font-size:0.56rem; color:var(--text-muted);">Padrão s/ vínculo</div>`
+                : `<input type="text" value="${(info.raz || fant).replace(/"/g, '&quot;')}" title="Razão Social exata no BI (De-Para Digital)" style="width:138px; padding:1px 4px; font-size:0.58rem; color:var(--text-muted); border:1px dashed #CBD5E1; margin-top:1px; text-transform:uppercase;" onchange="updateDigitalMeta(decodeURIComponent('${enc}'),'raz',this.value,'${reg}')">`;
+            h += `<tr style="${info.status === 'Inativo' ? 'opacity:0.6;' : ''}">
+                <td class="left" title="${fant} — ${info.raz || fant}"><div class="p10-aa-name"><b>${fant}</b></div>${razInp}</td>
+                <td><input type="number" min="0" value="${g.mV}" style="width:42px;text-align:center;font-weight:600;background:#FFFBEB;border:1px solid #C59B27;" onchange="updateDigitalMeta(decodeURIComponent('${enc}'),'mV',this.value,'${reg}')"></td>
+                <td><input type="number" min="0" value="${g.fcV}" style="width:42px;text-align:center;font-weight:600;background:#E0F2FE;border:1px solid #0284C7;" onchange="updateDigitalMeta(decodeURIComponent('${enc}'),'fcV',this.value,'${reg}')"></td>
+                <td class="grp-sep"><input type="number" min="0" value="${g.mA}" style="width:42px;text-align:center;font-weight:600;background:#FFFBEB;border:1px solid #C59B27;" onchange="updateDigitalMeta(decodeURIComponent('${enc}'),'mA',this.value,'${reg}')"></td>
+                <td><input type="number" min="0" value="${g.fcA}" style="width:42px;text-align:center;font-weight:600;background:#E0F2FE;border:1px solid #0284C7;" onchange="updateDigitalMeta(decodeURIComponent('${enc}'),'fcA',this.value,'${reg}')"></td>
+                <td class="grp-sep"><input type="number" min="0" value="${g.mAtiv}" title="Vendas Móvel (+20% auto): ${g.mVMovel}" style="width:40px;text-align:center;font-weight:600;background:#FFFBEB;border:1px solid #C59B27;" onchange="updateDigitalMeta(decodeURIComponent('${enc}'),'mAtiv',this.value,'${reg}')"></td>
+                <td><select style="width:60px;font-weight:600;border:1px solid #CBD5E1;" onchange="updateDigitalMeta(decodeURIComponent('${enc}'),'status',this.value,'${reg}')">
                     <option value="Ativo" ${info.status === 'Ativo' ? 'selected' : ''}>Ativo</option>
                     <option value="Inativo" ${info.status === 'Inativo' ? 'selected' : ''}>Inativo</option>
                 </select></td>
-                <td><button class="btn danger" onclick="removeDigitalPartner(decodeURIComponent('${enc}'))"><i class="fa-solid fa-trash-can"></i></button></td>
+                <td>${isNId ? '-' : `<button type="button" class="btn danger" title="Excluir Fornecedor Digital" onclick="removeDigitalPartner(decodeURIComponent('${enc}'))"><i class="fa-solid fa-trash-can"></i></button>`}</td>
             </tr>`;
         });
         h += `</tbody></table>`;
@@ -17382,38 +17913,60 @@ gap: 0.75rem;
     }
 
     function updateDigitalMeta(fant, field, val, regTarget) {
-        if (!checkAdminPass(() => renderDigitalCrudTable())) return;
+        if (!checkAdminPass(() => renderDigitalCrudTable())) { renderDigitalCrudTable(); return; }
         ensureMetasNextSkeleton();
         const reg = regTarget || getMetasEditorReg();
-        const info = STATE.config.digitalMetas[fant];
+        const info = STATE.config.digitalMetas && STATE.config.digitalMetas[fant];
         if (!info) return;
         if (field === 'status') {
             info.status = val;
+        } else if (field === 'raz') {
+            const newRaz = String(val || '').replace(/\s+/g, ' ').trim().toUpperCase() || fant;
+            const oldRaz = info.raz;
+            if (!STATE.config.digitalMap) STATE.config.digitalMap = {};
+            if (oldRaz && oldRaz !== fant && STATE.config.digitalMap[oldRaz] === fant) {
+                delete STATE.config.digitalMap[oldRaz];
+            }
+            info.raz = newRaz;
+            STATE.config.digitalMap[newRaz] = fant;
+            STATE.config.digitalMap[fant] = fant;
         } else {
             const n = Math.max(0, parseInt(val, 10) || 0);
+            if (!info.metasByReg) info.metasByReg = {};
             const mr = info.metasByReg[reg] || { mV: 0, fcV: 0, mA: 0, fcA: 0, mAtiv: 0, mVMovel: 0 };
+            const prevDefaultAtiv = Math.round((Number(mr.fcA != null ? mr.fcA : mr.mA) || 0) * 0.10);
             mr[field] = n;
             if (field === 'mV') mr.fcV = n;
             if (field === 'mA') mr.fcA = n;
+            if (field === 'mAtiv') {
+                mr.mVMovel = Math.round(n * 1.20);
+            } else if ((field === 'mA' || field === 'fcA') && (Number(mr.mAtiv || 0) === 0 || Number(mr.mAtiv) === prevDefaultAtiv)) {
+                const effA = Number(mr.fcA != null ? mr.fcA : mr.mA) || 0;
+                mr.mAtiv = Math.round(effA * 0.10);
+                mr.mVMovel = Math.round(mr.mAtiv * 1.20);
+            }
             info.metasByReg[reg] = mr;
         }
-        stampMetasStructureUpdate();
-        saveLocalStateCache();
-        renderAll();
-        renderMetasPanel();
-        pushCloudState(false);
+        commitStructureAndSyncCloud(`Fornecedor Digital "${fant}" (${reg}) atualizado`);
     }
 
     function addDigitalManual() {
         if (!checkAdminPass(() => addDigitalManual())) return;
         ensureMetasNextSkeleton();
-        const fant = (document.getElementById('new-dig-fantasia').value || '').trim().toUpperCase();
-        const raz  = ((document.getElementById('new-dig-raz').value || '').trim().toUpperCase()) || fant;
+        const fant = (document.getElementById('new-dig-fantasia').value || '').replace(/\s+/g, ' ').trim().toUpperCase();
+        const raz  = ((document.getElementById('new-dig-raz').value || '').replace(/\s+/g, ' ').trim().toUpperCase()) || fant;
         const reg  = document.getElementById('new-dig-reg').value || getMetasEditorReg();
         const mV   = Math.max(0, parseInt(document.getElementById('new-dig-mv').value, 10) || 0);
         const mA   = Math.max(0, parseInt(document.getElementById('new-dig-ma').value, 10) || 0);
         if (!fant) { alert('Informe o Nome Fantasia do fornecedor Digital.'); return; }
-        if (!STATE.config.digitalMetas[fant]) {
+        if (!STATE.config.digitalMetas) STATE.config.digitalMetas = {};
+        if (!STATE.config.digitalMap) STATE.config.digitalMap = {};
+
+        const existing = STATE.config.digitalMetas[fant];
+        if (existing && existing.raz && existing.raz !== fant && STATE.config.digitalMap[existing.raz] === fant) {
+            delete STATE.config.digitalMap[existing.raz];
+        }
+        if (!existing) {
             STATE.config.digitalMetas[fant] = {
                 raz, reg, status: 'Ativo',
                 metasByReg: Object.fromEntries(ALL_REGIONS.map(r => [r, { mV: 0, fcV: 0, mA: 0, fcA: 0, mAtiv: 0, mVMovel: 0 }]))
@@ -17421,33 +17974,31 @@ gap: 0.75rem;
         }
         STATE.config.digitalMetas[fant].raz = raz;
         STATE.config.digitalMetas[fant].status = 'Ativo';
-        STATE.config.digitalMetas[fant].metasByReg[reg] = { mV, fcV: mV, mA, fcA: mA, mAtiv: Math.round(mA * 0.10), mVMovel: Math.round(mA * 0.12) };
+        const mAtiv = Math.round(mA * 0.10);
+        STATE.config.digitalMetas[fant].metasByReg[reg] = { mV, fcV: mV, mA, fcA: mA, mAtiv, mVMovel: Math.round(mAtiv * 1.20) };
         STATE.config.digitalMap[raz] = fant;
         STATE.config.digitalMap[fant] = fant;
+
         document.getElementById('new-dig-fantasia').value = '';
         document.getElementById('new-dig-raz').value = '';
         document.getElementById('new-dig-mv').value = '';
         document.getElementById('new-dig-ma').value = '';
-        stampMetasStructureUpdate();
-        saveLocalStateCache();
-        renderAll();
-        renderMetasPanel();
-        pushCloudState(false);
+        commitStructureAndSyncCloud(`Fornecedor Digital "${fant}" (${reg}) cadastrado`);
     }
 
     function removeDigitalPartner(fant) {
         if (!checkAdminPass(() => removeDigitalPartner(fant))) return;
+        if (normName(fant) === 'N IDENTIFICADO') return;
         if (!confirm(`Excluir fornecedor Digital "${fant}"?`)) return;
-        const info = STATE.config.digitalMetas && STATE.config.digitalMetas[fant];
-        if (info && info.raz && STATE.config.digitalMap && STATE.config.digitalMap[info.raz] === fant) {
-            delete STATE.config.digitalMap[info.raz];
+        if (STATE.config.digitalMetas) delete STATE.config.digitalMetas[fant];
+        if (STATE.config.digitalMap) {
+            Object.keys(STATE.config.digitalMap).forEach(k => {
+                if (STATE.config.digitalMap[k] === fant || normName(k) === normName(fant)) {
+                    delete STATE.config.digitalMap[k];
+                }
+            });
         }
-        delete STATE.config.digitalMetas[fant];
-        stampMetasStructureUpdate();
-        saveLocalStateCache();
-        renderAll();
-        renderMetasPanel();
-        pushCloudState(false);
+        commitStructureAndSyncCloud(`Fornecedor Digital "${fant}" excluído`);
     }
 
     function renderMetasPanel() {
@@ -19127,57 +19678,69 @@ gap: 0.75rem;
     // --- GESTÃO DE VAGAS POR LÍDER ---
     let currentCapacityRegion = 'SP';
 
-    
-        function addCapacityLeader() {
+    function addCapacityLeader() {
+        if (!checkAdminPass(() => addCapacityLeader())) return;
         const inputEl = document.getElementById('new-cap-lider');
         if (!inputEl) return;
-        const nome = inputEl.value.trim().toUpperCase();
+        const nome = inputEl.value.replace(/\s+/g, ' ').trim().toUpperCase();
         if (!nome) { alert('Informe o nome do líder.'); return; }
-        
+
+        const capReg = getMetasEditorReg();
+        currentCapacityRegion = capReg;
         if (!STATE.config.leaderCapacity) STATE.config.leaderCapacity = {};
-        if (!STATE.config.leaderCapacity[currentCapacityRegion]) STATE.config.leaderCapacity[currentCapacityRegion] = {};
-        
-        if (STATE.config.leaderCapacity[currentCapacityRegion][nome]) {
+        if (!STATE.config.leaderCapacity[capReg]) STATE.config.leaderCapacity[capReg] = {};
+
+        if (STATE.config.leaderCapacity[capReg][nome]) {
             alert('Este líder já existe nesta regional.');
             return;
         }
-        
-        STATE.config.leaderCapacity[currentCapacityRegion][nome] = { livresAR: 0, livresPaP: 0, ocupadasAR: 0, ocupadasPaP: 0 };
+
+        const occAR  = (STATE.agents || []).filter(a => a && a[2] === capReg && a[7] === 'Ativo' && a[4] === 'Lojas' && normName(a[13]) === normName(nome)).length;
+        const occPaP = (STATE.agents || []).filter(a => a && a[2] === capReg && a[7] === 'Ativo' && a[4] === 'PaP' && normName(a[13]) === normName(nome)).length;
+        STATE.config.leaderCapacity[capReg][nome] = { livresAR: 0, livresPaP: 0, ocupadasAR: occAR, ocupadasPaP: occPaP };
         inputEl.value = '';
-        stampMetasStructureUpdate();
-        saveLocalStateCache();
-        renderCapacityTable();
-        renderRankings();
-        renderAdminAndSim();
-        if (typeof pushCloudState === 'function') pushCloudState(false);
+        commitStructureAndSyncCloud(`Líder "${nome}" (${capReg}) adicionado à Gestão de Vagas`);
     }
-    
+
     function removeCapacityLeader(nome) {
-        if (!confirm(`Deseja realmente excluir o líder ${nome} das vagas?`)) return;
-        if (STATE.config.leaderCapacity && STATE.config.leaderCapacity[currentCapacityRegion] && STATE.config.leaderCapacity[currentCapacityRegion][nome]) {
-            delete STATE.config.leaderCapacity[currentCapacityRegion][nome];
-            stampMetasStructureUpdate();
-            saveLocalStateCache();
-            renderCapacityTable();
-            renderRankings();
-            renderAdminAndSim();
-            if (typeof pushCloudState === 'function') pushCloudState(false);
+        if (!checkAdminPass(() => removeCapacityLeader(nome))) return;
+        const capReg = getMetasEditorReg();
+        currentCapacityRegion = capReg;
+        const activeLed = (STATE.agents || []).filter(a => a && a[2] === capReg && a[7] === 'Ativo' && (a[4] === 'Lojas' || a[4] === 'PaP') && normName(a[13]) === normName(nome)).length;
+        if (activeLed > 0) {
+            alert(`O líder "${nome}" ainda possui ${activeLed} liderado(s) ativo(s) em ${capReg}. Altere o líder desses agentes ou inative-os antes de remover da tabela.`);
+            return;
         }
+        if (!confirm(`Deseja realmente excluir o líder "${nome}" da gestão de vagas de ${capReg}?`)) return;
+        if (STATE.config.leaderCapacity && STATE.config.leaderCapacity[capReg] && STATE.config.leaderCapacity[capReg][nome]) {
+            delete STATE.config.leaderCapacity[capReg][nome];
+            commitStructureAndSyncCloud(`Líder "${nome}" (${capReg}) removido das vagas`);
+        }
+    }
+
+    function autoSyncCapacityOccupiedBtn() {
+        if (!checkAdminPass(() => autoSyncCapacityOccupiedBtn())) return;
+        const capReg = getMetasEditorReg();
+        syncLeaderOccupiedFromAgents(capReg);
+        commitStructureAndSyncCloud(`Posições ocupadas sincronizadas com a equipe ativa (${capReg})`);
     }
 
     function renderCapacityTable() {
         const wrap = document.getElementById('p10-capacity-table');
-        if(!wrap) return;
-        
+        if (!wrap) return;
+        const capReg = getMetasEditorReg();
+        currentCapacityRegion = capReg;
+
         let html = `
-        <div style="background:#F1F5F9; border-bottom:1px solid #CBD5E1; padding:6px 8px; display:flex; gap:6px; align-items:center;">
-            <input type="text" id="new-cap-lider" placeholder="Nome Exato do Líder..." style="flex:1; font-size:0.67rem; padding:3px 5px;">
-            <button class="btn" style="padding:4px 8px; font-size:0.65rem;" onclick="addCapacityLeader()"><i class="fa-solid fa-plus"></i> Inserir Líder</button>
+        <div style="background:#F1F5F9; border-bottom:1px solid #CBD5E1; padding:6px 8px; display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <input type="text" id="new-cap-lider" placeholder="Nome Exato do Líder..." style="flex:1; min-width:130px; font-size:0.67rem; padding:3px 5px; text-transform:uppercase;">
+            <button type="button" class="btn primary" style="padding:4px 8px; font-size:0.65rem;" onclick="addCapacityLeader()"><i class="fa-solid fa-plus"></i> Inserir Líder</button>
+            <button type="button" class="btn secondary" style="padding:4px 8px; font-size:0.64rem;" title="Reconta automaticamente Ocupadas AR e PaP a partir dos agentes ativos desta regional" onclick="autoSyncCapacityOccupiedBtn()"><i class="fa-solid fa-arrows-rotate"></i> Sincronizar Ocupadas</button>
         </div>
         <table style="border: none; width:100%; table-layout:auto;">
             <thead>
                 <tr>
-                    <th rowspan="2" class="left" style="background:#DCE7F5; color:var(--evo-navy);">Líder</th>
+                    <th rowspan="2" class="left" style="background:#DCE7F5; color:var(--evo-navy);">Líder (${capReg})</th>
                     <th rowspan="2" style="background:#DCE7F5; color:var(--evo-navy);">Área</th>
                     <th colspan="2" class="grp-sep" style="background:#DCE7F5; color:var(--evo-navy);">AR (Lojas)</th>
                     <th colspan="2" class="grp-sep" style="background:#DCE7F5; color:var(--evo-navy);">PaP Próprio</th>
@@ -19192,77 +19755,71 @@ gap: 0.75rem;
                 </tr>
             </thead>
             <tbody>`;
-            
-        const caps = (STATE.config.leaderCapacity && STATE.config.leaderCapacity[currentCapacityRegion]) || {};
-        
+
+        const caps = (STATE.config.leaderCapacity && STATE.config.leaderCapacity[capReg]) || {};
+
         const activeLeadersMap = {};
         STATE.agents.forEach(a => {
-            if (a[2] === currentCapacityRegion && a[7] === 'Ativo' && (a[4] === 'Lojas' || a[4] === 'PaP')) {
+            if (a && a[2] === capReg && a[7] === 'Ativo' && (a[4] === 'Lojas' || a[4] === 'PaP')) {
                 const ln = (a[13] || '').toUpperCase().trim();
-                if (ln && ln !== 'KELVIN ANZORENA' && ln !== 'LÍDER AA RJ') {
-                    if (!activeLeadersMap[ln]) activeLeadersMap[ln] = { canais: new Set() };
-                    if (a[4] === 'Lojas') activeLeadersMap[ln].canais.add('UND');
-                    if (a[4] === 'PaP') activeLeadersMap[ln].canais.add('PaP');
+                if (ln && ln !== 'KELVIN ANZORENA' && !ln.startsWith('LÍDER AA') && !/^AMIGO\s+/i.test(ln)) {
+                    if (!activeLeadersMap[ln]) activeLeadersMap[ln] = { canais: new Set(), occAR: 0, occPaP: 0 };
+                    if (a[4] === 'Lojas') { activeLeadersMap[ln].canais.add('UND'); activeLeadersMap[ln].occAR++; }
+                    if (a[4] === 'PaP')   { activeLeadersMap[ln].canais.add('PaP'); activeLeadersMap[ln].occPaP++; }
                 }
             }
         });
 
         const allLeaders = new Set([...Object.keys(caps), ...Object.keys(activeLeadersMap)]);
         const sortedLeaders = Array.from(allLeaders).sort();
-        
-        if(sortedLeaders.length === 0) {
-            html += `<tr><td colspan="8" style="color:var(--text-muted); padding:14px;">Nenhum líder configurado ou ativo na regional.</td></tr>`;
+
+        if (sortedLeaders.length === 0) {
+            html += `<tr><td colspan="8" style="color:var(--text-muted); padding:14px;">Nenhum líder configurado ou ativo na regional ${capReg}.</td></tr>`;
         } else {
             sortedLeaders.forEach(lider => {
-                const c = caps[lider] || { livresAR: 0, livresPaP: 0, ocupadasAR: 0, ocupadasPaP: 0 };
-                const act = activeLeadersMap[lider] || { canais: new Set() };
-                
-                let areaStr = Array.from(act.canais).join(' + ');
-                if (!areaStr) {
-                    if ((c.livresAR > 0 || c.ocupadasAR > 0) && (c.livresPaP > 0 || c.ocupadasPaP > 0)) areaStr = 'UND + PaP';
-                    else if (c.livresPaP > 0 || c.ocupadasPaP > 0) areaStr = 'PaP';
-                    else areaStr = 'UND';
-                }
+                const act = activeLeadersMap[lider] || { canais: new Set(), occAR: 0, occPaP: 0 };
+                const c = caps[lider] || { livresAR: 0, livresPaP: 0, ocupadasAR: act.occAR, ocupadasPaP: act.occPaP };
 
-                const totalGeral = (c.livresAR || 0) + (c.livresPaP || 0) + (c.ocupadasAR || 0) + (c.ocupadasPaP || 0);
+                const areaSet = new Set(act.canais);
+                if ((c.livresAR > 0 || c.ocupadasAR > 0)) areaSet.add('UND');
+                if ((c.livresPaP > 0 || c.ocupadasPaP > 0)) areaSet.add('PaP');
+                const areaStr = Array.from(areaSet).join(' + ') || 'UND';
+
+                const totalGeral = (Number(c.livresAR) || 0) + (Number(c.livresPaP) || 0) + (Number(c.ocupadasAR) || 0) + (Number(c.ocupadasPaP) || 0);
+                const encLdr = encodeURIComponent(lider);
 
                 html += `
                 <tr>
                     <td class="left"><div style="font-weight:700; color:var(--text-main); font-size:0.68rem; line-height:1.1;">${lider}</div></td>
-                    <td><div style="font-size:0.6rem; color:#0369A1; font-weight:700; background:#E0F2FE; display:inline-block; padding:2px 5px; border-radius:3px;">${areaStr || '-'}</div></td>
-                    <td><input type="number" value="${c.ocupadasAR || 0}" min="0" onchange="updateLeaderCapacity('${lider}', 'ocupadasAR', this.value)" style="width:40px; padding:1px 2px; font-size:0.63rem; font-weight:700; text-align:center; background:#FFFBEB; border:1px solid #C59B27; border-radius:4px;"></td>
-                    <td class="grp-sep"><input type="number" value="${c.livresAR || 0}" min="0" onchange="updateLeaderCapacity('${lider}', 'livresAR', this.value)" style="width:40px; padding:1px 2px; font-size:0.63rem; font-weight:700; text-align:center; background:#FFFBEB; border:1px solid #C59B27; border-radius:4px;"></td>
-                    <td><input type="number" value="${c.ocupadasPaP || 0}" min="0" onchange="updateLeaderCapacity('${lider}', 'ocupadasPaP', this.value)" style="width:40px; padding:1px 2px; font-size:0.63rem; font-weight:700; text-align:center; background:#FFFBEB; border:1px solid #C59B27; border-radius:4px;"></td>
-                    <td class="grp-sep"><input type="number" value="${c.livresPaP || 0}" min="0" onchange="updateLeaderCapacity('${lider}', 'livresPaP', this.value)" style="width:40px; padding:1px 2px; font-size:0.63rem; font-weight:700; text-align:center; background:#FFFBEB; border:1px solid #C59B27; border-radius:4px;"></td>
+                    <td><div style="font-size:0.6rem; color:#0369A1; font-weight:700; background:#E0F2FE; display:inline-block; padding:2px 5px; border-radius:3px;">${areaStr}</div></td>
+                    <td><input type="number" value="${c.ocupadasAR || 0}" min="0" onchange="updateLeaderCapacity(decodeURIComponent('${encLdr}'), 'ocupadasAR', this.value)" style="width:40px; padding:1px 2px; font-size:0.63rem; font-weight:700; text-align:center; background:#FFFBEB; border:1px solid #C59B27; border-radius:4px;"></td>
+                    <td class="grp-sep"><input type="number" value="${c.livresAR || 0}" min="0" onchange="updateLeaderCapacity(decodeURIComponent('${encLdr}'), 'livresAR', this.value)" style="width:40px; padding:1px 2px; font-size:0.63rem; font-weight:700; text-align:center; background:#FFFBEB; border:1px solid #C59B27; border-radius:4px;"></td>
+                    <td><input type="number" value="${c.ocupadasPaP || 0}" min="0" onchange="updateLeaderCapacity(decodeURIComponent('${encLdr}'), 'ocupadasPaP', this.value)" style="width:40px; padding:1px 2px; font-size:0.63rem; font-weight:700; text-align:center; background:#FFFBEB; border:1px solid #C59B27; border-radius:4px;"></td>
+                    <td class="grp-sep"><input type="number" value="${c.livresPaP || 0}" min="0" onchange="updateLeaderCapacity(decodeURIComponent('${encLdr}'), 'livresPaP', this.value)" style="width:40px; padding:1px 2px; font-size:0.63rem; font-weight:700; text-align:center; background:#FFFBEB; border:1px solid #C59B27; border-radius:4px;"></td>
                     <td class="grp-sep"><b style="color:var(--evo-navy); font-size:0.75rem;">${totalGeral}</b></td>
-                    <td><button class="btn danger" style="padding:3px 6px; font-size:0.6rem;" onclick="removeCapacityLeader('${lider}')" title="Excluir líder da gestão de vagas"><i class="fa-solid fa-trash"></i></button></td>
+                    <td><button type="button" class="btn danger" style="padding:3px 6px; font-size:0.6rem;" onclick="removeCapacityLeader(decodeURIComponent('${encLdr}'))" title="Excluir líder da gestão de vagas"><i class="fa-solid fa-trash"></i></button></td>
                 </tr>`;
             });
         }
-        
+
         html += `</tbody></table>`;
         wrap.innerHTML = html;
     }
-function updateLeaderCapacity(lider, field, value) {
-        if(!STATE.config.leaderCapacity) STATE.config.leaderCapacity = {};
-        if(!STATE.config.leaderCapacity[currentCapacityRegion]) STATE.config.leaderCapacity[currentCapacityRegion] = {};
-        if(!STATE.config.leaderCapacity[currentCapacityRegion][lider]) {
-            STATE.config.leaderCapacity[currentCapacityRegion][lider] = { livresAR: 0, livresPaP: 0, ocupadasAR: 0, ocupadasPaP: 0 };
-        }
-        
-        const val = parseInt(value, 10) || 0;
-        STATE.config.leaderCapacity[currentCapacityRegion][lider][field] = val;
-        stampMetasStructureUpdate();
-        saveLocalStateCache();
-        renderCapacityTable();
-        renderRankings();
-        renderAdminAndSim();
-        
-        // Disparar sync pro cloud
-        if(typeof pushCloudState === 'function') pushCloudState(false);
-    }
-    
 
+    function updateLeaderCapacity(lider, field, value) {
+        if (!checkAdminPass(() => renderCapacityTable())) { renderCapacityTable(); return; }
+        const capReg = getMetasEditorReg();
+        currentCapacityRegion = capReg;
+        if (!STATE.config.leaderCapacity) STATE.config.leaderCapacity = {};
+        if (!STATE.config.leaderCapacity[capReg]) STATE.config.leaderCapacity[capReg] = {};
+        if (!STATE.config.leaderCapacity[capReg][lider]) {
+            STATE.config.leaderCapacity[capReg][lider] = { livresAR: 0, livresPaP: 0, ocupadasAR: 0, ocupadasPaP: 0 };
+        }
+
+        const val = Math.max(0, parseInt(value, 10) || 0);
+        STATE.config.leaderCapacity[capReg][lider][field] = val;
+        commitStructureAndSyncCloud(`Vagas de "${lider}" (${capReg}) atualizadas`);
+    }
 
 </script>
 </body>
