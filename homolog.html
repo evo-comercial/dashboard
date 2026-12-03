@@ -3495,9 +3495,10 @@ gap: 0.75rem;
                             <input type="text" id="new-ag-uni" list="dl-ag-units" placeholder="Unidade (ex: SPB)" oninput="onNewAgentFormAutoFill('uni')" onchange="onNewAgentFormAutoFill('uni')" style="width:118px;" title="Unidade (ex: SPB ou AMIGO SP SPB)">
                             <input type="text" id="new-ag-area" list="dl-ag-areas" placeholder="Loja / Coord. (Auto)" style="width:124px; background:#EFF6FF; border-color:#93C5FD; font-weight:600;" title="Agrupamento em Canais & Vendedores e Painel Móvel (ex: AN - SPB, AN - Ponte Alta, Coor Ariana)">
                             <input type="text" id="new-ag-lider" list="dl-ag-leaders" placeholder="Líder / Gestor" oninput="onNewAgentFormAutoFill('lider')" onchange="onNewAgentFormAutoFill('lider')" style="width:126px;" title="Líder Comercial / Supervisor">
-                            <label style="font-weight:600; color:var(--evo-navy);">Adm.: <input type="date" id="new-ag-adm" title="Data de Admissão (Regra do Dia 13)" style="width:112px;"></label>
-                            <label style="font-weight:600; color:var(--evo-navy);" title="Lojas/PaP: Meta automática pela Rampagem | IS: Meta Altas | Bko: % Meta Eficiência AA">M.Alt/%AA: <input type="number" id="new-ag-meta-altas" placeholder="Auto" min="0" style="width:52px; text-align:center; font-weight:600;"></label>
-                            <label style="font-weight:600; color:var(--evo-navy);" title="Meta Mensal de Ativações Móvel (Vendas Móvel = +20% auto)">M.Ativ.: <input type="number" id="new-ag-meta-ativ" placeholder="5" min="0" style="width:48px; text-align:center; font-weight:600;"></label>
+                            <label id="lbl-wrap-new-ag-adm" style="font-weight:600; color:var(--evo-navy);">Adm.: <input type="date" id="new-ag-adm" title="Data de Admissão (Regra do Dia 13)" style="width:112px;"></label>
+                            <label id="lbl-wrap-new-ag-maltas" style="font-weight:600; color:var(--evo-navy);" title="Lojas/PaP: Meta automática pela Rampagem | Inside Sales: Meta Altas (Bko não possui meta de Altas)">M. Altas: <input type="number" id="new-ag-meta-altas" placeholder="Auto" min="0" style="width:50px; text-align:center; font-weight:600;"></label>
+                            <label id="lbl-wrap-new-ag-mativ" style="font-weight:600; color:var(--evo-navy);" title="Meta Mensal de Ativações Móvel (Bko não possui meta de Ativações)">M. Ativ.: <input type="number" id="new-ag-meta-ativ" placeholder="5" min="0" style="width:48px; text-align:center; font-weight:600;"></label>
+                            <label id="lbl-wrap-new-ag-bkoefic" style="display:none; font-weight:700; color:#0C4A6E;" title="Exclusivo RK Bko: Meta % de Eficiência de Altas sobre Vendas do canal AA">% Efic. AA (Bko): <input type="number" id="new-ag-bko-efic" placeholder="85" min="0" max="100" step="0.5" style="width:52px; text-align:center; font-weight:700; background:#EFF6FF; border-color:#0284C7;"></label>
                             <button type="button" class="btn primary" style="padding:5px 12px;" onclick="addAgentManual()"><i class="fa-solid fa-plus"></i> Inserir</button>
                         </div>
                     </div>
@@ -4390,8 +4391,10 @@ gap: 0.75rem;
         return baseUrl + '_homolog';
     }
 
+    let isExportingPngNow = false;
+
     function isUserActivelyEditing() {
-        if (isProcessingTotalUpdate) return true;
+        if (isProcessingTotalUpdate || isExportingPngNow) return true;
         const ae = document.activeElement;
         if (!ae || !ae.tagName) return false;
         const tag = ae.tagName.toUpperCase();
@@ -4418,6 +4421,13 @@ gap: 0.75rem;
             firebase.database().ref(dbPath).on('value', (snapshot) => {
                 const remote = snapshot && snapshot.val ? snapshot.val() : null;
                 if (!remote || !remote.config) return;
+                if (typeof auditClosedMonthActive !== 'undefined' && auditClosedMonthActive) {
+                    if (remote.config.lastUpdate && remote.config.lastUpdate !== '00/00/0000 00:00:00') {
+                        liveMonthSnapshotBackup = JSON.parse(JSON.stringify(remote));
+                    }
+                    if (typeof resolveInitialCloudWait === 'function') resolveInitialCloudWait();
+                    return;
+                }
                 if (isUserActivelyEditing()) {
                     pendingRemoteSnapshot = remote;
                     if (typeof resolveInitialCloudWait === 'function') resolveInitialCloudWait();
@@ -4440,6 +4450,7 @@ gap: 0.75rem;
 
         document.addEventListener('focusout', () => {
             setTimeout(() => {
+                if (typeof auditClosedMonthActive !== 'undefined' && auditClosedMonthActive) return;
                 if (pendingRemoteSnapshot && !isUserActivelyEditing()) {
                     const snap = pendingRemoteSnapshot;
                     pendingRemoteSnapshot = null;
@@ -4451,6 +4462,7 @@ gap: 0.75rem;
         const wakeHandler = async () => {
             const stillValid = await enforce24hSessionWatchdog();
             if (!stillValid || !dashboardBooted) return;
+            if ((typeof auditClosedMonthActive !== 'undefined' && auditClosedMonthActive) || isExportingPngNow) return;
             try {
                 if (typeof firebase !== 'undefined' && typeof firebase.database === 'function' && firebase.apps && firebase.apps.length) {
                     firebase.database().goOnline();
@@ -5418,7 +5430,7 @@ gap: 0.75rem;
             saveLocalStateCache();
 
             setInterval(async () => {
-                if (firebaseDbListenerAttached) return;
+                if (firebaseDbListenerAttached || (typeof auditClosedMonthActive !== 'undefined' && auditClosedMonthActive) || isExportingPngNow) return;
                 await checkLiveUpdates(false);
             }, 15000);
         })();
@@ -8458,6 +8470,9 @@ gap: 0.75rem;
     function getAgentGoals(a) {
         const reg = a[2] || currentRegion || 'SP';
         const canal = (a[4] || '').trim();
+        if (canal === 'Bko' || canal === 'Aprendiz') {
+            return { mV: 0, mA: 0, mAtiv: 0, mPort: 0, ramp: null, isAuto: false };
+        }
         const mAtiv = Number(a[10]) || 0;
         const mPort = Number(a[11]) || 0;
         const ramp = getAgentRampInfo(a[6], canal, reg);
@@ -8712,6 +8727,11 @@ gap: 0.75rem;
                 }
 
                 if (ch === 'Bko') {
+                    // Analistas Bko NUNCA possuem meta de Vendas, Altas ou Ativações (apenas % Eficiência AA p/ RK Bko)
+                    if ((Number(a[8]) || 0) !== 0 || (Number(a[9]) || 0) !== 0 || (Number(a[10]) || 0) !== 0 || (Number(a[11]) || 0) !== 0) {
+                        a[8] = 0; a[9] = 0; a[10] = 0; a[11] = 0;
+                        changed = true;
+                    }
                     const bk = normName(cleanNome);
                     if (!STATE.config.bkoConfig.byAgent[bk]) {
                         STATE.config.bkoConfig.byAgent[bk] = { metaEficAA: Number(STATE.config.bkoConfig.ind1MetaDefault) || 85, metaInd2: 100, realInd2: 0 };
@@ -8806,8 +8826,18 @@ gap: 0.75rem;
         const rawUni = uniEl.value.trim();
         const curLider = ldEl.value.trim().toUpperCase();
 
+        const isBkoCh = (ch === 'Bko');
+        const wAdm = document.getElementById('lbl-wrap-new-ag-adm');
+        const wAlt = document.getElementById('lbl-wrap-new-ag-maltas');
+        const wAtv = document.getElementById('lbl-wrap-new-ag-mativ');
+        const wBko = document.getElementById('lbl-wrap-new-ag-bkoefic');
+        if (wAdm) wAdm.style.display = isBkoCh ? 'none' : 'inline-flex';
+        if (wAlt) wAlt.style.display = isBkoCh ? 'none' : 'inline-flex';
+        if (wAtv) wAtv.style.display = isBkoCh ? 'none' : 'inline-flex';
+        if (wBko) wBko.style.display = isBkoCh ? 'inline-flex' : 'none';
+
         if (triggerSource === 'canal') {
-            if (ch === 'Bko' && !curLider) ldEl.value = 'BRENNA MOURA';
+            if (isBkoCh && !curLider) ldEl.value = 'BRENNA MOURA';
         }
 
         if (ch === 'Lojas' && rawUni) {
@@ -13387,11 +13417,11 @@ gap: 0.75rem;
             let hp = `<table><thead><tr><th class="left">Pacote</th><th>Combo (R$)</th><th>Avulso (R$)</th><th>Tag / Destaque</th><th></th></tr></thead><tbody>`;
             (cat.planos || []).forEach((p, idx) => {
                 hp += `<tr>
-                    <td class="left"><input type="text" class="mv-plan-nome" data-idx="${idx}" value="${(p.nome || '').replace(/"/g, '&quot;')}" style="width:85px; font-weight:700;"></td>
-                    <td><input type="number" step="0.01" class="mv-plan-combo" data-idx="${idx}" value="${Number(p.combo) || 0}" style="width:68px; text-align:center; font-weight:700; color:#059669;"></td>
-                    <td><input type="number" step="0.01" class="mv-plan-avulso" data-idx="${idx}" value="${Number(p.avulso) || 0}" style="width:68px; text-align:center;"></td>
-                    <td><input type="text" class="mv-plan-tag" data-idx="${idx}" value="${(p.tag || '').replace(/"/g, '&quot;')}" placeholder="Ex: Promo" style="width:90px;"></td>
-                    <td><button class="btn danger" onclick="removeMovelCatalogPlan(${idx})"><i class="fa-solid fa-trash"></i></button></td>
+                    <td class="left"><input type="text" class="mv-plan-nome" data-idx="${idx}" value="${(p.nome || '').replace(/"/g, '&quot;')}" onchange="saveMovelCatalogFromUI(false)" style="width:85px; font-weight:700;"></td>
+                    <td><input type="number" step="0.01" class="mv-plan-combo" data-idx="${idx}" value="${Number(p.combo) || 0}" onchange="saveMovelCatalogFromUI(false)" style="width:68px; text-align:center; font-weight:700; color:#059669;"></td>
+                    <td><input type="number" step="0.01" class="mv-plan-avulso" data-idx="${idx}" value="${Number(p.avulso) || 0}" onchange="saveMovelCatalogFromUI(false)" style="width:68px; text-align:center;"></td>
+                    <td><input type="text" class="mv-plan-tag" data-idx="${idx}" value="${(p.tag || '').replace(/"/g, '&quot;')}" onchange="saveMovelCatalogFromUI(false)" placeholder="Ex: Promo" style="width:90px;"></td>
+                    <td><button type="button" class="btn danger" title="Excluir pacote" onclick="removeMovelCatalogPlan(${idx})"><i class="fa-solid fa-trash"></i></button></td>
                 </tr>`;
             });
             hp += `</tbody></table>`;
@@ -13403,9 +13433,9 @@ gap: 0.75rem;
             let ha = `<table><thead><tr><th class="left">Dados Adicionais (30d)</th><th>Preço (R$)</th><th></th></tr></thead><tbody>`;
             (cat.adicionais || []).forEach((ad, idx) => {
                 ha += `<tr>
-                    <td class="left"><input type="text" class="mv-add-nome" data-idx="${idx}" value="${(ad.nome || '').replace(/"/g, '&quot;')}" style="width:85px; font-weight:700;"></td>
-                    <td><input type="number" step="0.01" class="mv-add-preco" data-idx="${idx}" value="${Number(ad.preco) || 0}" style="width:68px; text-align:center; font-weight:700;"></td>
-                    <td><button class="btn danger" onclick="removeMovelCatalogAddon(${idx})"><i class="fa-solid fa-trash"></i></button></td>
+                    <td class="left"><input type="text" class="mv-add-nome" data-idx="${idx}" value="${(ad.nome || '').replace(/"/g, '&quot;')}" onchange="saveMovelCatalogFromUI(false)" style="width:85px; font-weight:700;"></td>
+                    <td><input type="number" step="0.01" class="mv-add-preco" data-idx="${idx}" value="${Number(ad.preco) || 0}" onchange="saveMovelCatalogFromUI(false)" style="width:68px; text-align:center; font-weight:700;"></td>
+                    <td><button type="button" class="btn danger" title="Excluir adicional" onclick="removeMovelCatalogAddon(${idx})"><i class="fa-solid fa-trash"></i></button></td>
                 </tr>`;
             });
             ha += `</tbody></table>`;
@@ -13426,11 +13456,12 @@ gap: 0.75rem;
         if (appsInp) cat.appsIlimitados = appsInp.value.trim();
         if (promoInp) cat.promoBanner = promoInp.value.trim();
 
-        const nomes = Array.from(document.querySelectorAll('.mv-plan-nome'));
-        if (nomes.length > 0) {
-            const combos  = Array.from(document.querySelectorAll('.mv-plan-combo'));
-            const avulsos = Array.from(document.querySelectorAll('.mv-plan-avulso'));
-            const tags    = Array.from(document.querySelectorAll('.mv-plan-tag'));
+        const pTbl = document.getElementById('p10-mv-plans-table');
+        if (pTbl && pTbl.querySelector('table')) {
+            const nomes   = Array.from(pTbl.querySelectorAll('.mv-plan-nome'));
+            const combos  = Array.from(pTbl.querySelectorAll('.mv-plan-combo'));
+            const avulsos = Array.from(pTbl.querySelectorAll('.mv-plan-avulso'));
+            const tags    = Array.from(pTbl.querySelectorAll('.mv-plan-tag'));
             cat.planos = nomes.map((el, i) => ({
                 nome: el.value.trim() || 'Plano',
                 combo: parseFloat(combos[i] && combos[i].value) || 0,
@@ -13439,9 +13470,10 @@ gap: 0.75rem;
             }));
         }
 
-        const addNomes = Array.from(document.querySelectorAll('.mv-add-nome'));
-        if (addNomes.length > 0) {
-            const addPrecos = Array.from(document.querySelectorAll('.mv-add-preco'));
+        const aTbl = document.getElementById('p10-mv-addons-table');
+        if (aTbl && aTbl.querySelector('table')) {
+            const addNomes  = Array.from(aTbl.querySelectorAll('.mv-add-nome'));
+            const addPrecos = Array.from(aTbl.querySelectorAll('.mv-add-preco'));
             cat.adicionais = addNomes.map((el, i) => ({
                 nome: el.value.trim() || '1 GB',
                 preco: parseFloat(addPrecos[i] && addPrecos[i].value) || 0
@@ -13449,48 +13481,51 @@ gap: 0.75rem;
         }
     }
 
-    function saveMovelCatalogFromUI() {
-        if (!checkAdminPass()) return;
-        collectMovelCatalogFromInputs();
-        stampMetasStructureUpdate();
-        saveLocalStateCache();
-        renderProdutos();
-        renderMovelCatalogCrud();
-        refreshQuadrantUpdateBadges();
-        pushCloudState(true);
-        const fb = document.getElementById('import-feedback');
-        if (fb) {
-            fb.style.color = 'var(--green)';
-            fb.textContent = 'Catálogo de Pacotes, Valores Avulsos e Promoções do Móvel salvo e publicado na Nuvem!';
+    async function saveMovelCatalogFromUI(skipDomCollect = false, actionLabel = 'Catálogo Móvel atualizado') {
+        if (!checkAdminPass(() => saveMovelCatalogFromUI(skipDomCollect, actionLabel))) return;
+        if (!skipDomCollect) {
+            collectMovelCatalogFromInputs();
         }
+        renderMovelCatalogCrud();
+        renderProdutos();
+        refreshQuadrantUpdateBadges();
+        await commitStructureAndSyncCloud(actionLabel);
     }
 
     function addMovelCatalogPlan() {
-        if (!checkAdminPass()) return;
+        if (!checkAdminPass(() => addMovelCatalogPlan())) return;
         collectMovelCatalogFromInputs();
+        if (!Array.isArray(STATE.config.movelCatalog.planos)) STATE.config.movelCatalog.planos = [];
         STATE.config.movelCatalog.planos.push({ nome: '50 GB', combo: 95, avulso: 105, tag: 'Novo' });
-        renderMovelCatalogCrud();
+        saveMovelCatalogFromUI(true, 'Novo pacote Móvel adicionado');
     }
 
     function removeMovelCatalogPlan(idx) {
-        if (!checkAdminPass()) return;
+        if (!checkAdminPass(() => removeMovelCatalogPlan(idx))) return;
         collectMovelCatalogFromInputs();
-        STATE.config.movelCatalog.planos.splice(idx, 1);
-        saveMovelCatalogFromUI();
+        const list = STATE.config.movelCatalog.planos || [];
+        if (idx < 0 || idx >= list.length) return;
+        const removedName = (list[idx] && list[idx].nome) || 'Pacote';
+        list.splice(idx, 1);
+        saveMovelCatalogFromUI(true, `Pacote Móvel "${removedName}" excluído`);
     }
 
     function addMovelCatalogAddon() {
-        if (!checkAdminPass()) return;
+        if (!checkAdminPass(() => addMovelCatalogAddon())) return;
         collectMovelCatalogFromInputs();
+        if (!Array.isArray(STATE.config.movelCatalog.adicionais)) STATE.config.movelCatalog.adicionais = [];
         STATE.config.movelCatalog.adicionais.push({ nome: '20 GB', preco: 45 });
-        renderMovelCatalogCrud();
+        saveMovelCatalogFromUI(true, 'Novo adicional Móvel incluído');
     }
 
     function removeMovelCatalogAddon(idx) {
-        if (!checkAdminPass()) return;
+        if (!checkAdminPass(() => removeMovelCatalogAddon(idx))) return;
         collectMovelCatalogFromInputs();
-        STATE.config.movelCatalog.adicionais.splice(idx, 1);
-        saveMovelCatalogFromUI();
+        const list = STATE.config.movelCatalog.adicionais || [];
+        if (idx < 0 || idx >= list.length) return;
+        const removedName = (list[idx] && list[idx].nome) || 'Adicional';
+        list.splice(idx, 1);
+        saveMovelCatalogFromUI(true, `Adicional Móvel "${removedName}" excluído`);
     }
 
     function calcEficienciaGlobal(pAltas, pAtiv, pPort) {
@@ -14085,7 +14120,12 @@ gap: 0.75rem;
         if (field === 'canal') {
             const newCh = String(rawVal || 'Lojas').trim();
             ag[4] = newCh;
-            if (newCh === 'Bko' && (!ag[13] || /^AMIGO\s+/i.test(ag[13]))) ag[13] = 'BRENNA MOURA';
+            if (newCh === 'Bko') {
+                if (!ag[13] || /^AMIGO\s+/i.test(ag[13])) ag[13] = 'BRENNA MOURA';
+                ag[8] = 0; ag[9] = 0; ag[10] = 0; ag[11] = 0;
+            } else if ((newCh === 'Lojas' || newCh === 'PaP') && (Number(ag[10]) || 0) === 0) {
+                ag[10] = 5; ag[11] = 4;
+            }
             ag[5] = resolveCanonicalAgentArea(reg, newCh, ag[3], '', ag[13], true);
             syncLeaderOccupiedFromAgents(reg);
             commitStructureAndSyncCloud(`Canal de "${ag[0]}" alterado para ${newCh}`);
@@ -14156,9 +14196,10 @@ gap: 0.75rem;
             <th>Loja / Coord. (Grupo)</th>
             <th>Admissão</th>
             <th>Líder</th>
-            <th>M. Altas / %AA</th>
-            ${showBkoInd2 ? '<th>Ind.2 Bko (Meta/Real)</th>' : ''}
+            <th>M. Altas</th>
             <th>M. Ativ.</th>
+            <th title="Exclusivo para o Ranking Bko (Eficiência de Altas sobre Vendas do Canal AA)">% Efic. AA (RK Bko)</th>
+            ${showBkoInd2 ? '<th>Ind.2 Bko (Meta/Real)</th>' : ''}
             <th class="grp-sep">Portab.</th>
             <th>Status</th>
             <th>Ação</th>
@@ -14174,7 +14215,7 @@ gap: 0.75rem;
                 return String(a.data[0] || '').localeCompare(String(b.data[0] || ''));
             });
 
-        const colSpanEmpty = showBkoInd2 ? 12 : 11;
+        const colSpanEmpty = showBkoInd2 ? 13 : 12;
         if (sortedAgents.length === 0) {
             hCrud += `<tr><td colspan="${colSpanEmpty}" style="padding:14px; color:var(--text-muted); font-style:italic;">Nenhum colaborador encontrado para REG. ${agReg}. Utilize a barra superior para inserir.</td></tr>`;
         } else {
@@ -14191,15 +14232,18 @@ gap: 0.75rem;
                 const bkoRec = (bkoCfg.byAgent && bkoCfg.byAgent[bkoKey]) || { metaEficAA: bkoCfg.ind1MetaDefault || 85, metaInd2: 100, realInd2: 0 };
                 const encBko = encodeURIComponent(bkoKey);
 
+                // Analistas Bko NUNCA têm Meta de Altas (apenas % Eficiência AA exclusiva p/ RK Bko)
                 let mAltasCell = `<span style="color:var(--text-muted);">-</span>`;
                 if (isAutoMeta) {
                     const ramp = getAgentRampInfo(a[6], ch, agReg);
                     mAltasCell = `<div title="Meta automática via Rampagem (${ramp.tierLabel} • Vendas: ${Number(a[8])||0})" style="width:44px; text-align:center; font-weight:700; color:var(--evo-blue); background:#F1F5F9; border:1px solid #CBD5E1; border-radius:4px; padding:2px 0; margin:0 auto; cursor:help;">${Number(a[9]) || 0}</div>`;
                 } else if (ch === 'Inside Sales') {
                     mAltasCell = `<input type="number" min="0" value="${Number(a[9]) || 0}" style="width:46px; text-align:center; font-weight:600; background:#FFFBEB; border:1px solid #C59B27;" onchange="updateAgentMeta(${idx}, 'altas', this.value)">`;
-                } else if (ch === 'Bko') {
-                    mAltasCell = `<input type="number" min="0" max="100" step="0.5" title="Meta % Eficiência Canal AA (Analista Bko)" value="${Number(bkoRec.metaEficAA != null ? bkoRec.metaEficAA : 85)}" style="width:48px; text-align:center; font-weight:700; background:#EFF6FF; border:1px solid #0284C7; color:#0C4A6E;" onchange="updateBkoAgentMetric(decodeURIComponent('${encBko}'), 'metaEficAA', this.value)">`;
                 }
+
+                const bkoEficCell = (ch === 'Bko')
+                    ? `<div style="display:inline-flex; align-items:center; gap:2px;"><input type="number" min="0" max="100" step="0.5" title="Exclusivo RK Bko: Meta % Eficiência de Altas sobre Vendas do Canal AA" value="${Number(bkoRec.metaEficAA != null ? bkoRec.metaEficAA : 85)}" style="width:44px; text-align:center; font-weight:700; background:#EFF6FF; border:1px solid #0284C7; color:#0C4A6E;" onchange="updateBkoAgentMetric(decodeURIComponent('${encBko}'), 'metaEficAA', this.value)"><span style="font-size:0.6rem; font-weight:700; color:#0C4A6E;">%</span></div>`
+                    : `<span style="color:var(--text-muted);">-</span>`;
 
                 const bkoInd2Cell = showBkoInd2
                     ? (ch === 'Bko'
@@ -14236,8 +14280,9 @@ gap: 0.75rem;
                     <td>${admCell}</td>
                     <td><input type="text" list="dl-ag-leaders" value="${(a[13] || '').toUpperCase()}" style="width:106px; padding:2px 4px; font-size:0.62rem; font-weight:600; border:1px solid #CBD5E1; text-transform:uppercase;" onchange="updateAgentLeader(${idx}, this.value)"></td>
                     <td>${mAltasCell}</td>
-                    ${bkoInd2Cell}
                     <td>${mAtivCell}</td>
+                    <td>${bkoEficCell}</td>
+                    ${bkoInd2Cell}
                     <td class="grp-sep">${portCell}</td>
                     <td>
                         <select style="width:60px; padding:2px; font-size:0.62rem; font-weight:700; color:${isInact ? 'var(--red)' : 'var(--green)'}; border:1px solid #CBD5E1;" onchange="updateAgentField(${idx}, 'status', this.value)">
@@ -14830,24 +14875,33 @@ gap: 0.75rem;
         const apelido = toTitleWord(nome.split(' ')[0]);
         const nomeNorm = normName(nome);
 
+        const isBkoNew = (canal === 'Bko');
+        const effMV    = isBkoNew ? 0 : Math.round(metaAltas * 1.25);
+        const effMA    = isBkoNew ? 0 : metaAltas;
+        const effMAtiv = isBkoNew ? 0 : metaAtiv;
+        const effMPort = isBkoNew ? 0 : 4;
+
         const existingIdx = STATE.agents.findIndex(ag => ag && ag[2] === reg && normName(ag[0]) === nomeNorm);
         if (existingIdx !== -1) {
             const prevPort = Number(STATE.agents[existingIdx][12]) || 0;
-            const prevMPort = Number(STATE.agents[existingIdx][11]) || 4;
-            STATE.agents[existingIdx] = [nome, apelido, reg, canonUni, canal, canonArea, admInp, 'Ativo', Math.round(metaAltas * 1.25), metaAltas, metaAtiv, prevMPort, prevPort, lider];
+            const prevMPort = isBkoNew ? 0 : (Number(STATE.agents[existingIdx][11]) || 4);
+            STATE.agents[existingIdx] = [nome, apelido, reg, canonUni, canal, canonArea, admInp, 'Ativo', effMV, effMA, effMAtiv, prevMPort, prevPort, lider];
         } else {
-            STATE.agents.push([nome, apelido, reg, canonUni, canal, canonArea, admInp, 'Ativo', Math.round(metaAltas * 1.25), metaAltas, metaAtiv, 4, 0, lider]);
+            STATE.agents.push([nome, apelido, reg, canonUni, canal, canonArea, admInp, 'Ativo', effMV, effMA, effMAtiv, effMPort, 0, lider]);
         }
 
-        if (canal === 'Bko') {
+        if (isBkoNew) {
             if (!STATE.config.bkoConfig) STATE.config.bkoConfig = { ind1MetaDefault: 85, ind2Enabled: false, ind2Nome: '2º Indicador Operacional Bko', ind2Formato: 'pct', pesoInd1: 70, pesoInd2: 30, byAgent: {} };
             if (!STATE.config.bkoConfig.byAgent) STATE.config.bkoConfig.byAgent = {};
-            const bkoPct = rawMetaAltas !== '' ? Math.min(100, Math.max(0, Number(rawMetaAltas) || 85)) : (Number(STATE.config.bkoConfig.ind1MetaDefault) || 85);
+            const bkoInpEl = document.getElementById('new-ag-bko-efic');
+            const rawBkoPct = (bkoInpEl && bkoInpEl.value !== '') ? bkoInpEl.value : rawMetaAltas;
+            const bkoPct = rawBkoPct !== '' ? Math.min(100, Math.max(0, Number(rawBkoPct) || 85)) : (Number(STATE.config.bkoConfig.ind1MetaDefault) || 85);
             STATE.config.bkoConfig.byAgent[nomeNorm] = Object.assign(
                 { metaEficAA: bkoPct, metaInd2: 100, realInd2: 0 },
                 STATE.config.bkoConfig.byAgent[nomeNorm] || {},
-                rawMetaAltas !== '' ? { metaEficAA: bkoPct } : {}
+                rawBkoPct !== '' ? { metaEficAA: bkoPct } : {}
             );
+            if (bkoInpEl) bkoInpEl.value = '';
         }
 
         ensureSellerHistEntryForAgent(STATE.agents[existingIdx !== -1 ? existingIdx : (STATE.agents.length - 1)]);
@@ -16515,6 +16569,13 @@ gap: 0.75rem;
                 return true;
             }
         }
+        // Durante Auditoria de Mês Fechado, nunca sobrescrever o snapshot histórico na tela; apenas atualiza o backup do mês vigente em segundo plano
+        if (typeof auditClosedMonthActive !== 'undefined' && auditClosedMonthActive) {
+            if (remote.config.lastUpdate && remote.config.lastUpdate !== '00/00/0000 00:00:00') {
+                liveMonthSnapshotBackup = JSON.parse(JSON.stringify(remote));
+            }
+            return false;
+        }
         // Nunca sobrescrever dados válidos com o template blindado vazio (00/00/0000) ou versão mais antiga
         const remoteStr = remote.config.lastUpdate || '';
         if (!remoteStr || remoteStr === '00/00/0000 00:00:00') return false;
@@ -16808,7 +16869,7 @@ gap: 0.75rem;
     }
 
     async function checkLiveUpdates(forceFull = false) {
-        if (isUserActivelyEditing()) return; // Só pausa enquanto o cursor estiver digitando dentro de um campo na aba 10
+        if ((typeof auditClosedMonthActive !== 'undefined' && auditClosedMonthActive) || isUserActivelyEditing()) return;
         attachRealtimeDatabaseListener();
         const cloudUrl = normalizeCloudUrl(STATE.config.cloudSyncUrl || '');
         if (cloudUrl) {
@@ -19422,7 +19483,7 @@ gap: 0.75rem;
             bar.innerHTML = `
                 <span><i class="fa-solid fa-magnifying-glass-chart" style="color:#FDE047;"></i> MODO AUDITORIA MÊS FECHADO: <b>${auditClosedMonthKey}</b> (Sessão Local Somente-Leitura • Sem Alterar Produção)</span>
                 <span style="display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                    <button type="button" class="pill-btn" style="background:#FDE047; color:#0F172A; border-color:#FACC15; font-weight:800;" onclick="exportActivePanelAsPng()"><i class="fa-solid fa-camera"></i> Baixar Imagem Oficial (PNG HD)</button>
+                    <button type="button" class="pill-btn" style="background:#FDE047; color:#0F172A; border-color:#FACC15; font-weight:800;" onclick="exportActivePanelAsPng(event)"><i class="fa-solid fa-camera"></i> Baixar Imagem Oficial (PNG HD)</button>
                     <button type="button" class="pill-btn" style="background:#FFFFFF; color:#3B0764; font-weight:800;" onclick="exitClosedMonthAuditMode()"><i class="fa-solid fa-arrow-rotate-left"></i> Voltar ao Mês Vigente</button>
                 </span>
             `;
@@ -19485,31 +19546,54 @@ gap: 0.75rem;
         openPanel(10);
     }
 
-    async function exportActivePanelAsPng() {
+    async function exportActivePanelAsPng(ev) {
+        if (ev) { ev.preventDefault(); ev.stopPropagation(); }
         const panelEl = document.querySelector('.panel.active') || document.querySelector('main');
         if (!panelEl) return;
-        if (typeof window.html2canvas !== 'function') {
-            await new Promise((resolve, reject) => {
-                const s = document.createElement('script');
-                s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
-                s.onload = resolve;
-                s.onerror = reject;
-                document.head.appendChild(s);
-            });
-        }
+        isExportingPngNow = true;
         const scrollWraps = Array.from(panelEl.querySelectorAll('.rk-scroll-wrap, .units-scroll-wrap, .table-wrap'));
         const prevStyles = scrollWraps.map(w => ({ el: w, maxH: w.style.maxHeight, ov: w.style.overflow }));
-        scrollWraps.forEach(w => { w.style.maxHeight = 'none'; w.style.overflow = 'visible'; });
-
         try {
+            if (typeof window.html2canvas !== 'function') {
+                await new Promise((resolve, reject) => {
+                    const s = document.createElement('script');
+                    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+                    s.onload = resolve;
+                    s.onerror = reject;
+                    document.head.appendChild(s);
+                });
+            }
+            scrollWraps.forEach(w => { w.style.maxHeight = 'none'; w.style.overflow = 'visible'; });
             const canvas = await window.html2canvas(panelEl, { scale: 2, backgroundColor: '#E8EEF5', useCORS: true, logging: false });
-            const link = document.createElement('a');
             const safeTag = (auditClosedMonthKey || STATE.config.mesVigente || 'fechamento').replace(/[^A-Za-z0-9_-]/g, '_');
-            link.download = `evo_fechamento_${safeTag}_${currentRegion}.png`;
-            link.href = canvas.toDataURL('image/png');
-            link.click();
+            const fileName = `evo_fechamento_${safeTag}_${currentRegion}.png`;
+            if (canvas.toBlob) {
+                await new Promise(res => {
+                    canvas.toBlob(blob => {
+                        if (blob) {
+                            const url = URL.createObjectURL(blob);
+                            const link = document.createElement('a');
+                            link.style.display = 'none';
+                            link.download = fileName;
+                            link.href = url;
+                            document.body.appendChild(link);
+                            link.click();
+                            setTimeout(() => { link.remove(); URL.revokeObjectURL(url); }, 1500);
+                        }
+                        res();
+                    }, 'image/png');
+                });
+            } else {
+                const link = document.createElement('a');
+                link.download = fileName;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }
+        } catch (err) {
+            alert('Não foi possível gerar a imagem PNG: ' + (err && err.message ? err.message : err));
         } finally {
             prevStyles.forEach(p => { p.el.style.maxHeight = p.maxH; p.el.style.overflow = p.ov; });
+            setTimeout(() => { isExportingPngNow = false; }, 1200);
         }
     }
 
