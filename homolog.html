@@ -3378,8 +3378,15 @@ gap: 0.75rem;
 
                     <div class="filter-bar" style="gap:5px;">
                         <input type="file" id="metas-csv-file-inp" accept=".csv,.txt" style="display:none;" onchange="importMetasCsvFile(this)">
-                        <button type="button" class="btn secondary" onclick="exportMetasCsvTemplate()" title="Extrai arquivo CSV padrão com todas as metas e FCs do ciclo ativo"><i class="fa-solid fa-file-arrow-down"></i> Extrair CSV</button>
-                        <button type="button" class="btn secondary" onclick="document.getElementById('metas-csv-file-inp').click()" title="Importa arquivo CSV padrão preenchido"><i class="fa-solid fa-file-arrow-up"></i> Importar CSV</button>
+                        <select id="metas-csv-export-scope" title="Escolha o escopo do modelo CSV para extrair" style="padding:3px 6px; font-size:0.67rem; font-weight:700; color:var(--evo-navy); border:1px solid #94A3B8; border-radius:5px; background:#FFFFFF;">
+                            <option value="all">CSV: Completo</option>
+                            <option value="mv_unit">CSV: Só Móvel (Unid. Rateio 2M)</option>
+                            <option value="bl_unit">CSV: Só Fibra BL (Unid. Rateio 2M)</option>
+                            <option value="mv_full">CSV: Só Móvel (Unid. + Canais)</option>
+                            <option value="bl_full">CSV: Só Fibra BL (Unid. + Canais)</option>
+                        </select>
+                        <button type="button" class="btn secondary" onclick="exportMetasCsvTemplate()" title="Extrai planilha CSV conforme o escopo selecionado ao lado"><i class="fa-solid fa-file-arrow-down"></i> Extrair CSV</button>
+                        <button type="button" class="btn secondary" onclick="document.getElementById('metas-csv-file-inp').click()" title="Importa CSV completo ou parcial (ex.: só Móvel por Unidade com rateio 2M automático, mantendo Fibra intacta)"><i class="fa-solid fa-file-arrow-up"></i> Importar CSV</button>
                         <button type="button" class="btn primary" id="btn-publish-metas" onclick="saveAndPublishAllMetas()"><i class="fa-solid fa-cloud-arrow-up"></i> <span id="lbl-btn-publish-metas">Publicar Metas na Nuvem</span></button>
                         <button type="button" class="btn" id="btn-promote-metas-prod" style="display:none; background:#059669; color:#FFFFFF;" onclick="promoteHomologToProduction('metas', false)" title="Envia todas as Metas, FC, M+1, Equipe, Rampagem, Vagas e Parceiros direto da Homologação para a Produção (/evo)"><i class="fa-solid fa-rocket"></i> Subir Metas p/ Produção (/evo)</button>
                     </div>
@@ -3623,9 +3630,10 @@ gap: 0.75rem;
                                 &bull; O botão azul <b>Publicar Metas na Nuvem</b> (ou <b>Salvar em Homolog</b> quando em Homologação) permanece disponível para forçar uma sincronização manual imediata de todas as sub-abas de uma só vez.
                             </div>
                             <div class="guide-step-item">
-                                <b>Extração e Importação em Lote via Planilha CSV:</b><br>
-                                &bull; Clique em <b>Extrair CSV</b> para baixar a planilha completa do ciclo ativo (<code>Mês Vigente</code> ou <code>Planejar M+1</code>) contendo Unidades, Canais (Fibra e Móvel), Parceiros AA e Fornecedores Digital das 4 regionais com colunas separadas de <code>Meta</code> e <code>FC</code>.<br>
-                                &bull; Após editar no Excel (mantendo formato CSV separado por ponto e vírgula), clique em <b>Importar CSV</b>: todas as somas em cascata são reconciliadas e publicadas automaticamente na Nuvem.
+                                <b>Extração Seletiva e Importação Parcial via CSV (Com Rateio 2M Automático):</b><br>
+                                &bull; <b>Seletor de Escopo CSV:</b> Ao lado de <b>Extrair CSV</b>, escolha entre <code>CSV: Completo</code>, <code>CSV: Só Móvel (Unid. Rateio 2M)</code>, <code>CSV: Só Fibra BL (Unid. Rateio 2M)</code> ou modelos com canais.<br>
+                                &bull; <b>Importação Parcial Segura (Ex.: Só Móvel mantendo BL Intacta):</b> Ao importar um CSV contendo apenas linhas <code>MV_UNIDADE</code> (sem linhas de Fibra BL), <b>todas as metas de Fibra BL e Parceiros já cadastradas permanecem 100% intactas</b>.<br>
+                                &bull; <b>Rateio 2M Automático no CSV:</b> Quando a planilha traz apenas as metas por Unidade (ex.: <code>MV_UNIDADE</code> sem <code>MV_CANAL</code>, ou quando você altera apenas a linha da Unidade no Excel), o sistema distribui automaticamente os 7 canais de Móvel (ou 5 de Fibra) pelo peso dos 2 últimos meses, iguala o <code>FC</code> (se em branco) e sincroniza na Nuvem.
                             </div>
                         </div>
                     </div>
@@ -3874,7 +3882,7 @@ gap: 0.75rem;
                     <div class="guide-step-item rule">
                         <b>Passo a Passo — Gestão de Metas &amp; FC (Auto-Save em Cascata) e Regra D-1:</b><br>
                         &bull; Na aba <b>Metas</b>, edite por <b>Unidade</b> (rateio automático 2M nos canais) ou diretamente por <b>Canal</b> (soma automática em cascata para a Unidade e para a Regional, tanto em <b>META</b> quanto em <b>FC</b>, para Fibra e Móvel).<br>
-                        &bull; Toda alteração em <code>Mês Vigente</code> ou <code>Planejar M+1</code> possui <b>salvamento automático na nuvem</b>. Mesmo após virar o mês no dia 02, qualquer meta já preenchida ou que ainda estava zerada (ex.: Móvel) permanece 100% editável em <code>Mês Vigente</code>.<br>
+                        &bull; Toda alteração em <code>Mês Vigente</code> ou <code>Planejar M+1</code> possui <b>salvamento automático na nuvem</b>. Mesmo após virar o mês no dia 02, metas pendentes (ex.: <b>Móvel apenas por Unidade</b>) podem ser subidas via <b>Extrair/Importar CSV</b> (escopo <code>Só Móvel — Unid. Rateio 2M</code>), distribuindo automaticamente os canais pelos pesos de 2 meses e mantendo as metas de Fibra BL 100% intactas.<br>
                         &bull; <b>Sessão Diária &amp; Virada Dia 02:</b> Login Google corporativo válido até <code>23:59:59</code>. No dia <code>01</code> exibe-se o fechamento preliminar D-1; no <b>dia 02</b> executa-se <b>Fechar Mês (Virada)</b> e consolida-se o delay até travar o M-1.
                     </div>
                 </div>
@@ -17699,47 +17707,292 @@ gap: 0.75rem;
         }
     }
 
+    function normalizeMetasCsvChannelName(rawCh, isMv) {
+        const raw = String(rawCh || '').trim();
+        if (!raw) return '';
+        const n = normName(raw);
+        if (n === 'INSIDE SALES' || n === 'INSIDE' || n === 'IS') return 'Inside Sales';
+        if (n === 'DIGITAL' || n === 'VENDAS DIGITAIS TERCEIROS') return 'Digital';
+        if (n === 'LOJAS' || n === 'UNIDADES' || n === 'AR' || n === 'LOJA') return 'Lojas';
+        if (n === 'PAP PROPRIO' || n === 'PAP' || n === 'AGENTES COMERCIAIS PROPRIO') return 'PaP Próprio';
+        if (n === 'AA' || n === 'PARCEIROS AA' || n === 'PORTA A PORTA TERCEIROS') return 'AA';
+        if (isMv && (n === 'FIDELIZACAO' || n === 'RETENCAO')) return 'Fidelização';
+        if (isMv && (n === 'VENDA DIRETA' || n === 'VD')) return 'Venda Direta';
+        return raw;
+    }
+
+    function resolveKnownUnitKeyForReg(reg, rawUnit, isMv) {
+        const cleaned = normalizeUnitKey(rawUnit);
+        const regMap = isMv
+            ? ((STATE.movelUnitsHist && STATE.movelUnitsHist[reg]) || {})
+            : ((STATE.unitsHist && STATE.unitsHist[reg]) || {});
+        if (regMap[cleaned]) return cleaned;
+        const nTarget = normName(cleaned);
+        const matchKey = Object.keys(regMap).find(k => normName(k) === nTarget);
+        return matchKey || cleaned;
+    }
+
     function exportMetasCsvTemplate() {
         if (!checkAdminPass(() => exportMetasCsvTemplate())) return;
         ensureMetasNextSkeleton();
         const isNext = (metasCycleMode === 'next');
+        const scopeSel = document.getElementById('metas-csv-export-scope');
+        const scope = (scopeSel && scopeSel.value) || 'all';
         const cicloName = isNext ? (STATE.metasNext.targetLabel || 'M+1') : (STATE.config.mesVigente || 'Vigente');
         const lines = ['Ciclo;Regional;Tipo;Unidade_Ou_Parceiro;Canal;Meta_Vendas;FC_Vendas;Meta_Altas_Ativ;FC_Altas_Ativ'];
         const blChs = ['Inside Sales', 'Digital', 'Lojas', 'PaP Próprio', 'AA'];
         const mvChs = ['Inside Sales', 'Digital', 'Lojas', 'PaP Próprio', 'AA', 'Fidelização', 'Venda Direta'];
 
+        const incBlUnit = (scope === 'all' || scope === 'bl_unit' || scope === 'bl_full');
+        const incBlChan = (scope === 'all' || scope === 'bl_full');
+        const incMvUnit = (scope === 'all' || scope === 'mv_unit' || scope === 'mv_full');
+        const incMvChan = (scope === 'all' || scope === 'mv_full');
+        const incPart   = (scope === 'all');
+
         ALL_REGIONS.forEach(rg => {
-            Object.keys((STATE.unitsHist && STATE.unitsHist[rg]) || {}).forEach(u => {
-                const un = getUnitTargetNode(rg, u, 'bl_altas', isNext) || {};
-                lines.push(`${cicloName};${rg};BL_UNIDADE;${u};;${un.V_Meta||0};${un.V_FC!=null?un.V_FC:(un.V_Meta||0)};${un.A_Meta||0};${un.A_FC!=null?un.A_FC:(un.A_Meta||0)}`);
-                blChs.forEach(c => {
-                    const cn = getUnitChannelTargetNode(rg, u, c, 'bl_altas', isNext) || {};
-                    lines.push(`${cicloName};${rg};BL_CANAL;${u};${c};${cn.V_Meta||0};${cn.V_FC!=null?cn.V_FC:(cn.V_Meta||0)};${cn.A_Meta||0};${cn.A_FC!=null?cn.A_FC:(cn.A_Meta||0)}`);
+            if (incBlUnit) {
+                Object.keys((STATE.unitsHist && STATE.unitsHist[rg]) || {}).forEach(u => {
+                    const un = getUnitTargetNode(rg, u, 'bl_altas', isNext) || {};
+                    lines.push(`${cicloName};${rg};BL_UNIDADE;${u};;${un.V_Meta||0};${un.V_FC!=null?un.V_FC:(un.V_Meta||0)};${un.A_Meta||0};${un.A_FC!=null?un.A_FC:(un.A_Meta||0)}`);
+                    if (incBlChan) {
+                        blChs.forEach(c => {
+                            const cn = getUnitChannelTargetNode(rg, u, c, 'bl_altas', isNext) || {};
+                            lines.push(`${cicloName};${rg};BL_CANAL;${u};${c};${cn.V_Meta||0};${cn.V_FC!=null?cn.V_FC:(cn.V_Meta||0)};${cn.A_Meta||0};${cn.A_FC!=null?cn.A_FC:(cn.A_Meta||0)}`);
+                        });
+                    }
                 });
-            });
-            Object.keys((STATE.movelUnitsHist && STATE.movelUnitsHist[rg]) || {}).forEach(u => {
-                const un = getUnitTargetNode(rg, u, 'mv_ativ', isNext) || {};
-                lines.push(`${cicloName};${rg};MV_UNIDADE;${u};;${un.V_Meta||0};${un.V_FC!=null?un.V_FC:(un.V_Meta||0)};${un.A_Meta||0};${un.A_FC!=null?un.A_FC:(un.A_Meta||0)}`);
-                mvChs.forEach(c => {
-                    const cn = getUnitChannelTargetNode(rg, u, c, 'mv_ativ', isNext) || {};
-                    lines.push(`${cicloName};${rg};MV_CANAL;${u};${c};${cn.V_Meta||0};${cn.V_FC!=null?cn.V_FC:(cn.V_Meta||0)};${cn.A_Meta||0};${cn.A_FC!=null?cn.A_FC:(cn.A_Meta||0)}`);
+            }
+            if (incMvUnit) {
+                Object.keys((STATE.movelUnitsHist && STATE.movelUnitsHist[rg]) || {}).forEach(u => {
+                    const un = getUnitTargetNode(rg, u, 'mv_ativ', isNext) || {};
+                    lines.push(`${cicloName};${rg};MV_UNIDADE;${u};;${un.V_Meta||0};${un.V_FC!=null?un.V_FC:(un.V_Meta||0)};${un.A_Meta||0};${un.A_FC!=null?un.A_FC:(un.A_Meta||0)}`);
+                    if (incMvChan) {
+                        mvChs.forEach(c => {
+                            const cn = getUnitChannelTargetNode(rg, u, c, 'mv_ativ', isNext) || {};
+                            lines.push(`${cicloName};${rg};MV_CANAL;${u};${c};${cn.V_Meta||0};${cn.V_FC!=null?cn.V_FC:(cn.V_Meta||0)};${cn.A_Meta||0};${cn.A_FC!=null?cn.A_FC:(cn.A_Meta||0)}`);
+                        });
+                    }
                 });
-            });
-            Object.keys(STATE.config.aaMetas || {}).forEach(aa => {
-                const g = getAaRegionGoals(STATE.config.aaMetas[aa], rg);
-                lines.push(`${cicloName};${rg};PARCEIRO_AA;${aa};AA;${g.mV};${g.fcV!=null?g.fcV:g.mV};${g.mA};${g.fcA!=null?g.fcA:g.mA}`);
-            });
-            Object.keys(STATE.config.digitalMetas || {}).forEach(dg => {
-                const g = getDigitalRegionGoals(STATE.config.digitalMetas[dg], rg);
-                lines.push(`${cicloName};${rg};FORNECEDOR_DIGITAL;${dg};Digital;${g.mV};${g.fcV};${g.mA};${g.fcA}`);
-            });
+            }
+            if (incPart) {
+                Object.keys(STATE.config.aaMetas || {}).forEach(aa => {
+                    const g = getAaRegionGoals(STATE.config.aaMetas[aa], rg);
+                    lines.push(`${cicloName};${rg};PARCEIRO_AA;${aa};AA;${g.mV};${g.fcV!=null?g.fcV:g.mV};${g.mA};${g.fcA!=null?g.fcA:g.mA}`);
+                });
+                Object.keys(STATE.config.digitalMetas || {}).forEach(dg => {
+                    const g = getDigitalRegionGoals(STATE.config.digitalMetas[dg], rg);
+                    lines.push(`${cicloName};${rg};FORNECEDOR_DIGITAL;${dg};Digital;${g.mV};${g.fcV};${g.mA};${g.fcA}`);
+                });
+            }
         });
 
+        const scopeSuffix = scope === 'all' ? '' : `_${scope}`;
         const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `metas_evo_${cicloName.replace(/[^A-Za-z0-9]/g, '_')}.csv`;
+        a.download = `metas_evo_${cicloName.replace(/[^A-Za-z0-9]/g, '_')}${scopeSuffix}.csv`;
         a.click();
+    }
+
+    function applyImportedMetasCsvRows(parsedRows, isNext) {
+        ensureMetasNextSkeleton();
+        const blChs = ['Inside Sales', 'Digital', 'Lojas', 'PaP Próprio', 'AA'];
+        const mvChs = ['Inside Sales', 'Digital', 'Lojas', 'PaP Próprio', 'AA', 'Fidelização', 'Venda Direta'];
+
+        // Detecta layout das colunas (suporta tanto o CSV oficial de 9 colunas quanto planilhas simplificadas por Unidade)
+        let colMap = { rg: 1, tipo: 2, alvo: 3, ch: 4, mv: 5, fv: 6, ma: 7, fa: 8, hasHeader: false, defaultTipo: '' };
+        if (parsedRows.length > 0 && Array.isArray(parsedRows[0])) {
+            const hNorm = parsedRows[0].map(c => normName(String(c || '').replace(/[_\-]+/g, ' ')));
+            const looksLikeHeader = hNorm.some(h => ['REGIONAL', 'REG', 'TIPO', 'UNIDADE', 'UNIDADE OU PARCEIRO', 'META VENDAS', 'META ATIV', 'META ALTAS ATIV'].includes(h));
+            if (looksLikeHeader) {
+                colMap.hasHeader = true;
+                const findIdx = (cands) => hNorm.findIndex(h => cands.some(c => h === c || h.includes(c)));
+                const iRg   = findIdx(['REGIONAL', 'REG']);
+                const iTipo = findIdx(['TIPO']);
+                const iAlvo = findIdx(['UNIDADE OU PARCEIRO', 'UNIDADE', 'PARCEIRO', 'UND']);
+                const iCh   = findIdx(['CANAL']);
+                const iMv   = findIdx(['META VENDAS', 'M VENDAS', 'VENDAS META']);
+                const iFv   = findIdx(['FC VENDAS', 'FORECAST VENDAS']);
+                const iMa   = findIdx(['META ALTAS ATIV', 'META ATIV', 'META ALTAS', 'M ATIV', 'M ALTAS']);
+                const iFa   = findIdx(['FC ALTAS ATIV', 'FC ATIV', 'FC ALTAS', 'FORECAST ATIV', 'FORECAST ALTAS']);
+
+                if (iRg !== -1 && iAlvo !== -1 && (iMv !== -1 || iMa !== -1)) {
+                    const hdrJoined = hNorm.join(' ');
+                    const inferMv = hdrJoined.includes('ATIV') || hdrJoined.includes('MOVEL') || metasMatrixMetric.startsWith('mv_');
+                    colMap = {
+                        rg: iRg,
+                        tipo: iTipo,
+                        alvo: iAlvo,
+                        ch: iCh,
+                        mv: iMv,
+                        fv: iFv,
+                        ma: iMa,
+                        fa: iFa,
+                        hasHeader: true,
+                        defaultTipo: inferMv ? 'MV_UNIDADE' : 'BL_UNIDADE'
+                    };
+                }
+            }
+        }
+
+        const unitEntries = {}; // key: `${kind}|${rg}|${uKey}` -> { kind, rg, uKey, mv, fv, ma, fa }
+        const chanEntries = {}; // key: `${kind}|${rg}|${uKey}` -> { kind, rg, uKey, byCh: { [ch]: { mv, fv, ma, fa } } }
+        let countPartners = 0;
+
+        parsedRows.forEach((r, idx) => {
+            if (!Array.isArray(r) || r.length < 3) return;
+            if (idx === 0 && colMap.hasHeader) return;
+
+            const rg = String((colMap.rg >= 0 ? r[colMap.rg] : '') || '').trim().toUpperCase();
+            if (!ALL_REGIONS.includes(rg)) return;
+
+            let rawTipo = colMap.tipo >= 0 ? normName(String(r[colMap.tipo] || '').replace(/[_\-]+/g, ' ')) : '';
+            if (!rawTipo) rawTipo = colMap.defaultTipo || (metasMatrixMetric.startsWith('mv_') ? 'MV_UNIDADE' : 'BL_UNIDADE');
+            const rawAlvo = String((colMap.alvo >= 0 ? r[colMap.alvo] : '') || '').trim().toUpperCase();
+            if (!rawAlvo) return;
+            const rawCh = colMap.ch >= 0 ? String(r[colMap.ch] || '').trim() : '';
+
+            // Aliases amigáveis para Tipo (ex.: MOVEL, MV, BL, FIBRA)
+            let tipo = rawTipo.replace(/\s+/g, '_');
+            if (tipo === 'MOVEL' || tipo === 'MV') tipo = rawCh ? 'MV_CANAL' : 'MV_UNIDADE';
+            else if (tipo === 'FIBRA' || tipo === 'BL' || tipo === 'BANDA_LARGA') tipo = rawCh ? 'BL_CANAL' : 'BL_UNIDADE';
+            else if (tipo === 'MOVEL_UNIDADE') tipo = 'MV_UNIDADE';
+            else if (tipo === 'MOVEL_CANAL') tipo = 'MV_CANAL';
+            else if (tipo === 'FIBRA_UNIDADE') tipo = 'BL_UNIDADE';
+            else if (tipo === 'FIBRA_CANAL') tipo = 'BL_CANAL';
+
+            const mv = colMap.mv >= 0 ? Math.max(0, Math.round(parsePtBrNumber(r[colMap.mv]))) : 0;
+            const fvRaw = colMap.fv >= 0 ? String(r[colMap.fv] == null ? '' : r[colMap.fv]).trim() : '';
+            const fv = fvRaw === '' ? mv : Math.max(0, Math.round(parsePtBrNumber(fvRaw)));
+            const ma = colMap.ma >= 0 ? Math.max(0, Math.round(parsePtBrNumber(r[colMap.ma]))) : 0;
+            const faRaw = colMap.fa >= 0 ? String(r[colMap.fa] == null ? '' : r[colMap.fa]).trim() : '';
+            const fa = faRaw === '' ? ma : Math.max(0, Math.round(parsePtBrNumber(faRaw)));
+
+            if (tipo === 'BL_UNIDADE' || tipo === 'MV_UNIDADE') {
+                const isMv = (tipo === 'MV_UNIDADE');
+                const kind = isMv ? 'mv' : 'bl';
+                const uKey = resolveKnownUnitKeyForReg(rg, rawAlvo, isMv);
+                const gKey = `${kind}|${rg}|${uKey}`;
+                unitEntries[gKey] = { kind, rg, uKey, mv, fv, ma, fa };
+            } else if ((tipo === 'BL_CANAL' || tipo === 'MV_CANAL') && rawCh) {
+                const isMv = (tipo === 'MV_CANAL');
+                const kind = isMv ? 'mv' : 'bl';
+                const uKey = resolveKnownUnitKeyForReg(rg, rawAlvo, isMv);
+                const chNorm = normalizeMetasCsvChannelName(rawCh, isMv);
+                const gKey = `${kind}|${rg}|${uKey}`;
+                if (!chanEntries[gKey]) chanEntries[gKey] = { kind, rg, uKey, byCh: {} };
+                chanEntries[gKey].byCh[chNorm] = { mv, fv, ma, fa };
+            } else if (tipo === 'PARCEIRO_AA' && STATE.config.aaMetas && STATE.config.aaMetas[rawAlvo]) {
+                const { mAtiv, mVMovel } = calcAaMovelGoals(fa > 0 || ma === 0 ? fa : ma);
+                if (!STATE.config.aaMetas[rawAlvo].metasByReg) STATE.config.aaMetas[rawAlvo].metasByReg = {};
+                STATE.config.aaMetas[rawAlvo].metasByReg[rg] = { mV: mv, fcV: fv, mA: ma, fcA: fa, mAtiv, mVMovel };
+                if ((STATE.config.aaMetas[rawAlvo].reg || 'SP') === rg) {
+                    Object.assign(STATE.config.aaMetas[rawAlvo], { mV: mv, fcV: fv, mA: ma, fcA: fa, mAtiv, mVMovel });
+                }
+                countPartners++;
+            } else if (tipo === 'FORNECEDOR_DIGITAL' && STATE.config.digitalMetas && STATE.config.digitalMetas[rawAlvo]) {
+                const effA = fa > 0 || ma === 0 ? fa : ma;
+                if (!STATE.config.digitalMetas[rawAlvo].metasByReg) STATE.config.digitalMetas[rawAlvo].metasByReg = {};
+                STATE.config.digitalMetas[rawAlvo].metasByReg[rg] = { mV: mv, fcV: fv, mA: ma, fcA: fa, mAtiv: Math.round(effA * 0.10), mVMovel: Math.round(effA * 0.12) };
+                countPartners++;
+            }
+        });
+
+        const touchedGroups = new Set([...Object.keys(unitEntries), ...Object.keys(chanEntries)]);
+        let countUnits2M = 0;
+        let countUnitsCh = 0;
+
+        touchedGroups.forEach(gKey => {
+            const uEnt = unitEntries[gKey] || null;
+            const cEnt = chanEntries[gKey] || null;
+            const ref = uEnt || cEnt;
+            const isMv = (ref.kind === 'mv');
+            const rg = ref.rg;
+            const uKey = ref.uKey;
+            const chList = isMv ? mvChs : blChs;
+            const baseMk = isMv ? 'mv_ativ' : 'bl_altas';
+
+            const uNode = getUnitTargetNode(rg, uKey, baseMk, isNext);
+            if (!uNode) return;
+
+            const metricSpecs = [
+                { prop: 'mv', nodeKey: 'V_Meta', mk: isMv ? 'mv_vendas' : 'bl_vendas' },
+                { prop: 'fv', nodeKey: 'V_FC',   mk: isMv ? 'mv_vendas' : 'bl_vendas' },
+                { prop: 'ma', nodeKey: 'A_Meta', mk: isMv ? 'mv_ativ'   : 'bl_altas'  },
+                { prop: 'fa', nodeKey: 'A_FC',   mk: isMv ? 'mv_ativ'   : 'bl_altas'  }
+            ];
+
+            if (uEnt && !cEnt) {
+                metricSpecs.forEach(({ prop, nodeKey, mk }) => {
+                    const targetVal = uEnt[prop];
+                    const { weights } = calcUnitChannelWeights2M(rg, uKey, chList, mk, isNext);
+                    const dist = largestRemainderDistribution(targetVal, weights, chList);
+                    uNode[nodeKey] = targetVal;
+                    chList.forEach(ch => {
+                        const cn = getUnitChannelTargetNode(rg, uKey, ch, mk, isNext);
+                        if (cn) cn[nodeKey] = dist[ch];
+                    });
+                });
+                countUnits2M++;
+            } else if (uEnt && cEnt) {
+                let used2MOnUnit = false;
+                metricSpecs.forEach(({ prop, nodeKey, mk }) => {
+                    const uValCsv = uEnt[prop];
+                    const uValMem = Math.max(0, Math.round(Number(uNode[nodeKey] || 0)));
+                    let cSumCsv = 0;
+                    let cAllMatchMem = true;
+
+                    chList.forEach(ch => {
+                        const cnMem = getUnitChannelTargetNode(rg, uKey, ch, mk, isNext);
+                        const memVal = cnMem ? Math.max(0, Math.round(Number(cnMem[nodeKey] != null ? cnMem[nodeKey] : 0))) : 0;
+                        if (cEnt.byCh[ch] !== undefined) {
+                            const csvVal = cEnt.byCh[ch][prop];
+                            cSumCsv += csvVal;
+                            if (csvVal !== memVal) cAllMatchMem = false;
+                        } else {
+                            cSumCsv += memVal;
+                        }
+                    });
+
+                    if ((cSumCsv === 0 && uValCsv > 0) || (uValCsv !== uValMem && cAllMatchMem && uValCsv !== cSumCsv)) {
+                        const { weights } = calcUnitChannelWeights2M(rg, uKey, chList, mk, isNext);
+                        const dist = largestRemainderDistribution(uValCsv, weights, chList);
+                        uNode[nodeKey] = uValCsv;
+                        chList.forEach(ch => {
+                            const cn = getUnitChannelTargetNode(rg, uKey, ch, mk, isNext);
+                            if (cn) cn[nodeKey] = dist[ch];
+                        });
+                        used2MOnUnit = true;
+                    } else {
+                        let finalSum = 0;
+                        chList.forEach(ch => {
+                            const cn = getUnitChannelTargetNode(rg, uKey, ch, mk, isNext);
+                            if (!cn) return;
+                            if (cEnt.byCh[ch] !== undefined) cn[nodeKey] = cEnt.byCh[ch][prop];
+                            finalSum += Math.max(0, Math.round(Number(cn[nodeKey] || 0)));
+                        });
+                        uNode[nodeKey] = finalSum;
+                    }
+                });
+                if (used2MOnUnit) countUnits2M++;
+                else countUnitsCh++;
+            } else if (!uEnt && cEnt) {
+                metricSpecs.forEach(({ prop, nodeKey, mk }) => {
+                    let finalSum = 0;
+                    chList.forEach(ch => {
+                        const cn = getUnitChannelTargetNode(rg, uKey, ch, mk, isNext);
+                        if (!cn) return;
+                        if (cEnt.byCh[ch] !== undefined) cn[nodeKey] = cEnt.byCh[ch][prop];
+                        finalSum += Math.max(0, Math.round(Number(cn[nodeKey] || 0)));
+                    });
+                    uNode[nodeKey] = finalSum;
+                });
+                countUnitsCh++;
+            }
+        });
+
+        ALL_REGIONS.forEach(r => syncRegionChannelTotalsFromUnits(r, isNext));
+        return { countUnits2M, countUnitsCh, countPartners, totalTouched: countUnits2M + countUnitsCh + countPartners };
     }
 
     function importMetasCsvFile(inpEl) {
@@ -17749,55 +18002,33 @@ gap: 0.75rem;
         const reader = new FileReader();
         reader.onload = async (ev) => {
             try {
-                ensureMetasNextSkeleton();
                 const isNext = (metasCycleMode === 'next');
                 const txt = String(ev.target.result || '');
-                const delim = txt.includes(';') ? ';' : (txt.includes('\t') ? '\t' : ',');
+                const firstLine = (txt.split(/\r?\n/)[0] || '');
+                const delim = firstLine.includes(';') ? ';' : (firstLine.includes('\t') ? '\t' : ',');
                 const parsed = Papa.parse(txt, { delimiter: delim, skipEmptyLines: true }).data || [];
-                let countImp = 0;
 
-                parsed.forEach((r, idx) => {
-                    if (!Array.isArray(r) || r.length < 6) return;
-                    const rg = String(r[1] || '').trim().toUpperCase();
-                    const tipo = normName(r[2] || '');
-                    const alvo = String(r[3] || '').trim().toUpperCase();
-                    const ch = String(r[4] || '').trim();
-                    if (idx === 0 && (tipo === 'TIPO' || rg === 'REGIONAL')) return;
-                    if (!ALL_REGIONS.includes(rg) || !alvo) return;
+                const stats = applyImportedMetasCsvRows(parsed, isNext);
+                if (stats.totalTouched === 0) {
+                    alert('Nenhuma linha válida de meta encontrada no CSV. Verifique as colunas Regional, Tipo e Unidade.');
+                    return;
+                }
 
-                    const mv = Math.max(0, Math.round(parsePtBrNumber(r[5])));
-                    const fvRaw = String(r[6] == null ? '' : r[6]).trim();
-                    const fv = fvRaw === '' ? mv : Math.max(0, Math.round(parsePtBrNumber(fvRaw)));
-                    const ma = Math.max(0, Math.round(parsePtBrNumber(r[7])));
-                    const faRaw = String(r[8] == null ? '' : r[8]).trim();
-                    const fa = faRaw === '' ? ma : Math.max(0, Math.round(parsePtBrNumber(faRaw)));
-
-                    if (tipo === 'BL_UNIDADE' || tipo === 'MV_UNIDADE') {
-                        const mk = tipo === 'MV_UNIDADE' ? 'mv_ativ' : 'bl_altas';
-                        const uNode = getUnitTargetNode(rg, alvo, mk, isNext);
-                        if (uNode) { uNode.V_Meta = mv; uNode.V_FC = fv; uNode.A_Meta = ma; uNode.A_FC = fa; countImp++; }
-                    } else if ((tipo === 'BL_CANAL' || tipo === 'MV_CANAL') && ch) {
-                        const mk = tipo === 'MV_CANAL' ? 'mv_ativ' : 'bl_altas';
-                        const cn = getUnitChannelTargetNode(rg, alvo, ch, mk, isNext);
-                        if (cn) { cn.V_Meta = mv; cn.V_FC = fv; cn.A_Meta = ma; cn.A_FC = fa; countImp++; }
-                    } else if (tipo === 'PARCEIRO_AA' && STATE.config.aaMetas && STATE.config.aaMetas[alvo]) {
-                        const { mAtiv, mVMovel } = calcAaMovelGoals(ma);
-                        STATE.config.aaMetas[alvo].metasByReg[rg] = { mV: mv, fcV: fv, mA: ma, fcA: fa, mAtiv, mVMovel };
-                        countImp++;
-                    } else if (tipo === 'FORNECEDOR_DIGITAL' && STATE.config.digitalMetas && STATE.config.digitalMetas[alvo]) {
-                        STATE.config.digitalMetas[alvo].metasByReg[rg] = { mV: mv, fcV: fv, mA: ma, fcA: fa, mAtiv: Math.round(ma * 0.10), mVMovel: Math.round(ma * 0.12) };
-                        countImp++;
-                    }
-                });
-
-                ALL_REGIONS.forEach(r => syncRegionChannelTotalsFromUnits(r, isNext));
                 stampMetasStructureUpdate();
-                saveLocalStateCache();
+                if (isNext && STATE.metasNext) STATE.metasNext.updatedAt = STATE.config.lastUpdate;
+                saveLocalStateCache(true);
                 renderAll();
                 renderMetasPanel();
-                await pushCloudState(true);
+                const cloudOk = await pushCloudState(true);
                 const fb = document.getElementById('p13-feedback-lbl');
-                if (fb) fb.textContent = `CSV importado (${countImp} registros) e sincronizado na Nuvem!`;
+                if (fb) {
+                    const parts = [];
+                    if (stats.countUnits2M > 0) parts.push(`${stats.countUnits2M} unid. com rateio 2M automático`);
+                    if (stats.countUnitsCh > 0) parts.push(`${stats.countUnitsCh} unid. por canal`);
+                    if (stats.countPartners > 0) parts.push(`${stats.countPartners} parceiros`);
+                    fb.style.color = cloudOk ? 'var(--green)' : '#0284C7';
+                    fb.textContent = `CSV importado (${parts.join(' • ')}) — demais metas preservadas intactas${cloudOk ? ' e sincronizado na Nuvem ✓' : ' (salvo localmente)'}!`;
+                }
             } catch (err) {
                 alert('Erro ao importar CSV de metas: ' + (err.message || err));
             } finally {
