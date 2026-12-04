@@ -2682,6 +2682,65 @@ display: flex;
 flex-direction: column;
 gap: 0.75rem;
 }
+
+.p10-quad-box.atend-q { border-left-color: #0284C7; }
+.p10-master-sheet-bar {
+background: linear-gradient(90deg, #F0FDF4 0%, #EFF6FF 100%);
+border: 1.5px solid #86EFAC;
+border-left: 4px solid #059669;
+border-radius: 6px;
+padding: 6px 10px;
+display: flex;
+flex-direction: column;
+gap: 5px;
+}
+.p10-ms-chk-lbl {
+display: inline-flex;
+align-items: center;
+gap: 4px;
+background: #FFFFFF;
+border: 1px solid #CBD5E1;
+border-radius: 5px;
+padding: 2px 7px;
+font-size: 0.65rem !important;
+font-weight: 700;
+color: var(--evo-navy);
+cursor: pointer;
+user-select: none;
+}
+.p10-ms-chk-lbl input[type="checkbox"] {
+accent-color: #059669;
+width: 13px;
+height: 13px;
+cursor: pointer;
+}
+.btn-p3-mode-atend {
+background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%);
+color: #FFFFFF;
+border: 1px solid rgba(255,255,255,0.35);
+font-family: var(--font-hdr);
+font-weight: 700;
+}
+.btn-p3-mode-atend.active {
+background: linear-gradient(135deg, #0C4A6E 0%, #0284C7 100%) !important;
+color: #FFFFFF !important;
+border-color: #38BDF8 !important;
+box-shadow: 0 0 0 2px #BAE6FD, 0 2px 6px rgba(2, 132, 199, 0.28);
+}
+.atend-motivo-bar-track {
+width: 100%;
+height: 7px;
+background: #E2E8F0;
+border-radius: 99px;
+overflow: hidden;
+margin-top: 2px;
+}
+.atend-motivo-bar-fill {
+height: 100%;
+background: linear-gradient(90deg, #0038A8 0%, #00A8E8 100%);
+border-radius: 99px;
+}
+
 </style>
 </head>
 <body>
@@ -2831,13 +2890,20 @@ gap: 0.75rem;
         </div>
     </section>
 
-    <!-- ABA 3: UNIDADES (PAINEL EXECUTIVO ONE-PAGE DIRETO POR UNIDADE) -->
+    <!-- ABA 3: UNIDADES (PERFORMANCE COMERCIAL & ATENDIMENTO PRESENCIAL POR LOJA / UNIDADE) -->
     <section class="panel" id="p3">
         <div class="sticky-top-deck" id="p3-top-deck">
             <div class="card-box sticky-subbar" id="p3-sticky-bar" style="padding:0.34rem 0.70rem; background:#EFF6FF; border-color:#BFDBFE;">
                 <div class="box-header">
-                    <div class="filter-bar" id="p3-exec-nav-left" style="gap:6px;"></div>
+                    <div class="filter-bar" style="gap:6px; flex-wrap:wrap;">
+                        <div class="filter-bar" style="background:#FFFFFF; padding:2px; border-radius:6px; border:1px solid #93C5FD; gap:2px;">
+                            <button type="button" class="pill-btn active" id="btn-p3-main-comercial" style="padding:3px 9px; font-size:0.70rem;" onclick="setP3MainMode('comercial')"><i class="fa-solid fa-chart-line"></i> Performance Comercial</button>
+                            <button type="button" class="pill-btn btn-p3-mode-atend" id="btn-p3-main-atend" style="padding:3px 10px; font-size:0.70rem;" onclick="setP3MainMode('atendimento')"><i class="fa-solid fa-people-roof"></i> Atendimento Presencial</button>
+                        </div>
+                        <div class="filter-bar" id="p3-exec-nav-left" style="gap:6px;"></div>
+                    </div>
                     <div class="filter-bar" id="p3-exec-nav-right" style="gap:6px;">
+                        <div id="p3-atend-period-slot" style="display:none; align-items:center; gap:5px; flex-wrap:wrap;"></div>
                         <div class="filter-bar" style="background:#FFFFFF; padding:2px; border-radius:6px; border:1px solid #CBD5E1; gap:2px;">
                             <button class="pill-btn active" id="btn-p3-du-abs" style="padding:3px 9px; font-size:0.70rem;" onclick="setUnitExecDuMode('abs')">Volume Total</button>
                             <button class="pill-btn" id="btn-p3-du-perdu" style="padding:3px 9px; font-size:0.70rem;" onclick="setUnitExecDuMode('perDu')">Média / DU</button>
@@ -2847,8 +2913,9 @@ gap: 0.75rem;
             </div>
             <div class="kpi-grid" id="p3-kpis"></div>
         </div>
-        <div id="p3-exec-wrap" style="display:flex; flex-direction:column;">
 
+        <!-- MODO 1: PERFORMANCE COMERCIAL POR UNIDADE -->
+        <div id="p3-exec-wrap" style="display:flex; flex-direction:column;">
             <div class="charts-duo-grid">
                 <div class="card-box">
                     <div class="box-header">
@@ -2877,6 +2944,33 @@ gap: 0.75rem;
                     </div>
                 </div>
                 <div class="table-wrap" id="p3-exec-table"></div>
+            </div>
+        </div>
+
+        <!-- MODO 2: ATENDIMENTO PRESENCIAL (CONSOLIDADO POR LOJA & DETALHAMENTO POR UNIDADE) -->
+        <div id="p3-atend-wrap" style="display:none; flex-direction:column; gap:0.50rem;">
+            <div class="charts-duo-grid">
+                <div class="card-box">
+                    <div class="box-header">
+                        <div class="box-title" id="p3-atend-chart1-title"><i class="fa-solid fa-store"></i> Atendimento Presencial Consolidado por Loja</div>
+                        <span id="p3-atend-du-rule-badge" class="badge badge-cyan" style="font-size:0.62rem;"></span>
+                    </div>
+                    <div class="chart-canvas-wrap"><canvas id="chartAtendMain"></canvas></div>
+                </div>
+                <div class="card-box">
+                    <div class="box-header">
+                        <div class="box-title" id="p3-atend-chart2-title"><i class="fa-solid fa-tags"></i> Principais Motivos de Atendimento nas Lojas (Top 5)</div>
+                    </div>
+                    <div class="chart-canvas-wrap"><canvas id="chartAtendMotivos"></canvas></div>
+                </div>
+            </div>
+
+            <div class="card-box exec-matrix-card">
+                <div class="box-header">
+                    <div class="box-title" id="p3-atend-matrix-title"><i class="fa-solid fa-table-list"></i> Matriz de Fluxo Presencial, Histórico Mensal, Média / DU &amp; Principais Motivos</div>
+                    <div class="filter-bar" id="p3-atend-matrix-controls"></div>
+                </div>
+                <div class="table-wrap" id="p3-atend-table"></div>
             </div>
         </div>
     </section>
@@ -3221,13 +3315,48 @@ gap: 0.75rem;
                     </div>
                 </div>
 
+                <!-- CONECTOR PRIVADO APPS SCRIPT — PLANILHA MESTRA GOOGLE DRIVE (5 ABAS EM 1 CLIQUE) -->
+                <div class="p10-master-sheet-bar">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                        <span style="font-family:var(--font-hdr); font-size:0.71rem; font-weight:800; color:#065F46; display:inline-flex; align-items:center; gap:6px;">
+                            <i class="fa-solid fa-file-Waveform fa-table" style="color:#059669;"></i> Conector Privado — Planilha Mestra Google Drive (<code>Dashboard_Evo</code> &rarr; 5 Abas sem Copiar e Colar)
+                        </span>
+                        <span id="ms-conn-status" style="font-size:0.64rem; font-weight:700; color:#047857;">Configure a URL do Web App para buscar direto do Drive</span>
+                    </div>
+                    <div class="filter-bar" style="gap:6px;">
+                        <label style="font-weight:700; color:var(--evo-navy); display:flex; align-items:center; flex:1.8; min-width:240px;">
+                            URL Apps Script:
+                            <input type="text" id="cfg-ms-url" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1; min-width:170px;">
+                        </label>
+                        <label style="font-weight:700; color:var(--evo-navy); display:flex; align-items:center; min-width:155px;">
+                            Token:
+                            <input type="password" id="cfg-ms-token" placeholder="EVO-MESTRA-2026" style="width:122px; font-weight:700;">
+                        </label>
+                        <button type="button" class="btn secondary" onclick="togglePassInputVisibility('cfg-ms-token', document.getElementById('cfg-ms-token').type==='password')" title="Mostrar/Ocultar Token"><i class="fa-regular fa-eye"></i></button>
+                        <button type="button" class="btn primary" onclick="saveMasterSheetConfig()"><i class="fa-solid fa-floppy-disk"></i> Salvar Conector</button>
+                        <button type="button" class="btn" style="background:#059669; color:#FFFFFF;" onclick="pingMasterSheetConnection()"><i class="fa-solid fa-plug-circle-check"></i> Testar Conexão</button>
+                        <button type="button" class="btn secondary" onclick="openMasterSheetScriptModal()" title="Ver código Apps Script pronto para colar na planilha Dashboard_Evo"><i class="fa-solid fa-code"></i> Código Apps Script</button>
+                    </div>
+                    <div class="filter-bar" style="justify-content:space-between; gap:6px;">
+                        <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                            <span style="font-size:0.64rem; font-weight:700; color:#065F46;">Abas p/ buscar auto no clique em Processar:</span>
+                            <label class="p10-ms-chk-lbl"><input type="checkbox" id="ms-chk-bl" checked> 1. BI COM 1001</label>
+                            <label class="p10-ms-chk-lbl"><input type="checkbox" id="ms-chk-churn" checked> 2. Churn OP 1002</label>
+                            <label class="p10-ms-chk-lbl"><input type="checkbox" id="ms-chk-prod" checked> 3. BI COM 1007</label>
+                            <label class="p10-ms-chk-lbl"><input type="checkbox" id="ms-chk-dmv" checked> 4. DMV_Móvel</label>
+                            <label class="p10-ms-chk-lbl"><input type="checkbox" id="ms-chk-atend" checked> 5. Atendimento_Presencial</label>
+                        </div>
+                        <span style="font-size:0.61rem; color:var(--text-muted);">Caixas abaixo vazias = puxa da Planilha Mestra | Se colar texto em alguma caixa, usa o texto colado naquela aba</span>
+                    </div>
+                </div>
+
                 <div class="p10-quad-grid">
                     <div class="p10-quad-box">
                         <div class="p10-quad-hdr">
-                            <span><i class="fa-solid fa-network-wired" style="color:var(--evo-blue);"></i> BI COM 1001 (BD_Geral)</span>
+                            <span><i class="fa-solid fa-network-wired" style="color:var(--evo-blue);"></i> 1. BI COM 1001 (BD_Geral)</span>
                             <span id="quad-upd-bl" style="font-size:0.61rem; font-weight:700; color:var(--evo-blue); background:#EFF6FF; padding:1px 6px; border-radius:4px;">Últ. Atualização: Carregando...</span>
                         </div>
-                        <textarea id="bi-paste-area" class="p10-quad-ta" placeholder="Cole aqui a base BI COM 1001 (A: Data | B: CanalEntrada | C: Unidade | D: Região Unidade | E: Gerente Relacionamento | F: Fornecedor Venda | G: Qtd Propostas Vendidas | H: Qtd Altas)..."></textarea>
+                        <textarea id="bi-paste-area" class="p10-quad-ta" placeholder="Automático via Planilha Mestra (ou cole manualmente A..H: Data | CanalEntrada | Unidade | Região | GR | Fornecedor | Vendas | Altas)..."></textarea>
                         <div class="p10-quad-ftr">
                             <span>Colunas A..H fixas • Separa Mês Vigente e Delay M-1 auto</span>
                             <span>BI COM 1001</span>
@@ -3236,22 +3365,22 @@ gap: 0.75rem;
 
                     <div class="p10-quad-box churn-q">
                         <div class="p10-quad-hdr">
-                            <span><i class="fa-solid fa-user-minus" style="color:var(--evo-coral);"></i> CHURN - BI: OP 1002</span>
+                            <span><i class="fa-solid fa-user-minus" style="color:var(--evo-coral);"></i> 2. Churn - BI OP 1002</span>
                             <span id="quad-upd-churn" style="font-size:0.61rem; font-weight:700; color:var(--evo-coral); background:#FFF1F2; padding:1px 6px; border-radius:4px;">Últ. Atualização: Carregando...</span>
                         </div>
-                        <textarea id="churn-paste-area" class="p10-quad-ta" placeholder="Cole aqui a base CHURN - BI: OP 1002 (A: Ano/Mes | B: Qtd Baixas C/Projeção | C: NM_UNIDADE | D: SG_ESTADO | E: Regional)..."></textarea>
+                        <textarea id="churn-paste-area" class="p10-quad-ta" placeholder="Automático via Planilha Mestra (ou cole manualmente A..E: Ano/Mes | Qtd Baixas C/Projeção | NM_UNIDADE | SG_ESTADO | Regional)..."></textarea>
                         <div class="p10-quad-ftr">
                             <span id="churn-last-load-lbl">Colunas A..E • Sem projeção DU</span>
-                            <span>BI OP 1002</span>
+                            <span>Churn - BI OP 1002</span>
                         </div>
                     </div>
 
                     <div class="p10-quad-box prod-q">
                         <div class="p10-quad-hdr">
-                            <span><i class="fa-solid fa-boxes-stacked" style="color:var(--green);"></i> Vendas e Ativações Móvel &amp; Produtos - BI: COM 1007</span>
+                            <span><i class="fa-solid fa-boxes-stacked" style="color:var(--green);"></i> 3. BI COM 1007 (Produtos &amp; Móvel)</span>
                             <span id="quad-upd-prod" style="font-size:0.61rem; font-weight:700; color:var(--green); background:#ECFDF5; padding:1px 6px; border-radius:4px;">Últ. Atualização: Carregando...</span>
                         </div>
-                        <textarea id="produtos-paste-area" class="p10-quad-ta" placeholder="Cole aqui a base BI: COM 1007 (A: Data | B: CanalEntrada | C: Unidade | D: Região Unidade | E: Gerente Relacionamento | F: Fornecedor Venda | G: Grupo Produto | H: Produto | I: Qtd Vendas Ofertas | J: Qtd Ativações Ofertas)..."></textarea>
+                        <textarea id="produtos-paste-area" class="p10-quad-ta" placeholder="Automático via Planilha Mestra (ou cole manualmente A..J: Data | Canal | Unidade | Região | GR | Fornecedor | Grupo | Produto | Vendas | Ativações)..."></textarea>
                         <div class="p10-quad-ftr">
                             <span id="produtos-last-load-lbl">Colunas A..J • Atualiza Produtos + Vnd/Ativ. Móvel (I e J)</span>
                             <span>BI COM 1007</span>
@@ -3260,13 +3389,25 @@ gap: 0.75rem;
 
                     <div class="p10-quad-box dmv-q">
                         <div class="p10-quad-hdr">
-                            <span><i class="fa-solid fa-sim-card" style="color:#EA580C;"></i> DMV - MÓVEL (Portabilidade Soberana)</span>
+                            <span><i class="fa-solid fa-sim-card" style="color:#EA580C;"></i> 4. DMV_Móvel (Portabilidade Soberana)</span>
                             <span id="quad-upd-dmv" style="font-size:0.61rem; font-weight:700; color:#EA580C; background:#FFF7ED; padding:1px 6px; border-radius:4px;">Últ. Atualização: Carregando...</span>
                         </div>
-                        <textarea id="movel-det-paste-area" class="p10-quad-ta" placeholder="Cole aqui a base DMV - MÓVEL (A: PROPOSTA ... D: DATA VENDA ... I: CANAL ENTRADA | J: TIPO CHIP | K: VELOCIDADE | L: GR | M: UNIDADE | N: ESTADO ... P: STATUS PROTOCOLO ATIVACAO ... T: STATUS OFERTA ... W: VALOR OFERTA ... Y: STATUS REQUISICAO PORTABILIDADE | Z: DATA AGENDAMENTO PORTABILIDADE ... AG: SITUACAO TITULO)..."></textarea>
+                        <textarea id="movel-det-paste-area" class="p10-quad-ta" placeholder="Automático via Planilha Mestra (ou cole manualmente A..AG: PROPOSTA ... DATA VENDA ... CANAL ... VELOCIDADE ... GR ... UNIDADE ... PORTABILIDADE)..."></textarea>
                         <div class="p10-quad-ftr">
                             <span id="movel-det-last-load-lbl">Colunas A..AG • Atualiza Portabilidades (Y e Z) + Mix/Ticket</span>
-                            <span>DMV MÓVEL</span>
+                            <span>DMV_Móvel</span>
+                        </div>
+                    </div>
+
+                    <div class="p10-quad-box atend-q" style="grid-column: 1 / -1;">
+                        <div class="p10-quad-hdr">
+                            <span><i class="fa-solid fa-people-roof" style="color:#0284C7;"></i> 5. Atendimento_Presencial (Fluxo de Pessoas &amp; Motivos nas Lojas — Aba Unidades)</span>
+                            <span id="quad-upd-atend" style="font-size:0.61rem; font-weight:700; color:#0284C7; background:#E0F2FE; padding:1px 6px; border-radius:4px;">Últ. Atualização: Aguardando 1ª Carga</span>
+                        </div>
+                        <textarea id="atend-paste-area" class="p10-quad-ta" style="height:60px; min-height:60px; max-height:60px;" placeholder="Automático via Planilha Mestra aba Atendimento_Presencial (ou cole manualmente A..E: Data Atendimento | Nome da Unidade | Nome da Loja | Nome do Agente | Motivo [opcional F: Qtd])..."></textarea>
+                        <div class="p10-quad-ftr">
+                            <span id="atend-last-load-lbl">Colunas A..E • DU Histórico até Nov/26 (Seg-Sex=1 | Sáb=0,5) • DU Dez/26+ Escala 5x2 (Seg-Sex=1 | Sáb=0)</span>
+                            <span>Atendimento_Presencial</span>
                         </div>
                     </div>
                 </div>
@@ -4188,6 +4329,24 @@ gap: 0.75rem;
             </button>
         </div>
         <div id="homolog-blindado-modal-status" style="font-size:0.71rem; font-weight:700; color:var(--evo-blue); min-height:16px;"></div>
+    </div>
+</div>
+
+
+<!-- MODAL CÓDIGO DO CONECTOR APPS SCRIPT (PLANILHA MESTRA GOOGLE DRIVE) -->
+<div id="ms-script-modal-backdrop" class="evo-custom-modal-backdrop" onclick="if(event.target===this) closeMasterSheetScriptModal()">
+    <div class="evo-custom-modal-box" style="max-width:720px; border-top-color:#059669;" onclick="event.stopPropagation()">
+        <div class="box-header" style="border-bottom:1px solid #E2E8F0; padding-bottom:6px;">
+            <div class="box-title"><i class="fa-solid fa-code" style="color:#059669;"></i> Conector Privado Apps Script — Planilha <code>Dashboard_Evo</code></div>
+            <div style="display:flex; gap:6px;">
+                <button type="button" class="btn" style="background:#059669; color:#FFFFFF; padding:4px 10px; font-size:0.72rem;" onclick="copyMasterSheetAppsScriptCode()"><i class="fa-regular fa-copy"></i> Copiar Código</button>
+                <button type="button" class="pill-btn" onclick="closeMasterSheetScriptModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </div>
+        <div style="font-size:0.72rem; color:var(--text-body); line-height:1.45; background:#F0FDF4; border:1px solid #BBF7D0; padding:8px 10px; border-radius:6px;">
+            <b>Como ativar em 2 minutos (uma única vez):</b> 1) Na planilha <code>Dashboard_Evo</code>, abra <b>Extensões &rarr; Apps Script</b>, apague tudo e cole o código abaixo. 2) Clique em <b>Implantar &rarr; Nova implantação &rarr; App da Web</b> (Executar como: <i>Eu</i> | Quem pode acessar: <i>Qualquer pessoa</i>). 3) Copie a URL gerada (<code>.../exec</code>), cole no campo <b>URL Apps Script</b> na aba Atualizar Dados com o Token <code>EVO-MESTRA-2026</code> e clique em <b>Salvar Conector</b>.
+        </div>
+        <textarea id="ms-apps-script-code-ta" readonly style="width:100%; height:290px; font-family:monospace; font-size:0.68rem; background:#0F172A; color:#F8FAFC; padding:10px; border-radius:6px;"></textarea>
     </div>
 </div>
 
@@ -5280,6 +5439,7 @@ gap: 0.75rem;
             if (cached.produtos && Array.isArray(cached.produtos.rows) && cached.produtos.rows.length > 0) STATE.produtos = cached.produtos;
             if (cached.movelDet && Array.isArray(cached.movelDet.rows) && cached.movelDet.rows.length > 0) STATE.movelDet = cached.movelDet;
             if (cached.movelPort && Array.isArray(cached.movelPort.rows)) STATE.movelPort = cached.movelPort;
+            if (cached.atendimento && cached.atendimento.months) STATE.atendimento = cached.atendimento;
             ensureRegionSkeletons();
             ensureChurnSkeleton();
             mergeEmbeddedHistDefaults();
@@ -6200,6 +6360,54 @@ gap: 0.75rem;
         return `${dObj.getFullYear()}-${p2(dObj.getMonth() + 1)}-${p2(dObj.getDate())}`;
     }
 
+
+    // Regra Oficial de Escala EVO:
+    // - Até Novembro/2026 (escala histórica 6x1): Segunda a Sexta = 1,0 DU | Sábado = 0,5 DU (exceto feriados)
+    // - A partir de Dezembro/2026 (nova escala 5x2): Segunda a Sexta = 1,0 DU | Sábado = 0,0 DU (exceto feriados)
+    function getSaturdayDuWeight(yyyyMmOrIso) {
+        const ym = String(yyyyMmOrIso || '').trim().slice(0, 7);
+        if (/^\d{4}-\d{2}$/.test(ym) && ym >= '2026-12') return 0;
+        return 0.5;
+    }
+
+    function computeExactMonthDuStats(yyyyMm, maxIsoDateStr) {
+        const ym = String(yyyyMm || '').trim().slice(0, 7);
+        if (!/^\d{4}-\d{2}$/.test(ym)) return { duTotal: 22, duElapsed: 22, satWeight: 0, is5x2: true };
+        const [yy, mm] = ym.split('-').map(Number);
+        const holidays = new Set((STATE.config && STATE.config.feriados) || []);
+        const satW = getSaturdayDuWeight(ym);
+        const daysInM = new Date(yy, mm, 0).getDate();
+        const pad2 = n => String(n).padStart(2, '0');
+        let maxDay = daysInM;
+        if (maxIsoDateStr && String(maxIsoDateStr).startsWith(ym)) {
+            const parsedDay = parseInt(String(maxIsoDateStr).slice(8, 10), 10);
+            if (parsedDay >= 1 && parsedDay <= daysInM) maxDay = parsedDay;
+        }
+        let duTotal = 0;
+        let duElapsed = 0;
+        for (let d = 1; d <= daysInM; d++) {
+            const iso = `${yy}-${pad2(mm)}-${pad2(d)}`;
+            if (holidays.has(iso)) continue;
+            const dow = new Date(yy, mm - 1, d).getDay();
+            let w = 0;
+            if (dow !== 0 && dow !== 6) w = 1;
+            else if (dow === 6) w = satW;
+            duTotal += w;
+            if (d <= maxDay) duElapsed += w;
+        }
+        const curCfgYm = String((STATE.config && STATE.config.dtInicial) || '').slice(0, 7);
+        if (ym === curCfgYm && Number(STATE.config.duTotal) > 0) {
+            duTotal = Number(STATE.config.duTotal);
+        } else {
+            const hIdx = Array.isArray(STATE.config && STATE.config.histYm) ? STATE.config.histYm.indexOf(ym) : -1;
+            if (hIdx !== -1 && Array.isArray(STATE.config.duMesesHist) && Number(STATE.config.duMesesHist[hIdx]) > 0) {
+                duTotal = Number(STATE.config.duMesesHist[hIdx]);
+            }
+        }
+        duElapsed = Math.min(duTotal, Math.max(duElapsed > 0 ? duElapsed : (satW > 0 ? 0.5 : 1), duElapsed));
+        return { duTotal: Math.max(1, duTotal), duElapsed: Math.max(0.5, duElapsed), satWeight: satW, is5x2: satW === 0 };
+    }
+
     function computeBusinessDays() {
         const dtIniStr = STATE.config.dtInicial || '2026-11-01';
         const duTotal = Number(STATE.config.duTotal) || 21;
@@ -6245,6 +6453,7 @@ gap: 0.75rem;
         if (refDate < start) refDate = start;
         if (!maxDayNum) maxDayNum = refDate.getDate();
 
+        const satWeightCur = getSaturdayDuWeight(ymCur);
         let duCorridos = 0;
         let cur = new Date(start);
         while (cur <= refDate) {
@@ -6252,7 +6461,7 @@ gap: 0.75rem;
             const iso = formatLocalIsoDate(cur);
             if (!holidays.has(iso)) {
                 if (dow !== 0 && dow !== 6) duCorridos += 1;
-                else if (dow === 6) duCorridos += 0.5;
+                else if (dow === 6) duCorridos += satWeightCur;
             }
             cur.setDate(cur.getDate() + 1);
         }
@@ -6279,7 +6488,7 @@ gap: 0.75rem;
                 const iso = formatLocalIsoDate(bCur);
                 if (!holidays.has(iso)) {
                     if (dow !== 0 && dow !== 6) bDu += 1;
-                    else if (dow === 6) bDu += 0.5;
+                    else if (dow === 6) bDu += satWeightCur;
                 }
                 bCur.setDate(bCur.getDate() + 1);
             }
@@ -6450,7 +6659,8 @@ gap: 0.75rem;
             return act && act.id ? parseInt(act.id.replace('p', ''), 10) : 1;
         })();
         const isMovelConsolidado = (idx === 5 && typeof movelSubView !== 'undefined' && movelSubView === 'Consolidado');
-        const allowMultiAndDu = (idx === 1 || idx === 12 || isMovelConsolidado);
+        const isAtendLojasConsolidado = (idx === 3 && typeof p3MainMode !== 'undefined' && p3MainMode === 'atendimento' && typeof p3AtendSubView !== 'undefined' && p3AtendSubView === 'lojas');
+        const allowMultiAndDu = (idx === 1 || idx === 12 || isMovelConsolidado || isAtendLojasConsolidado);
 
         const duModeGroup = document.getElementById('p1-du-mode-group');
         if (duModeGroup) duModeGroup.style.display = allowMultiAndDu ? 'flex' : 'none';
@@ -6572,7 +6782,7 @@ gap: 0.75rem;
             if (triggerChartResize) {
                 [
                     chartConsolidadoVendasObj, chartConsolidadoAltasObj,
-                    chartUnidadeVendasObj, chartUnidadeAltasObj,
+                    chartUnidadeVendasObj, chartUnidadeAltasObj, chartAtendMainObj, chartAtendMotivosObj,
                     chartMovelVendasObj, chartMovelAtivObj,
                     chartProdLeftObj, chartProdRightObj
                 ].forEach(ch => {
@@ -7608,10 +7818,11 @@ gap: 0.75rem;
                     const dow = new Date(dtParts[0], dtParts[1] - 1, d).getDay();
                     const iso = `${ymPrefix}-${pad2(d)}`;
                     const isHol = holidays.has(iso);
+                    const satWDiario = getSaturdayDuWeight(ymPrefix);
                     const isSunday = (dow === 0);
                     const isSaturday = (dow === 6);
-                    const isOffDay = isSunday || isHol;
-                    const targetDay = isOffDay ? 0 : (isSaturday ? metaDia * 0.5 : metaDia);
+                    const isOffDay = isSunday || isHol || (isSaturday && satWDiario === 0);
+                    const targetDay = isOffDay ? 0 : (isSaturday ? metaDia * satWDiario : metaDia);
 
                     let cls = 'col-day ' + (isSunday ? 'grp-sep ' : '');
                     if (d > maxDay) {
@@ -8303,6 +8514,1157 @@ gap: 0.75rem;
         document.getElementById('p3-exec-table').innerHTML = hNet;
     }
 
+
+    // =========================================================================
+    // MÓDULO v37: ATENDIMENTO PRESENCIAL NAS LOJAS & CONECTOR PLANILHA MESTRA
+    // =========================================================================
+    let p3MainMode = 'comercial';      // 'comercial' | 'atendimento'
+    let p3AtendSubView = 'lojas';      // 'lojas' (Consolidado por Loja) | 'unidade' (Visão da Unidade)
+    let p3AtendSelectedMonth = 'CURRENT'; // 'CURRENT' | 'ALL' | 'YYYY-MM'
+    let chartAtendMainObj = null;
+    let chartAtendMotivosObj = null;
+
+    function ensureAtendimentoSkeleton() {
+        if (!STATE.atendimento || typeof STATE.atendimento !== 'object') {
+            STATE.atendimento = { lastUpdate: '', months: {} };
+        }
+        if (!STATE.atendimento.months || typeof STATE.atendimento.months !== 'object') {
+            STATE.atendimento.months = {};
+        }
+        return STATE.atendimento;
+    }
+
+    function formatYmShortLabel(ym) {
+        const s = String(ym || '').trim();
+        const m = s.match(/^(\d{4})-(\d{2})$/);
+        if (!m) return s || '-';
+        const mNames = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+        const mi = parseInt(m[2], 10) - 1;
+        return `${mNames[mi] || m[2]}/${m[1].slice(-2)}`;
+    }
+
+    function canonicalizeStoreDisplayName(reg, uKey, rawStore) {
+        let s = String(rawStore || '').replace(/\s+/g, ' ').trim();
+        if (!s || /^N[AÃ]?O\s+IDENTIFICAD/i.test(s) || s === '-') {
+            if (reg === 'SP' && uKey === 'SPO') return 'Loja Cisper (SPO)';
+            if (reg === 'SP' && uKey === 'GRS') return 'Loja GRS';
+            return `Loja ${uKey}`;
+        }
+        if (/^AMIGO\s+(CO|MS|MT|RJ|RS|SP)\s+/i.test(s)) {
+            const uk = normalizeUnitKey(s);
+            if (reg === 'SP' && uk === 'SPO') return 'Loja Cisper (SPO)';
+            return `Loja ${uk}`;
+        }
+        if (/^AN\s*-\s*/i.test(s)) {
+            return 'Loja ' + s.replace(/^AN\s*-\s*/i, '').trim();
+        }
+        return s;
+    }
+
+    function canonicalizeMotivoLabel(rawMotivo) {
+        const s = String(rawMotivo || '').replace(/\s+/g, ' ').trim();
+        if (!s || s === '-' || /^N[AÃ]?O\s+INFORMAD/i.test(s)) return 'Não Informado';
+        return s.split(' ').map((w, idx) => {
+            const lw = w.toLowerCase();
+            if (idx > 0 && ['de','da','do','das','dos','e','em','para','por','com','a','o','no','na'].includes(lw)) return lw;
+            if (w.length <= 3 && w === w.toUpperCase() && /^[A-Z0-9]+$/.test(w)) return w;
+            return w.charAt(0).toUpperCase() + lw.slice(1);
+        }).join(' ');
+    }
+
+    function parseAtendimentoDateIso(rawVal) {
+        if (rawVal === null || rawVal === undefined) return null;
+        let str = String(rawVal).replace(/^['"]+/, '').trim();
+        if (!str) return null;
+        str = str.split(' ')[0].trim();
+        let m = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+        if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+        m = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4}|\d{2})\b/);
+        if (m) {
+            const yy = m[3].length === 2 ? ('20' + m[3]) : m[3];
+            return `${yy}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+        }
+        if (/^\d{5}(\.\d+)?$/.test(str)) {
+            const serial = Math.floor(Number(str));
+            if (serial >= 40000 && serial <= 60000) {
+                const dt = new Date(Date.UTC(1899, 11, 30) + serial * 86400000);
+                return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+            }
+        }
+        return null;
+    }
+
+    function parseAtendimentoPasteData(rawText) {
+        ensureAtendimentoSkeleton();
+        const txt = String(rawText || '').trim();
+        if (!txt) return { totalAttendances: 0, rowCount: 0, monthCount: 0 };
+
+        const firstLine = (txt.split(/\r?\n/)[0] || '');
+        const delim = firstLine.includes('\t') ? '\t' : (firstLine.includes(';') ? ';' : ',');
+        const rows = Papa.parse(txt, { delimiter: delim, skipEmptyLines: true }).data;
+        if (!Array.isArray(rows) || rows.length === 0) return { totalAttendances: 0, rowCount: 0, monthCount: 0 };
+
+        // Detecta colunas automaticamente pelo cabeçalho ou usa posição oficial A..E:
+        // A[0]: Data Atendimento | B[1]: Nome da Unidade | C[2]: Nome da Loja | D[3]: Nome do Agente | E[4]: Motivo | F[5]: Qtd (opcional)
+        let idxDt = 0, idxUni = 1, idxLoja = 2, idxAg = 3, idxMot = 4, idxQtd = -1, idxReg = -1;
+        let startRow = 0;
+        const hdr0 = (rows[0] || []).map(c => normName(c || ''));
+        if (!parseAtendimentoDateIso((rows[0] || [])[0])) {
+            startRow = 1;
+            hdr0.forEach((h, i) => {
+                if (h.includes('DATA') || h === 'DT' || h.includes('DIA')) idxDt = i;
+                else if (h.includes('UNIDADE') || h === 'UND' || h === 'FILIAL') idxUni = i;
+                else if (h.includes('LOJA') || h.includes('PONTO') || h === 'PDV') idxLoja = i;
+                else if (h.includes('AGENTE') || h.includes('ATENDENTE') || h.includes('COLABORADOR') || h.includes('VENDEDOR') || h === 'GR') idxAg = i;
+                else if (h.includes('MOTIVO') || h.includes('ASSUNTO') || h.includes('DEMANDA') || h.includes('TIPO')) idxMot = i;
+                else if (h.includes('QTD') || h.includes('QUANT') || h.includes('VOLUME') || h.includes('TOTAL')) idxQtd = i;
+                else if (h.includes('REGIONAL') || h.includes('REGIAO') || h === 'UF') idxReg = i;
+            });
+        }
+
+        // Indexa agentes conhecidos para inferir regional/unidade/loja caso alguma coluna venha abreviada
+        const agentLookup = {};
+        (STATE.agents || []).forEach(a => {
+            if (Array.isArray(a) && a[0]) {
+                agentLookup[normName(a[0])] = { reg: a[2], uni: a[3], area: a[5] };
+            }
+        });
+
+        const parsedMonths = {};
+        let validRows = 0;
+        let totalAtt = 0;
+
+        for (let r = startRow; r < rows.length; r++) {
+            const row = rows[r];
+            if (!Array.isArray(row) || row.length < 2) continue;
+            const dtIso = parseAtendimentoDateIso(row[idxDt]);
+            if (!dtIso) continue;
+            const ym = dtIso.slice(0, 7);
+
+            const rawUni   = String(row[idxUni] || '').trim();
+            const rawLoja  = String(row[idxLoja] || '').trim();
+            const rawAg    = String(row[idxAg] || '').replace(/\s+/g, ' ').trim().toUpperCase();
+            const rawMot   = String(row[idxMot] != null ? row[idxMot] : '').trim();
+            const rawReg   = idxReg >= 0 ? String(row[idxReg] || '').trim().toUpperCase() : '';
+            const qtdVal   = idxQtd >= 0 ? Math.max(1, Math.round(parsePtBrNumber(row[idxQtd]) || 1)) : 1;
+
+            const agHint = rawAg ? agentLookup[normName(rawAg)] : null;
+            let reg = 'SP';
+            if (rawReg === 'MT' || rawReg === 'MS') reg = 'CO';
+            else if (ALL_REGIONS.includes(rawReg)) reg = rawReg;
+            else if (rawUni) reg = detectRegionFromUnit(rawUni, (agHint && agHint.reg) || 'SP');
+            else if (agHint && ALL_REGIONS.includes(agHint.reg)) reg = agHint.reg;
+
+            const uKey = resolveKnownUnitKeyForReg(reg, rawUni || (agHint && agHint.uni) || rawLoja || 'GRS', false);
+            const storeLabel = canonicalizeStoreDisplayName(reg, uKey, rawLoja || (agHint && agHint.area) || '');
+            const motivoLabel = canonicalizeMotivoLabel(rawMot);
+            const agLabel = rawAg || 'NÃO IDENTIFICADO';
+
+            if (!parsedMonths[ym]) {
+                parsedMonths[ym] = { maxDate: dtIso, byReg: {} };
+            } else if (dtIso > parsedMonths[ym].maxDate) {
+                parsedMonths[ym].maxDate = dtIso;
+            }
+            if (!parsedMonths[ym].byReg[reg]) {
+                parsedMonths[ym].byReg[reg] = { total: 0, units: {}, stores: {}, motivos: {}, agents: {} };
+            }
+            const rNode = parsedMonths[ym].byReg[reg];
+            rNode.total += qtdVal;
+
+            if (!rNode.units[uKey]) {
+                rNode.units[uKey] = { total: 0, stores: {}, motivos: {}, agents: {} };
+            }
+            rNode.units[uKey].total += qtdVal;
+            rNode.units[uKey].stores[storeLabel]  = (rNode.units[uKey].stores[storeLabel] || 0) + qtdVal;
+            rNode.units[uKey].motivos[motivoLabel] = (rNode.units[uKey].motivos[motivoLabel] || 0) + qtdVal;
+            rNode.units[uKey].agents[agLabel]     = (rNode.units[uKey].agents[agLabel] || 0) + qtdVal;
+
+            const stKey = `${uKey}||${storeLabel}`;
+            if (!rNode.stores[stKey]) {
+                rNode.stores[stKey] = { store: storeLabel, unit: uKey, reg, total: 0, motivos: {}, agents: {} };
+            }
+            rNode.stores[stKey].total += qtdVal;
+            rNode.stores[stKey].motivos[motivoLabel] = (rNode.stores[stKey].motivos[motivoLabel] || 0) + qtdVal;
+            rNode.stores[stKey].agents[agLabel]      = (rNode.stores[stKey].agents[agLabel] || 0) + qtdVal;
+
+            rNode.motivos[motivoLabel] = (rNode.motivos[motivoLabel] || 0) + qtdVal;
+            rNode.agents[agLabel]      = (rNode.agents[agLabel] || 0) + qtdVal;
+
+            validRows++;
+            totalAtt += qtdVal;
+        }
+
+        if (validRows > 0) {
+            // Merge por mês: preserva meses antigos que eventualmente não estejam no recorte atual e atualiza os meses presentes na planilha
+            Object.keys(parsedMonths).forEach(ym => {
+                STATE.atendimento.months[ym] = parsedMonths[ym];
+            });
+            STATE.atendimento.lastUpdate = formatNowBrTimestamp();
+        }
+        return { totalAttendances: totalAtt, rowCount: validRows, monthCount: Object.keys(parsedMonths).length };
+    }
+
+    function setP3MainMode(mode) {
+        p3MainMode = (mode === 'atendimento') ? 'atendimento' : 'comercial';
+        syncHeaderContextualControls(3);
+        renderUnidades();
+        setTimeout(() => syncAdaptiveViewportMetrics(true), 30);
+    }
+
+    function setP3AtendSubView(sub) {
+        p3AtendSubView = (sub === 'unidade') ? 'unidade' : 'lojas';
+        syncHeaderContextualControls(3);
+        renderUnidades();
+        setTimeout(() => syncAdaptiveViewportMetrics(true), 30);
+    }
+
+    function setP3AtendMonth(val) {
+        p3AtendSelectedMonth = val || 'CURRENT';
+        renderUnidades();
+    }
+
+    function drillFromStoreToUnitAtend(reg, uKey) {
+        if (ALL_REGIONS.includes(reg) && currentRegion !== reg) {
+            selectedRegions = [reg];
+            currentRegion = reg;
+            syncRegionButtonsUI();
+        }
+        p3SelectedUnits = [uKey];
+        p3AtendSubView = 'unidade';
+        syncHeaderContextualControls(3);
+        renderUnidades();
+    }
+
+    function buildTopMotivosSummary(motivosMap, maxItems = 5) {
+        const entries = Object.entries(motivosMap || {})
+            .map(([nome, qtd]) => ({ nome, qtd: Number(qtd) || 0 }))
+            .filter(x => x.qtd > 0)
+            .sort((a, b) => b.qtd - a.qtd);
+        const total = entries.reduce((s, x) => s + x.qtd, 0);
+        if (entries.length <= maxItems) {
+            return { total, items: entries.map(x => ({ nome: x.nome, qtd: x.qtd, pct: total > 0 ? (x.qtd / total) * 100 : 0 })) };
+        }
+        const top = entries.slice(0, maxItems);
+        const restSum = entries.slice(maxItems).reduce((s, x) => s + x.qtd, 0);
+        if (restSum > 0) top.push({ nome: 'Demais Motivos', qtd: restSum });
+        return { total, items: top.map(x => ({ nome: x.nome, qtd: x.qtd, pct: total > 0 ? (x.qtd / total) * 100 : 0 })) };
+    }
+
+    function renderAtendimentoPresencialPanel(unitOrder, regUnitsHist, uM, du) {
+        ensureAtendimentoSkeleton();
+        const curYm = String((STATE.config && STATE.config.dtInicial) || '2026-11-01').slice(0, 7);
+        const allMonthsMap = STATE.atendimento.months || {};
+        const histYms = Array.isArray(STATE.config && STATE.config.histYm) ? STATE.config.histYm : [];
+        const dataYms = Object.keys(allMonthsMap).sort();
+        const knownClosedYms = Array.from(new Set([...histYms.slice(-6), ...dataYms.filter(ym => ym < curYm)])).filter(ym => ym < curYm).sort();
+        const allSelectableYms = Array.from(new Set([...knownClosedYms, curYm, ...dataYms.filter(ym => ym > curYm)])).sort();
+
+        if (p3AtendSelectedMonth !== 'CURRENT' && p3AtendSelectedMonth !== 'ALL' && !allSelectableYms.includes(p3AtendSelectedMonth)) {
+            p3AtendSelectedMonth = 'CURRENT';
+        }
+        const effYm = (p3AtendSelectedMonth === 'CURRENT') ? curYm : p3AtendSelectedMonth;
+        const isPerDu = (p3UnitDuMode === 'perDu');
+
+        const bAbs = document.getElementById('btn-p3-du-abs');
+        const bDu  = document.getElementById('btn-p3-du-perdu');
+        if (bAbs) bAbs.classList.toggle('active', !isPerDu);
+        if (bDu)  bDu.classList.toggle('active', isPerDu);
+
+        // Barra esquerda: Sub-visão [Consolidado por Loja | Visão da Unidade] + Seletor de Unidade quando em 'unidade'
+        const navLeft = document.getElementById('p3-exec-nav-left');
+        if (navLeft) {
+            let unitPickerHtml = '';
+            if (p3AtendSubView === 'unidade') {
+                const comboHtml = buildUnitComboHTML(unitOrder, regUnitsHist, uM, du);
+                const encodedOrder = encodeURIComponent(JSON.stringify(unitOrder));
+                unitPickerHtml = `
+                    <span style="width:1px; height:16px; background:#CBD5E1; margin:0 2px;"></span>
+                    ${comboHtml}
+                    <button type="button" class="unit-nav-btn" title="Unidade Anterior" onclick="stepUnitExecSelection(-1, JSON.parse(decodeURIComponent('${encodedOrder}')))"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button type="button" class="unit-nav-btn" title="Próxima Unidade" onclick="stepUnitExecSelection(1, JSON.parse(decodeURIComponent('${encodedOrder}')))"><i class="fa-solid fa-chevron-right"></i></button>
+                `;
+            }
+            navLeft.innerHTML = `
+                <div class="filter-bar" style="background:#FFFFFF; padding:2px; border-radius:6px; border:1px solid #BAE6FD; gap:2px;">
+                    <button type="button" class="pill-btn ${p3AtendSubView === 'lojas' ? 'active' : ''}" style="padding:3px 9px; font-size:0.69rem;" onclick="setP3AtendSubView('lojas')"><i class="fa-solid fa-shop"></i> Consolidado por Loja</button>
+                    <button type="button" class="pill-btn ${p3AtendSubView === 'unidade' ? 'active' : ''}" style="padding:3px 9px; font-size:0.69rem;" onclick="setP3AtendSubView('unidade')"><i class="fa-solid fa-building-user"></i> Visão da Unidade</button>
+                </div>
+                ${unitPickerHtml}
+            `;
+        }
+
+        // Barra direita: Seletor de Mês (Vigente / Meses Fechados / Acumulado)
+        const periodSlot = document.getElementById('p3-atend-period-slot');
+        if (periodSlot) {
+            periodSlot.style.display = 'inline-flex';
+            let optsHtml = `<option value="CURRENT" ${p3AtendSelectedMonth === 'CURRENT' ? 'selected' : ''}>Mês Vigente (${formatYmShortLabel(curYm)})</option>`;
+            knownClosedYms.slice().reverse().forEach(ym => {
+                const hasD = !!(allMonthsMap[ym]);
+                optsHtml += `<option value="${ym}" ${p3AtendSelectedMonth === ym ? 'selected' : ''}>Mês Fechado: ${formatYmShortLabel(ym)}${hasD ? '' : ' (0)'}</option>`;
+            });
+            optsHtml += `<option value="ALL" ${p3AtendSelectedMonth === 'ALL' ? 'selected' : ''}>Acumulado Geral (${allSelectableYms.length}m)</option>`;
+            periodSlot.innerHTML = `
+                <label style="font-size:0.69rem; font-weight:700; color:var(--evo-navy); display:inline-flex; align-items:center; gap:4px; background:#FFFFFF; padding:2px 7px; border-radius:6px; border:1px solid #93C5FD;">
+                    <i class="fa-regular fa-calendar-check" style="color:#0284C7;"></i> Período:
+                    <select onchange="setP3AtendMonth(this.value)" style="border:none; font-weight:800; color:#0C4A6E; font-size:0.69rem; padding:2px 4px; outline:none; background:transparent; cursor:pointer;">
+                        ${optsHtml}
+                    </select>
+                </label>
+            `;
+        }
+
+        const activeRegs = (p3AtendSubView === 'lojas' && Array.isArray(selectedRegions) && selectedRegions.length > 0)
+            ? selectedRegions
+            : [currentRegion];
+        const regLabelDisp = activeRegs.length === ALL_REGIONS.length ? 'TODAS AS REGIONAIS' : activeRegs.join(' + ');
+
+        // Calcula DU do período selecionado respeitando 6x1 (<= Nov/26) e 5x2 (>= Dez/26)
+        function getMonthDuInfoForAtend(ym) {
+            const mObj = allMonthsMap[ym];
+            if (ym === curYm && !(typeof auditClosedMonthActive !== 'undefined' && auditClosedMonthActive)) {
+                const maxIso = (mObj && mObj.maxDate) ? mObj.maxDate : null;
+                if (maxIso) return computeExactMonthDuStats(ym, maxIso);
+                const satW = getSaturdayDuWeight(ym);
+                return { duTotal: Math.max(1, du.duTotal), duElapsed: Math.max(0.5, du.duCorridos), satWeight: satW, is5x2: satW === 0 };
+            }
+            const st = computeExactMonthDuStats(ym, null);
+            return { duTotal: st.duTotal, duElapsed: st.duTotal, satWeight: st.satWeight, is5x2: st.is5x2 };
+        }
+
+        const ruleBadge = document.getElementById('p3-atend-du-rule-badge');
+        if (ruleBadge) {
+            if (effYm === 'ALL') {
+                ruleBadge.textContent = 'Escala Mista: Até Nov/26 (6x1 c/ Sáb 0,5) • Dez/26+ (5x2 Seg–Sex)';
+            } else {
+                const st = getMonthDuInfoForAtend(effYm);
+                ruleBadge.textContent = st.is5x2
+                    ? `${formatYmShortLabel(effYm)}: Escala 5x2 (Seg–Sex = 1 DU | Sáb = 0) • DU ${st.duElapsed.toFixed(1).replace('.', ',')}/${st.duTotal.toFixed(1).replace('.', ',')}`
+                    : `${formatYmShortLabel(effYm)}: Escala 6x1 (Seg–Sex = 1 | Sáb = 0,5) • DU ${st.duElapsed.toFixed(1).replace('.', ',')}/${st.duTotal.toFixed(1).replace('.', ',')}`;
+            }
+        }
+
+        const m1Ym = getPrevMonthYmStr((effYm !== 'ALL' ? effYm : curYm) + '-01');
+        const m1DuInfo = getMonthDuInfoForAtend(m1Ym);
+
+        // =========================================================================
+        // SUB-VISÃO 1: CONSOLIDADO POR LOJA (BARRAS POR LOJA + TOP 5 MOTIVOS + MATRIZ)
+        // =========================================================================
+        if (p3AtendSubView === 'lojas') {
+            const storesAgg = {};
+            const motivosAgg = {};
+            let totalSel = 0;
+            let totalM1 = 0;
+
+            // Semeia as lojas conhecidas das unidades/agentes ativos da regional para aparecerem mesmo antes da 1ª carga
+            activeRegs.forEach(rg => {
+                (STATE.agents || []).forEach(a => {
+                    if (!a || a[2] !== rg || a[7] === 'Inativo' || a[4] !== 'Lojas') return;
+                    const uk = normalizeUnitKey(a[3] || '');
+                    const stName = canonicalizeStoreDisplayName(rg, uk, a[5] || '');
+                    const sk = `${rg}|${uk}|${normName(stName)}`;
+                    if (!storesAgg[sk]) {
+                        storesAgg[sk] = { key: sk, reg: rg, unit: uk, store: stName, curVal: 0, m1Val: 0, curMonthReal: 0, byYm: {}, motivos: {}, agents: new Set() };
+                    }
+                });
+            });
+
+            const targetYms = (effYm === 'ALL') ? Object.keys(allMonthsMap) : [effYm];
+            let duDivisorSel = 0;
+            if (effYm === 'ALL') {
+                const ymsWithData = targetYms.length > 0 ? targetYms : [curYm];
+                ymsWithData.forEach(ym => { duDivisorSel += getMonthDuInfoForAtend(ym).duElapsed; });
+            } else {
+                duDivisorSel = getMonthDuInfoForAtend(effYm).duElapsed;
+            }
+            duDivisorSel = Math.max(0.5, duDivisorSel);
+
+            // Acumula todos os meses para a tabela histórica + recorte selecionado para gráficos/KPIs
+            Object.keys(allMonthsMap).forEach(ym => {
+                const mNode = allMonthsMap[ym];
+                if (!mNode || !mNode.byReg) return;
+                activeRegs.forEach(rg => {
+                    const rNode = mNode.byReg[rg];
+                    if (!rNode) return;
+                    if (ym === m1Ym) totalM1 += (Number(rNode.total) || 0);
+                    Object.values(rNode.stores || {}).forEach(stObj => {
+                        const stName = stObj.store;
+                        const uk = stObj.unit;
+                        const sk = `${rg}|${uk}|${normName(stName)}`;
+                        if (!storesAgg[sk]) {
+                            storesAgg[sk] = { key: sk, reg: rg, unit: uk, store: stName, curVal: 0, m1Val: 0, curMonthReal: 0, byYm: {}, motivos: {}, agents: new Set() };
+                        }
+                        storesAgg[sk].byYm[ym] = (storesAgg[sk].byYm[ym] || 0) + (Number(stObj.total) || 0);
+                        if (ym === curYm) storesAgg[sk].curMonthReal += (Number(stObj.total) || 0);
+                        if (ym === m1Ym)  storesAgg[sk].m1Val += (Number(stObj.total) || 0);
+
+                        if (targetYms.includes(ym)) {
+                            const v = Number(stObj.total) || 0;
+                            storesAgg[sk].curVal += v;
+                            totalSel += v;
+                            Object.entries(stObj.motivos || {}).forEach(([m, q]) => {
+                                storesAgg[sk].motivos[m] = (storesAgg[sk].motivos[m] || 0) + (Number(q) || 0);
+                                motivosAgg[m] = (motivosAgg[m] || 0) + (Number(q) || 0);
+                            });
+                            Object.keys(stObj.agents || {}).forEach(ag => {
+                                if (ag && ag !== 'NÃO IDENTIFICADO') storesAgg[sk].agents.add(ag);
+                            });
+                        }
+                    });
+                });
+            });
+
+            const curDuStats = getMonthDuInfoForAtend(curYm);
+            const isViewingCurrentLive = (effYm === curYm && !(typeof auditClosedMonthActive !== 'undefined' && auditClosedMonthActive));
+            const fatorAtendCur = curDuStats.duElapsed > 0 ? (curDuStats.duTotal / curDuStats.duElapsed) : 1;
+            const projSel = isViewingCurrentLive ? Math.round(totalSel * fatorAtendCur) : totalSel;
+            const mediaDuSel = totalSel / duDivisorSel;
+            const mediaDuM1  = totalM1 / Math.max(0.5, m1DuInfo.duElapsed);
+            const deltaMediaM1Pct = mediaDuM1 > 0 ? ((mediaDuSel / mediaDuM1) - 1) * 100 : 0;
+
+            const storeList = Object.values(storesAgg).sort((a, b) => (b.curVal - a.curVal) || a.store.localeCompare(b.store));
+            const topStore = storeList[0] && storeList[0].curVal > 0 ? storeList[0] : null;
+            const topMotivos = buildTopMotivosSummary(motivosAgg, 5);
+            const topMotivo1 = topMotivos.items[0] || null;
+            const periodTitle = effYm === 'ALL' ? 'Acumulado Geral' : formatYmShortLabel(effYm);
+
+            const kpiEl = document.getElementById('p3-kpis');
+            if (kpiEl) {
+                kpiEl.innerHTML = `
+                    <div class="kpi-card">
+                        <div class="kpi-top-row">
+                            <div class="kpi-main-col">
+                                <div class="kpi-label"><span>Atendimentos nas Lojas (${periodTitle})</span></div>
+                                <div class="kpi-value">${fmtInt(totalSel)} ${isViewingCurrentLive ? `<span class="proj-muted">/ Proj. ${fmtInt(projSel)}</span>` : ''}</div>
+                            </div>
+                            <div class="kpi-badges-stack">
+                                <span class="badge badge-cyan">${storeList.filter(s => s.curVal > 0).length} Lojas c/ Fluxo</span>
+                                <span class="badge ${totalM1 > 0 ? (deltaMediaM1Pct >= 0 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">vs ${formatYmShortLabel(m1Ym)}: ${totalM1 > 0 ? ((deltaMediaM1Pct >= 0 ? '+' : '') + deltaMediaM1Pct.toFixed(1).replace('.', ',') + '%') : '-'}</span>
+                            </div>
+                        </div>
+                        <div class="kpi-sub">Regional: <b>${regLabelDisp}</b> | Mês Anterior (${formatYmShortLabel(m1Ym)}): <b>${fmtInt(totalM1)}</b></div>
+                    </div>
+                    <div class="kpi-card cyan">
+                        <div class="kpi-top-row">
+                            <div class="kpi-main-col">
+                                <div class="kpi-label"><span>Média de Atendimentos / DU</span></div>
+                                <div class="kpi-value" style="color:var(--evo-blue);">${mediaDuSel.toFixed(1).replace('.', ',')} <span class="proj-muted">/ DU</span></div>
+                            </div>
+                            <div class="kpi-badges-stack">
+                                <span class="badge badge-gold">${effYm !== 'ALL' && getMonthDuInfoForAtend(effYm).is5x2 ? 'Escala 5x2 (Seg-Sex)' : 'Escala 6x1 (Sáb 0,5)'}</span>
+                                <span class="badge badge-cyan">DU Base: ${duDivisorSel.toFixed(1).replace('.', ',')}</span>
+                            </div>
+                        </div>
+                        <div class="kpi-sub">Média ${formatYmShortLabel(m1Ym)}: <b>${mediaDuM1.toFixed(1).replace('.', ',')} / DU</b> (${m1DuInfo.duElapsed.toFixed(1).replace('.', ',')} DU)</div>
+                    </div>
+                    <div class="kpi-card green">
+                        <div class="kpi-top-row">
+                            <div class="kpi-main-col">
+                                <div class="kpi-label"><span>Loja Líder em Fluxo</span></div>
+                                <div class="kpi-value" style="font-size:1.08rem;">${topStore ? topStore.store : 'Aguardando Dados'}</div>
+                            </div>
+                            <div class="kpi-badges-stack">
+                                <span class="badge badge-good">${topStore && totalSel > 0 ? fmtPct((topStore.curVal / totalSel) * 100) + ' Share' : '-'}</span>
+                            </div>
+                        </div>
+                        <div class="kpi-sub">${topStore ? `Unidade <b>${topStore.unit}</b> (${topStore.reg}): <b>${fmtInt(topStore.curVal)}</b> atend. (${(topStore.curVal / duDivisorSel).toFixed(1).replace('.', ',')}/DU)` : 'Preencha a aba Atendimento_Presencial na Dashboard_Evo'}</div>
+                    </div>
+                    <div class="kpi-card coral">
+                        <div class="kpi-top-row">
+                            <div class="kpi-main-col">
+                                <div class="kpi-label"><span>Principal Motivo de Ida à Loja</span></div>
+                                <div class="kpi-value" style="font-size:1.06rem; color:var(--evo-navy);">${topMotivo1 ? topMotivo1.nome : 'Aguardando Dados'}</div>
+                            </div>
+                            <div class="kpi-badges-stack">
+                                <span class="badge badge-warn">${topMotivo1 ? fmtPct(topMotivo1.pct) + ' do Total' : '-'}</span>
+                            </div>
+                        </div>
+                        <div class="kpi-sub">${topMotivo1 ? `Volume do motivo #1: <b>${fmtInt(topMotivo1.qtd)}</b> atendimentos` : 'Top 4 a 5 motivos serão exibidos automaticamente'}</div>
+                    </div>
+                `;
+            }
+
+            // Gráfico 1: Barras por Loja (clicável para abrir a Unidade da loja)
+            const c1Title = document.getElementById('p3-atend-chart1-title');
+            if (c1Title) {
+                c1Title.innerHTML = `<i class="fa-solid fa-store"></i> Atendimento Presencial por Loja — ${periodTitle} (${isPerDu ? 'Média / DU' : 'Volume Total'})`;
+            }
+            const chartStores = storeList.filter(s => s.curVal > 0 || storeList.length <= 12).slice(0, 18);
+            const c1Labels = chartStores.map(s => activeRegs.length > 1 ? `${s.store} (${s.reg})` : s.store);
+            const c1Values = chartStores.map(s => isPerDu ? Number((s.curVal / duDivisorSel).toFixed(2)) : s.curVal);
+
+            const ctx1 = document.getElementById('chartAtendMain');
+            if (ctx1 && typeof Chart !== 'undefined') {
+                if (chartAtendMainObj) chartAtendMainObj.destroy();
+                chartAtendMainObj = new Chart(ctx1.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: c1Labels.length > 0 ? c1Labels : ['Sem registros no período'],
+                        datasets: [{
+                            label: isPerDu ? 'Atendimentos / DU' : 'Atendimentos',
+                            data: c1Values.length > 0 ? c1Values : [0],
+                            backgroundColor: chartStores.map((_, idx) => idx === 0 ? '#002A72' : (idx < 3 ? '#0284C7' : '#49C0E3')),
+                            borderRadius: 5,
+                            maxBarThickness: 38
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        onClick: (_, elements) => {
+                            if (elements && elements.length > 0) {
+                                const picked = chartStores[elements[0].index];
+                                if (picked) drillFromStoreToUnitAtend(picked.reg, picked.unit);
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    afterLabel: (ctx) => {
+                                        const st = chartStores[ctx.dataIndex];
+                                        if (!st) return '';
+                                        const topM = buildTopMotivosSummary(st.motivos, 1).items[0];
+                                        return `Unidade: ${st.unit} (${st.reg}) • Clique p/ abrir Unidade` + (topM ? `
+Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
+                                    }
+                                }
+                            },
+                            datalabels: {
+                                anchor: 'end',
+                                align: 'top',
+                                offset: 1,
+                                color: '#0F172A',
+                                font: { weight: '700', size: 10 },
+                                formatter: v => v > 0 ? (isPerDu ? Number(v).toFixed(1).replace('.', ',') : fmtInt(v)) : ''
+                            }
+                        },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { font: { size: 10, weight: '600' }, color: '#1E293B' } },
+                            y: { beginAtZero: true, grace: '16%', grid: { color: '#E2E8F0' }, ticks: { font: { size: 10 } } }
+                        }
+                    }
+                });
+            }
+
+            // Gráfico 2: Barras Horizontais Top 5 Motivos
+            const c2Title = document.getElementById('p3-atend-chart2-title');
+            if (c2Title) {
+                c2Title.innerHTML = `<i class="fa-solid fa-tags"></i> Principais Motivos de Ida às Lojas — ${periodTitle} (Top 5)`;
+            }
+            const ctx2 = document.getElementById('chartAtendMotivos');
+            if (ctx2 && typeof Chart !== 'undefined') {
+                if (chartAtendMotivosObj) chartAtendMotivosObj.destroy();
+                const mItems = topMotivos.items;
+                const palette = ['#002A72', '#0284C7', '#00A8E8', '#059669', '#F59E0B', '#64748B'];
+                chartAtendMotivosObj = new Chart(ctx2.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: mItems.length > 0 ? mItems.map(x => x.nome) : ['Aguardando dados da 5ª aba'],
+                        datasets: [{
+                            label: 'Atendimentos',
+                            data: mItems.length > 0 ? mItems.map(x => isPerDu ? Number((x.qtd / duDivisorSel).toFixed(2)) : x.qtd) : [0],
+                            backgroundColor: mItems.map((_, i) => palette[i % palette.length]),
+                            borderRadius: 5,
+                            maxBarThickness: 28
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            datalabels: {
+                                anchor: 'end',
+                                align: 'right',
+                                color: '#0F172A',
+                                font: { weight: '700', size: 10 },
+                                formatter: (v, ctx) => {
+                                    const item = mItems[ctx.dataIndex];
+                                    if (!item || item.qtd <= 0) return '';
+                                    const valTxt = isPerDu ? Number(v).toFixed(1).replace('.', ',') + '/DU' : fmtInt(item.qtd);
+                                    return `${valTxt} (${fmtPct(item.pct)})`;
+                                }
+                            }
+                        },
+                        scales: {
+                            x: { beginAtZero: true, grace: '24%', grid: { color: '#E2E8F0' }, ticks: { font: { size: 10 } } },
+                            y: { grid: { display: false }, ticks: { font: { size: 10, weight: '700' }, color: '#0F172A' } }
+                        }
+                    }
+                });
+            }
+
+            // Matriz Consolidada por Loja (meses fechados + mês vigente + Média/DU + Projeção + Principal Motivo)
+            const mTitle = document.getElementById('p3-atend-matrix-title');
+            if (mTitle) {
+                mTitle.innerHTML = `<i class="fa-solid fa-table-list"></i> Matriz Consolidada de Atendimento por Loja — Histórico Fechado, Mês Vigente, Média/DU &amp; Motivo Principal`;
+            }
+            const mCtrl = document.getElementById('p3-atend-matrix-controls');
+            if (mCtrl) {
+                mCtrl.innerHTML = `<span style="font-size:0.65rem; color:var(--text-muted);"><i class="fa-solid fa-hand-pointer" style="color:#0284C7;"></i> Clique em uma Loja para abrir a Visão detalhada da Unidade</span>`;
+            }
+
+            const dispClosedYms = knownClosedYms.slice(-6);
+            let h = `<table class="tbl-exec-matrix"><thead><tr>
+                <th class="left">Loja</th>
+                <th>Unid.</th>
+                ${activeRegs.length > 1 ? '<th>Reg.</th>' : ''}
+                ${dispClosedYms.map((ym, i) => `<th class="hist-col ${i === dispClosedYms.length - 1 ? 'grp-sep' : ''}" title="DU: ${getMonthDuInfoForAtend(ym).duTotal}">${formatYmShortLabel(ym)}</th>`).join('')}
+                <th>Real (${formatYmShortLabel(curYm)})</th>
+                <th>Média / DU (${periodTitle})</th>
+                <th class="grp-sep">Proj. (${formatYmShortLabel(curYm)})</th>
+                <th>% Share</th>
+                <th>Agentes</th>
+                <th class="left">Principal Motivo no Período</th>
+            </tr></thead><tbody>`;
+
+            if (storeList.length === 0) {
+                h += `<tr><td colspan="${8 + dispClosedYms.length + (activeRegs.length > 1 ? 1 : 0)}" style="padding:16px; color:var(--text-muted);">Nenhuma loja encontrada. Preencha a aba <b>Atendimento_Presencial</b> na planilha <code>Dashboard_Evo</code> e clique em <b>Processar &amp; Publicar na Nuvem</b>.</td></tr>`;
+            } else {
+                const curDuInfoTbl = getMonthDuInfoForAtend(curYm);
+                const curFatorTbl = curDuInfoTbl.duElapsed > 0 ? (curDuInfoTbl.duTotal / curDuInfoTbl.duElapsed) : 1;
+                let sumClosedByYm = dispClosedYms.map(() => 0);
+                let sumCurReal = 0;
+
+                storeList.forEach(st => {
+                    sumCurReal += st.curMonthReal;
+                    const stMediaDu = st.curVal / duDivisorSel;
+                    const stProjCur = Math.round(st.curMonthReal * curFatorTbl);
+                    const stShare = totalSel > 0 ? (st.curVal / totalSel) * 100 : 0;
+                    const stTopM = buildTopMotivosSummary(st.motivos, 2).items;
+                    const motTxt = stTopM.length > 0
+                        ? stTopM.map(m => `<b>${m.nome}</b> (${fmtPct(m.pct)})`).join(' • ')
+                        : '<span style="color:var(--text-muted);">-</span>';
+                    const encU = encodeURIComponent(st.unit);
+
+                    h += `<tr style="cursor:pointer;" onclick="drillFromStoreToUnitAtend('${st.reg}', decodeURIComponent('${encU}'))" title="Clique para abrir o detalhamento da unidade ${st.unit}">
+                        <td class="left"><b>${st.store}</b></td>
+                        <td><span class="badge badge-cyan">${st.unit}</span></td>
+                        ${activeRegs.length > 1 ? `<td><b>${st.reg}</b></td>` : ''}
+                        ${dispClosedYms.map((ym, i) => {
+                            const v = st.byYm[ym] || 0;
+                            sumClosedByYm[i] += v;
+                            const ymDu = getMonthDuInfoForAtend(ym).duTotal;
+                            const disp = isPerDu ? (v / ymDu) : v;
+                            return `<td class="hist-col ${i === dispClosedYms.length - 1 ? 'grp-sep' : ''}">${v > 0 ? fmtMetricVal(disp, isPerDu) : '-'}</td>`;
+                        }).join('')}
+                        <td><b>${fmtInt(st.curMonthReal)}</b></td>
+                        <td style="color:#0284C7; font-weight:700;">${stMediaDu.toFixed(1).replace('.', ',')} / DU</td>
+                        <td class="grp-sep" style="color:var(--evo-blue); font-weight:700;">${fmtInt(stProjCur)}</td>
+                        <td>${totalSel > 0 ? fmtPct(stShare) : '-'}</td>
+                        <td>${st.agents.size || '-'}</td>
+                        <td class="left">${motTxt}</td>
+                    </tr>`;
+                });
+
+                const totProjCur = Math.round(sumCurReal * curFatorTbl);
+                const topGlobalMotTxt = topMotivos.items.slice(0, 2).map(m => `${m.nome} (${fmtPct(m.pct)})`).join(' • ') || '-';
+                h += `<tr class="row-total">
+                    <td class="left">TOTAL CONSOLIDADO (${storeList.length} Lojas)</td>
+                    <td>-</td>
+                    ${activeRegs.length > 1 ? `<td>${regLabelDisp}</td>` : ''}
+                    ${dispClosedYms.map((ym, i) => {
+                        const v = sumClosedByYm[i];
+                        const ymDu = getMonthDuInfoForAtend(ym).duTotal;
+                        return `<td class="${i === dispClosedYms.length - 1 ? 'grp-sep' : ''}">${v > 0 ? fmtMetricVal(isPerDu ? (v / ymDu) : v, isPerDu) : '-'}</td>`;
+                    }).join('')}
+                    <td>${fmtInt(sumCurReal)}</td>
+                    <td>${mediaDuSel.toFixed(1).replace('.', ',')} / DU</td>
+                    <td class="grp-sep">${fmtInt(totProjCur)}</td>
+                    <td>100,0%</td>
+                    <td>-</td>
+                    <td class="left">${topGlobalMotTxt}</td>
+                </tr>`;
+            }
+            h += `</tbody></table>`;
+            const tblEl = document.getElementById('p3-atend-table');
+            if (tblEl) tblEl.innerHTML = h;
+            return;
+        }
+
+        // =========================================================================
+        // SUB-VISÃO 2: VISÃO DA UNIDADE (REAL VIGENTE, MESES FECHADOS, MÉDIA/DU & TOP MOTIVOS)
+        // =========================================================================
+        let validSel = p3SelectedUnits.filter(u => regUnitsHist[u] || uM[u]);
+        if (validSel.length === 0 && unitOrder.length > 0) {
+            validSel = [unitOrder[0]];
+            p3SelectedUnits = [unitOrder[0]];
+        }
+        const unitTitle = validSel.length === 1
+            ? ((regUnitsHist[validSel[0]] && regUnitsHist[validSel[0]].label) || validSel[0])
+            : `${validSel.length} Unidades (${currentRegion})`;
+
+        const timelineYms = Array.from(new Set([...knownClosedYms.slice(-9), curYm])).sort();
+        const timelineStats = timelineYms.map(ym => {
+            const duSt = getMonthDuInfoForAtend(ym);
+            let vol = 0;
+            const rNode = allMonthsMap[ym] && allMonthsMap[ym].byReg && allMonthsMap[ym].byReg[currentRegion];
+            if (rNode && rNode.units) {
+                validSel.forEach(uk => {
+                    if (rNode.units[uk]) vol += (Number(rNode.units[uk].total) || 0);
+                });
+            }
+            const isCur = (ym === curYm && !(typeof auditClosedMonthActive !== 'undefined' && auditClosedMonthActive));
+            const fator = (isCur && duSt.duElapsed > 0) ? (duSt.duTotal / duSt.duElapsed) : 1;
+            const proj = isCur ? Math.round(vol * fator) : vol;
+            const perDu = vol / Math.max(0.5, duSt.duElapsed);
+            return { ym, label: formatYmShortLabel(ym), vol, proj, perDu, duSt, isCur };
+        });
+
+        const curStat = timelineStats[timelineStats.length - 1] || { vol: 0, proj: 0, perDu: 0, duSt: { duElapsed: 1, duTotal: 22, is5x2: true } };
+        const prevClosedStats = timelineStats.filter(s => s.ym < curYm);
+        const totalClosedVol = prevClosedStats.reduce((s, x) => s + x.vol, 0);
+        const totalClosedDu  = prevClosedStats.reduce((s, x) => s + x.duSt.duElapsed, 0);
+        const m1Stat = prevClosedStats.length > 0 ? prevClosedStats[prevClosedStats.length - 1] : null;
+        const deltaUnitDuPct = (m1Stat && m1Stat.perDu > 0) ? ((curStat.perDu / m1Stat.perDu) - 1) * 100 : 0;
+
+        // Coleta motivos, lojas e agentes da(s) unidade(s) selecionada(s) no período do filtro
+        const unitMotivos = {};
+        const unitStores = {};
+        const unitAgents = {};
+        const targetYmsUnit = (effYm === 'ALL') ? Object.keys(allMonthsMap) : [effYm];
+        let unitPeriodTotal = 0;
+        let unitPeriodDu = 0;
+        (targetYmsUnit.length > 0 ? targetYmsUnit : [curYm]).forEach(ym => {
+            unitPeriodDu += getMonthDuInfoForAtend(ym).duElapsed;
+            const rNode = allMonthsMap[ym] && allMonthsMap[ym].byReg && allMonthsMap[ym].byReg[currentRegion];
+            if (!rNode || !rNode.units) return;
+            validSel.forEach(uk => {
+                const uNode = rNode.units[uk];
+                if (!uNode) return;
+                unitPeriodTotal += (Number(uNode.total) || 0);
+                Object.entries(uNode.motivos || {}).forEach(([m, q]) => { unitMotivos[m] = (unitMotivos[m] || 0) + (Number(q) || 0); });
+                Object.entries(uNode.stores || {}).forEach(([st, q]) => { unitStores[st] = (unitStores[st] || 0) + (Number(q) || 0); });
+                Object.entries(uNode.agents || {}).forEach(([ag, q]) => { unitAgents[ag] = (unitAgents[ag] || 0) + (Number(q) || 0); });
+            });
+        });
+        unitPeriodDu = Math.max(0.5, unitPeriodDu);
+        const topUnitMotivos = buildTopMotivosSummary(unitMotivos, 5);
+        const topUM1 = topUnitMotivos.items[0] || null;
+        const periodUnitLbl = effYm === 'ALL' ? 'Acumulado' : formatYmShortLabel(effYm);
+
+        const kpiEl = document.getElementById('p3-kpis');
+        if (kpiEl) {
+            kpiEl.innerHTML = `
+                <div class="kpi-card">
+                    <div class="kpi-top-row">
+                        <div class="kpi-main-col">
+                            <div class="kpi-label"><span>Real Mês Vigente (${formatYmShortLabel(curYm)})</span></div>
+                            <div class="kpi-value">${fmtInt(curStat.vol)} <span class="proj-muted">/ Proj. ${fmtInt(curStat.proj)}</span></div>
+                        </div>
+                        <div class="kpi-badges-stack">
+                            <span class="badge badge-cyan">DU ${curStat.duSt.duElapsed.toFixed(1).replace('.', ',')}/${curStat.duSt.duTotal.toFixed(1).replace('.', ',')}</span>
+                            <span class="badge ${m1Stat && m1Stat.vol > 0 ? (deltaUnitDuPct >= 0 ? 'badge-good' : 'badge-bad') : 'badge-cyan'}">M-1: ${m1Stat && m1Stat.vol > 0 ? ((deltaUnitDuPct >= 0 ? '+' : '') + deltaUnitDuPct.toFixed(1).replace('.', ',') + '%') : '-'}</span>
+                        </div>
+                    </div>
+                    <div class="kpi-sub">Unidade: <b>${unitTitle}</b></div>
+                </div>
+                <div class="kpi-card cyan">
+                    <div class="kpi-top-row">
+                        <div class="kpi-main-col">
+                            <div class="kpi-label"><span>Atendimentos Meses Fechados</span></div>
+                            <div class="kpi-value">${fmtInt(totalClosedVol)}</div>
+                        </div>
+                        <div class="kpi-badges-stack">
+                            <span class="badge badge-cyan">${prevClosedStats.filter(s => s.vol > 0).length} Meses c/ Base</span>
+                            <span class="badge badge-gold">M-1 (${m1Stat ? m1Stat.label : '-'}): ${m1Stat ? fmtInt(m1Stat.vol) : '0'}</span>
+                        </div>
+                    </div>
+                    <div class="kpi-sub">Média Histórica Fechada: <b>${totalClosedDu > 0 ? (totalClosedVol / totalClosedDu).toFixed(1).replace('.', ',') : '0,0'} / DU</b></div>
+                </div>
+                <div class="kpi-card green">
+                    <div class="kpi-top-row">
+                        <div class="kpi-main-col">
+                            <div class="kpi-label"><span>Média / DU (${periodUnitLbl})</span></div>
+                            <div class="kpi-value" style="color:var(--green);">${(unitPeriodTotal / unitPeriodDu).toFixed(1).replace('.', ',')} <span class="proj-muted">/ DU</span></div>
+                        </div>
+                        <div class="kpi-badges-stack">
+                            <span class="badge badge-good">${effYm !== 'ALL' && getMonthDuInfoForAtend(effYm).is5x2 ? 'Escala 5x2 (Dez+)' : 'Escala 6x1 (Sáb 0,5)'}</span>
+                        </div>
+                    </div>
+                    <div class="kpi-sub">Total no Período (${periodUnitLbl}): <b>${fmtInt(unitPeriodTotal)}</b> em <b>${unitPeriodDu.toFixed(1).replace('.', ',')} DU</b></div>
+                </div>
+                <div class="kpi-card coral">
+                    <div class="kpi-top-row">
+                        <div class="kpi-main-col">
+                            <div class="kpi-label"><span>Principal Motivo (${periodUnitLbl})</span></div>
+                            <div class="kpi-value" style="font-size:1.05rem; color:var(--evo-navy);">${topUM1 ? topUM1.nome : 'Sem Registro'}</div>
+                        </div>
+                        <div class="kpi-badges-stack">
+                            <span class="badge badge-warn">${topUM1 ? fmtPct(topUM1.pct) : '-'}</span>
+                        </div>
+                    </div>
+                    <div class="kpi-sub">${topUM1 ? `<b>${fmtInt(topUM1.qtd)}</b> atendimentos na unidade` : 'Selecione um mês com registros'}</div>
+                </div>
+            `;
+        }
+
+        // Gráfico 1 (Unidade): Evolução Mensal (Meses Fechados + Real Vigente + Projeção / Média DU)
+        const c1Title = document.getElementById('p3-atend-chart1-title');
+        if (c1Title) {
+            c1Title.innerHTML = `<i class="fa-solid fa-chart-column"></i> Evolução Mensal de Atendimentos — ${unitTitle} (${isPerDu ? 'Média / DU' : 'Meses Fechados + Vigente'})`;
+        }
+        const ctx1 = document.getElementById('chartAtendMain');
+        if (ctx1 && typeof Chart !== 'undefined') {
+            if (chartAtendMainObj) chartAtendMainObj.destroy();
+            const barReal = timelineStats.map(s => isPerDu ? Number(s.perDu.toFixed(2)) : s.vol);
+            const barGapProj = timelineStats.map(s => (!isPerDu && s.isCur && s.proj > s.vol) ? (s.proj - s.vol) : 0);
+            chartAtendMainObj = new Chart(ctx1.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: timelineStats.map(s => s.label + (s.duSt.is5x2 ? ' (5x2)' : '')),
+                    datasets: [
+                        {
+                            label: isPerDu ? 'Média Atend. / DU' : 'Atendimentos Realizados',
+                            data: barReal,
+                            backgroundColor: timelineStats.map(s => s.isCur ? '#0284C7' : '#002A72'),
+                            borderRadius: 4,
+                            stack: 'atend'
+                        },
+                        ...(isPerDu ? [] : [{
+                            label: 'Projeção Restante Mês Vigente',
+                            data: barGapProj,
+                            backgroundColor: 'rgba(73, 192, 227, 0.45)',
+                            borderColor: '#0284C7',
+                            borderWidth: 1,
+                            borderRadius: 4,
+                            stack: 'atend'
+                        }])
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: !isPerDu, position: 'top', labels: { boxWidth: 11, font: { size: 10 } } },
+                        datalabels: {
+                            color: '#0F172A',
+                            anchor: 'end',
+                            align: 'top',
+                            font: { weight: '700', size: 10 },
+                            formatter: (v, ctx) => {
+                                const st = timelineStats[ctx.dataIndex];
+                                if (!st) return '';
+                                if (isPerDu) return v > 0 ? Number(v).toFixed(1).replace('.', ',') : '';
+                                if (ctx.datasetIndex === 0 && (!st.isCur || st.proj <= st.vol)) return st.vol > 0 ? fmtInt(st.vol) : '';
+                                if (ctx.datasetIndex === 1 && st.isCur && st.proj > 0) return `${fmtInt(st.vol)} (Proj. ${fmtInt(st.proj)})`;
+                                return '';
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { stacked: true, grid: { display: false }, ticks: { font: { size: 10, weight: '600' } } },
+                        y: { stacked: true, beginAtZero: true, grace: '18%', grid: { color: '#E2E8F0' } }
+                    }
+                }
+            });
+        }
+
+        // Gráfico 2 (Unidade): Top 5 Motivos da Unidade
+        const c2Title = document.getElementById('p3-atend-chart2-title');
+        if (c2Title) {
+            c2Title.innerHTML = `<i class="fa-solid fa-tags"></i> Principais Motivos na Unidade ${unitTitle} — ${periodUnitLbl}`;
+        }
+        const ctx2 = document.getElementById('chartAtendMotivos');
+        if (ctx2 && typeof Chart !== 'undefined') {
+            if (chartAtendMotivosObj) chartAtendMotivosObj.destroy();
+            const mItems = topUnitMotivos.items;
+            const palette = ['#002A72', '#0284C7', '#00A8E8', '#059669', '#F59E0B', '#64748B'];
+            chartAtendMotivosObj = new Chart(ctx2.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: mItems.length > 0 ? mItems.map(x => x.nome) : ['Sem atendimentos no período'],
+                    datasets: [{
+                        label: 'Atendimentos',
+                        data: mItems.length > 0 ? mItems.map(x => isPerDu ? Number((x.qtd / unitPeriodDu).toFixed(2)) : x.qtd) : [0],
+                        backgroundColor: mItems.map((_, i) => palette[i % palette.length]),
+                        borderRadius: 5,
+                        maxBarThickness: 28
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'right',
+                            color: '#0F172A',
+                            font: { weight: '700', size: 10 },
+                            formatter: (v, ctx) => {
+                                const it = mItems[ctx.dataIndex];
+                                if (!it || it.qtd <= 0) return '';
+                                return `${isPerDu ? Number(v).toFixed(1).replace('.', ',') + '/DU' : fmtInt(it.qtd)} (${fmtPct(it.pct)})`;
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { beginAtZero: true, grace: '24%', grid: { color: '#E2E8F0' } },
+                        y: { grid: { display: false }, ticks: { font: { size: 10, weight: '700' }, color: '#0F172A' } }
+                    }
+                }
+            });
+        }
+
+        // Matriz Inferior da Unidade: Lojas da Unidade + Agentes + Resumo Mensal Fechado vs Vigente
+        const mTitle = document.getElementById('p3-atend-matrix-title');
+        if (mTitle) {
+            mTitle.innerHTML = `<i class="fa-solid fa-table"></i> Detalhamento da Unidade (${unitTitle}) — Lojas, Agentes &amp; Motivos (${periodUnitLbl})`;
+        }
+        const mCtrl = document.getElementById('p3-atend-matrix-controls');
+        if (mCtrl) {
+            mCtrl.innerHTML = `<button type="button" class="pill-btn" style="font-size:0.65rem; padding:2px 8px;" onclick="setP3AtendSubView('lojas')"><i class="fa-solid fa-arrow-left"></i> Voltar ao Consolidado de Lojas</button>`;
+        }
+
+        const stEntries = Object.entries(unitStores).sort((a, b) => b[1] - a[1]);
+        const agEntries = Object.entries(unitAgents).sort((a, b) => b[1] - a[1]);
+
+        let hu = `<div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.65rem; padding:0.4rem;">
+            <div>
+                <div style="font-family:var(--font-hdr); font-size:0.74rem; font-weight:800; color:var(--evo-navy); margin-bottom:4px;"><i class="fa-solid fa-shop" style="color:#0284C7;"></i> Lojas da Unidade (${periodUnitLbl})</div>
+                <table class="tbl-exec-matrix"><thead><tr><th class="left">Loja</th><th>Atendimentos</th><th>Média / DU</th><th>% Unidade</th></tr></thead><tbody>`;
+        if (stEntries.length === 0) {
+            hu += `<tr><td colspan="4" style="color:var(--text-muted); padding:10px;">Sem registros para esta unidade no período.</td></tr>`;
+        } else {
+            stEntries.forEach(([stName, q]) => {
+                hu += `<tr>
+                    <td class="left"><b>${stName}</b></td>
+                    <td><b>${fmtInt(q)}</b></td>
+                    <td style="color:#0284C7; font-weight:700;">${(q / unitPeriodDu).toFixed(1).replace('.', ',')} / DU</td>
+                    <td>${unitPeriodTotal > 0 ? fmtPct((q / unitPeriodTotal) * 100) : '-'}</td>
+                </tr>`;
+            });
+        }
+        hu += `</tbody></table>
+            </div>
+            <div>
+                <div style="font-family:var(--font-hdr); font-size:0.74rem; font-weight:800; color:var(--evo-navy); margin-bottom:4px;"><i class="fa-solid fa-id-badge" style="color:#059669;"></i> Atendimentos por Agente na Unidade (${periodUnitLbl})</div>
+                <table class="tbl-exec-matrix"><thead><tr><th class="left">Agente</th><th>Atendimentos</th><th>Média / DU</th><th>% Unidade</th></tr></thead><tbody>`;
+        if (agEntries.length === 0) {
+            hu += `<tr><td colspan="4" style="color:var(--text-muted); padding:10px;">Sem agentes registrados no período.</td></tr>`;
+        } else {
+            agEntries.slice(0, 12).forEach(([agName, q]) => {
+                hu += `<tr>
+                    <td class="left"><b>${agName}</b></td>
+                    <td><b>${fmtInt(q)}</b></td>
+                    <td style="color:#059669; font-weight:700;">${(q / unitPeriodDu).toFixed(1).replace('.', ',')} / DU</td>
+                    <td>${unitPeriodTotal > 0 ? fmtPct((q / unitPeriodTotal) * 100) : '-'}</td>
+                </tr>`;
+            });
+        }
+        hu += `</tbody></table>
+            </div>
+        </div>`;
+
+        const tblEl = document.getElementById('p3-atend-table');
+        if (tblEl) tblEl.innerHTML = hu;
+    }
+
+    // =========================================================================
+    // CONECTOR PRIVADO APPS SCRIPT — PLANILHA MESTRA GOOGLE DRIVE (`Dashboard_Evo`)
+    // =========================================================================
+    const MASTER_SHEET_APPS_SCRIPT_TEMPLATE = [
+        "/**",
+        " * CONECTOR OFICIAL PRIVADO — PLANILHA MESTRA (Dashboard_Evo -> Painel Comercial EVO v37+)",
+        " */",
+        "const SECRET_TOKEN = 'EVO-MESTRA-2026';",
+        "",
+        "const TAB_ALIASES = {",
+        "  bl:    ['BI COM 1001', 'BD GERAL', 'COM 1001'],",
+        "  churn: ['CHURN BI OP 1002', 'BI OP 1002', 'OP 1002', 'CHURN'],",
+        "  prod:  ['BI COM 1007', 'COM 1007', 'PRODUTOS'],",
+        "  dmv:   ['DMV MOVEL', 'DMV'],",
+        "  atend: ['ATENDIMENTO PRESENCIAL', 'ATENDIMENTO LOJAS', 'ATENDIMENTO']",
+        "};",
+        "const MAX_COLS_BY_KEY = { bl: 10, churn: 8, prod: 12, dmv: 36, atend: 10 };",
+        "",
+        "function normTabName_(s) {",
+        "  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[_:\\-]+/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase();",
+        "}",
+        "function resolveSheetsMap_(ss) {",
+        "  const byNorm = {};",
+        "  ss.getSheets().forEach(sh => { byNorm[normTabName_(sh.getName())] = sh; });",
+        "  const resolved = {};",
+        "  Object.keys(TAB_ALIASES).forEach(key => {",
+        "    const aliases = TAB_ALIASES[key];",
+        "    let hit = null;",
+        "    for (let i = 0; i < aliases.length; i++) { if (byNorm[aliases[i]]) { hit = byNorm[aliases[i]]; break; } }",
+        "    if (!hit) {",
+        "      const pKey = Object.keys(byNorm).find(nk => aliases.some(al => nk.indexOf(al) !== -1));",
+        "      if (pKey) hit = byNorm[pKey];",
+        "    }",
+        "    resolved[key] = hit || null;",
+        "  });",
+        "  return resolved;",
+        "}",
+        "function extractSheetTsv_(sh, maxCols) {",
+        "  if (!sh) return { rowCount: 0, tsv: '' };",
+        "  const lastRow = sh.getLastRow();",
+        "  const lastCol = Math.min(sh.getLastColumn(), maxCols || 36);",
+        "  if (lastRow < 1 || lastCol < 1) return { rowCount: 0, tsv: '' };",
+        "  const vals = sh.getRange(1, 1, lastRow, lastCol).getDisplayValues();",
+        "  const lines = [];",
+        "  for (let r = 0; r < vals.length; r++) {",
+        "    const row = vals[r];",
+        "    let hasContent = false;",
+        "    const cleanRow = new Array(row.length);",
+        "    for (let c = 0; c < row.length; c++) {",
+        "      const cell = String(row[c] == null ? '' : row[c]).replace(/[\t\r\n]+/g, ' ').trim();",
+        "      if (cell !== '') hasContent = true;",
+        "      cleanRow[c] = cell;",
+        "    }",
+        "    if (hasContent) lines.push(cleanRow.join('\t'));",
+        "  }",
+        "  return { rowCount: Math.max(0, lines.length - 1), tsv: lines.join('\n') };",
+        "}",
+        "function jsonOut_(obj) {",
+        "  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);",
+        "}",
+        "function doGet(e) {",
+        "  try {",
+        "    const params = (e && e.parameter) ? e.parameter : {};",
+        "    if (String(params.token || '').trim() !== SECRET_TOKEN) return jsonOut_({ ok: false, error: 'Token de segurança inválido.' });",
+        "    const ss = SpreadsheetApp.getActiveSpreadsheet();",
+        "    const map = resolveSheetsMap_(ss);",
+        "    const nowBr = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'America/Sao_Paulo', 'dd/MM/yyyy HH:mm:ss');",
+        "    if (params.mode === 'ping') {",
+        "      const foundTabs = {}, rowCounts = {};",
+        "      Object.keys(TAB_ALIASES).forEach(k => {",
+        "        foundTabs[k] = map[k] ? map[k].getName() : null;",
+        "        rowCounts[k] = map[k] ? Math.max(0, map[k].getLastRow() - 1) : 0;",
+        "      });",
+        "      return jsonOut_({ ok: true, mode: 'ping', spreadsheetName: ss.getName(), fetchedAt: nowBr, foundTabs: foundTabs, rowCounts: rowCounts });",
+        "    }",
+        "    if (params.tab) {",
+        "      const key = String(params.tab).trim().toLowerCase();",
+        "      const sh = map[key];",
+        "      if (!sh) return jsonOut_({ ok: false, tab: key, error: 'Aba não encontrada: ' + key });",
+        "      const res = extractSheetTsv_(sh, MAX_COLS_BY_KEY[key] || 36);",
+        "      return jsonOut_({ ok: true, tab: key, sheetName: sh.getName(), fetchedAt: nowBr, rowCount: res.rowCount, tsv: res.tsv });",
+        "    }",
+        "    return jsonOut_({ ok: false, error: 'Parâmetro ausente.' });",
+        "  } catch (err) {",
+        "    return jsonOut_({ ok: false, error: String(err && err.message ? err.message : err) });",
+        "  }",
+        "}"
+    ].join('\n');
+
+    function openMasterSheetScriptModal() {
+        const ta = document.getElementById('ms-apps-script-code-ta');
+        if (ta) ta.value = MASTER_SHEET_APPS_SCRIPT_TEMPLATE;
+        const bd = document.getElementById('ms-script-modal-backdrop');
+        if (bd) bd.classList.add('open');
+    }
+
+    function closeMasterSheetScriptModal() {
+        const bd = document.getElementById('ms-script-modal-backdrop');
+        if (bd) bd.classList.remove('open');
+    }
+
+    function copyMasterSheetAppsScriptCode() {
+        const ta = document.getElementById('ms-apps-script-code-ta');
+        if (!ta) return;
+        ta.select();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(ta.value).then(() => alert('Código Apps Script copiado! Cole em Extensões -> Apps Script na planilha Dashboard_Evo.'));
+        } else {
+            document.execCommand('copy');
+            alert('Código Apps Script copiado!');
+        }
+    }
+
+    async function saveMasterSheetConfig() {
+        if (!checkAdminPass(() => saveMasterSheetConfig())) return;
+        const urlEl = document.getElementById('cfg-ms-url');
+        const tokEl = document.getElementById('cfg-ms-token');
+        const url = (urlEl ? urlEl.value : '').trim();
+        const tok = (tokEl ? tokEl.value : '').trim() || 'EVO-MESTRA-2026';
+        STATE.config.masterSheetWebAppUrl = url;
+        STATE.config.masterSheetToken = tok;
+        stampMetasStructureUpdate();
+        saveLocalStateCache(true);
+        const st = document.getElementById('ms-conn-status');
+        if (st) {
+            st.style.color = url ? '#059669' : '#B45309';
+            st.textContent = url ? 'Conector salvo! Sincronizando configuração na Nuvem...' : 'URL do conector removida.';
+        }
+        const ok = await pushCloudState(false);
+        if (st && url) {
+            st.textContent = ok ? 'Conector salvo na Nuvem ✓ — Pronto para buscar as 5 abas!' : 'Conector salvo neste navegador.';
+        }
+    }
+
+    async function fetchMasterSheetEndpointJson(baseUrl, queryObj) {
+        const sep = baseUrl.includes('?') ? '&' : '?';
+        const qs = Object.entries(queryObj).map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('&');
+        const fullUrl = `${baseUrl}${sep}${qs}&_t=${Date.now()}`;
+        const res = await fetch(fullUrl, { method: 'GET', redirect: 'follow', cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+    }
+
+    async function pingMasterSheetConnection() {
+        if (!checkAdminPass(() => pingMasterSheetConnection())) return;
+        const urlEl = document.getElementById('cfg-ms-url');
+        const tokEl = document.getElementById('cfg-ms-token');
+        const url = ((urlEl && urlEl.value) || STATE.config.masterSheetWebAppUrl || '').trim();
+        const tok = ((tokEl && tokEl.value) || STATE.config.masterSheetToken || 'EVO-MESTRA-2026').trim();
+        const st = document.getElementById('ms-conn-status');
+        if (!url) {
+            alert('Informe primeiro a URL do Web App (Apps Script) da planilha Dashboard_Evo.');
+            if (urlEl) urlEl.focus();
+            return;
+        }
+        STATE.config.masterSheetWebAppUrl = url;
+        STATE.config.masterSheetToken = tok;
+        saveLocalStateCache(true);
+
+        if (st) { st.style.color = 'var(--evo-blue)'; st.textContent = 'Testando conexão privada com a Planilha Mestra no Drive...'; }
+        try {
+            const data = await fetchMasterSheetEndpointJson(url, { token: tok, mode: 'ping' });
+            if (!data || !data.ok) {
+                throw new Error((data && data.error) || 'Resposta inválida do Apps Script');
+            }
+            const ft = data.foundTabs || {};
+            const rc = data.rowCounts || {};
+            const summary = ['bl', 'churn', 'prod', 'dmv', 'atend']
+                .map(k => ft[k] ? `${ft[k]} (${rc[k] || 0})` : `${k.toUpperCase()}: não achada`)
+                .join(' • ');
+            if (st) {
+                st.style.color = '#059669';
+                st.textContent = `Conectado a "${data.spreadsheetName}" ✓ — ${summary}`;
+            }
+        } catch (err) {
+            if (st) {
+                st.style.color = 'var(--red)';
+                st.textContent = `Falha na conexão: ${err && err.message ? err.message : err}`;
+            }
+        }
+    }
+
+    async function fetchSelectedTabsFromMasterSheet(keysToFetch, fbEl) {
+        const url = String(STATE.config.masterSheetWebAppUrl || '').trim();
+        const tok = String(STATE.config.masterSheetToken || 'EVO-MESTRA-2026').trim();
+        if (!url || !Array.isArray(keysToFetch) || keysToFetch.length === 0) return {};
+        if (fbEl) {
+            fbEl.style.color = 'var(--evo-blue)';
+            fbEl.textContent = `Buscando ${keysToFetch.length} aba(s) direto da Planilha Mestra (Google Drive) em paralelo...`;
+        }
+        const results = {};
+        await Promise.all(keysToFetch.map(async (k) => {
+            const payload = await fetchMasterSheetEndpointJson(url, { token: tok, tab: k });
+            if (payload && payload.ok && typeof payload.tsv === 'string' && payload.rowCount > 0) {
+                results[k] = { tsv: payload.tsv, rowCount: payload.rowCount, sheetName: payload.sheetName || k };
+            } else if (payload && !payload.ok && payload.error) {
+                results[k] = { error: payload.error };
+            }
+        }));
+        return results;
+    }
+
     function renderUnidades() {
         const { du, blReg } = getRegionMetrics();
         const hist = STATE.historico[currentRegion];
@@ -8349,7 +9711,28 @@ gap: 0.75rem;
             p3SelectedUnits = [unitOrder[0]];
         }
 
-        renderUnitExecutivePanel(unitOrder, regUnitsHist, uM, du, meses);
+        const bMainCom = document.getElementById('btn-p3-main-comercial');
+        const bMainAtd = document.getElementById('btn-p3-main-atend');
+        const wrapCom  = document.getElementById('p3-exec-wrap');
+        const wrapAtd  = document.getElementById('p3-atend-wrap');
+        const pSlot    = document.getElementById('p3-atend-period-slot');
+        const stickyB  = document.getElementById('p3-sticky-bar');
+        const isAtd    = (p3MainMode === 'atendimento');
+
+        if (bMainCom) bMainCom.classList.toggle('active', !isAtd);
+        if (bMainAtd) bMainAtd.classList.toggle('active', isAtd);
+        if (wrapCom)  wrapCom.style.display = isAtd ? 'none' : 'flex';
+        if (wrapAtd)  wrapAtd.style.display = isAtd ? 'flex' : 'none';
+        if (stickyB) {
+            stickyB.style.background  = isAtd ? '#F0F9FF' : '#EFF6FF';
+            stickyB.style.borderColor = isAtd ? '#7DD3FC' : '#BFDBFE';
+        }
+        if (isAtd) {
+            renderAtendimentoPresencialPanel(unitOrder, regUnitsHist, uM, du);
+        } else {
+            if (pSlot) pSlot.style.display = 'none';
+            renderUnitExecutivePanel(unitOrder, regUnitsHist, uM, du, meses);
+        }
     }
 
     let showHistCanais = false;
@@ -8920,6 +10303,7 @@ gap: 0.75rem;
         const refDate = new Date(pIni[0], pIni[1] - 1, maxDay);
         if (start > refDate) return 1;
 
+        const satWAg = getSaturdayDuWeight(STATE.config.dtInicial || '2026-11-01');
         let duAg = 0;
         let cur = new Date(start);
         while (cur <= refDate) {
@@ -8927,7 +10311,7 @@ gap: 0.75rem;
             const iso = formatLocalIsoDate(cur);
             if (!holidays.has(iso)) {
                 if (dow !== 0 && dow !== 6) duAg += 1;
-                else if (dow === 6) duAg += 0.5;
+                else if (dow === 6) duAg += satWAg;
             }
             cur.setDate(cur.getDate() + 1);
         }
@@ -9097,10 +10481,12 @@ gap: 0.75rem;
             const dtObj = new Date(dtParts[0], dtParts[1] - 1, d);
             const dow = dtObj.getDay();
             const iso = `${ymPrefix}-${pad2(d)}`;
+            const satWProd = getSaturdayDuWeight(ymPrefix);
             const isHol = holidays.has(iso);
             const isSun = (dow === 0);
-            const isOffDay = isSun || isHol;
-            const offLabel = isHol ? 'Feriado (descartado)' : (isSun ? 'Domingo (descartado)' : '');
+            const isSatOff = (dow === 6 && satWProd === 0);
+            const isOffDay = isSun || isHol || isSatOff;
+            const offLabel = isHol ? 'Feriado (descartado)' : (isSun ? 'Domingo (descartado)' : (isSatOff ? 'Sábado Escala 5x2 (descartado)' : ''));
             dayMeta.push({ d, dow, iso, isSun, isHol, isOffDay, offLabel });
             if (d <= maxDay && !isOffDay) {
                 workingDaysElapsed.push(d);
@@ -14415,6 +15801,20 @@ gap: 0.75rem;
         if (cLbl && STATE.churn) {
             cLbl.textContent = `Churn vigente: ${STATE.churn.lastChurnUpdate || 'Base Inicial'} (78 un. — sem projeção DU)`;
         }
+        const msUrlInp = document.getElementById('cfg-ms-url');
+        const msTokInp = document.getElementById('cfg-ms-token');
+        const msStEl   = document.getElementById('ms-conn-status');
+        if (msUrlInp && document.activeElement !== msUrlInp) msUrlInp.value = STATE.config.masterSheetWebAppUrl || '';
+        if (msTokInp && document.activeElement !== msTokInp) msTokInp.value = STATE.config.masterSheetToken || 'EVO-MESTRA-2026';
+        if (msStEl) {
+            const hasMs = !!(STATE.config.masterSheetWebAppUrl || '').trim();
+            msStEl.style.color = hasMs ? '#059669' : '#B45309';
+            if (!msStEl.textContent || msStEl.textContent.startsWith('Configure') || msStEl.textContent.startsWith('Conector ativo')) {
+                msStEl.textContent = hasMs
+                    ? 'Conector ativo ✓ — Clique em "Processar & Publicar na Nuvem" para puxar direto da Planilha Mestra'
+                    : 'Configure a URL do Web App para buscar direto do Drive';
+            }
+        }
     }
 
     function renderAdminAndSim() {
@@ -15107,13 +16507,15 @@ gap: 0.75rem;
         const churnStamp = (STATE.churn && STATE.churn.lastChurnUpdate) || '';
         const prodStamp  = (STATE.produtos && STATE.produtos.lastUpdate) || '';
         const dmvStamp   = (STATE.movelPort && STATE.movelPort.lastUpdate) || (STATE.movelDet && STATE.movelDet.lastUpdate) || '';
+        const atendStamp = (STATE.atendimento && STATE.atendimento.lastUpdate) || '';
 
         if (!STATE.config.quadUpdates || typeof STATE.config.quadUpdates !== 'object') {
             STATE.config.quadUpdates = {
                 bl: globalStamp || 'Base Inicial',
                 churn: (!isDefaultSeedStamp(churnStamp) ? churnStamp : (globalStamp || churnStamp || 'Base Inicial')),
                 prod: (!isDefaultSeedStamp(prodStamp) ? prodStamp : (globalStamp || prodStamp || 'Base Inicial')),
-                dmv: (!isDefaultSeedStamp(dmvStamp) ? dmvStamp : (globalStamp || dmvStamp || 'Base Inicial'))
+                dmv: (!isDefaultSeedStamp(dmvStamp) ? dmvStamp : (globalStamp || dmvStamp || 'Base Inicial')),
+                atend: atendStamp || 'Aguardando 1ª Carga'
             };
         } else {
             const qu = STATE.config.quadUpdates;
@@ -15121,6 +16523,7 @@ gap: 0.75rem;
             if (isDefaultSeedStamp(qu.churn)) qu.churn = !isDefaultSeedStamp(churnStamp) ? churnStamp : (globalStamp || churnStamp || qu.churn || 'Base Inicial');
             if (isDefaultSeedStamp(qu.prod))  qu.prod  = !isDefaultSeedStamp(prodStamp)  ? prodStamp  : (globalStamp || prodStamp  || qu.prod  || 'Base Inicial');
             if (isDefaultSeedStamp(qu.dmv))   qu.dmv   = !isDefaultSeedStamp(dmvStamp)   ? dmvStamp   : (globalStamp || dmvStamp   || qu.dmv   || 'Base Inicial');
+            if (!qu.atend) qu.atend = atendStamp || 'Aguardando 1ª Carga';
         }
     }
 
@@ -15142,6 +16545,7 @@ gap: 0.75rem;
         setTxt('quad-upd-churn', 'Últ. Atualização', qu.churn);
         setTxt('quad-upd-prod', 'Últ. Atualização', qu.prod);
         setTxt('quad-upd-dmv', 'Últ. Atualização', qu.dmv);
+        setTxt('quad-upd-atend', 'Últ. Atualização', qu.atend || 'Aguardando 1ª Carga');
 
         const hBanner = document.getElementById('p10-homolog-banner');
         if (hBanner) hBanner.style.display = IS_HOMOLOG_MODE ? 'flex' : 'none';
@@ -15330,25 +16734,65 @@ gap: 0.75rem;
             ensureChurnSkeleton();
             ensureProdutosSkeleton();
             ensureMovelPortSkeleton();
+            ensureAtendimentoSkeleton();
             ensureQuadUpdatesSkeleton();
+
+            const msUrlInp = document.getElementById('cfg-ms-url');
+            const msTokInp = document.getElementById('cfg-ms-token');
+            if (msUrlInp && msUrlInp.value.trim()) STATE.config.masterSheetWebAppUrl = msUrlInp.value.trim();
+            if (msTokInp && msTokInp.value.trim()) STATE.config.masterSheetToken = msTokInp.value.trim();
 
             const taBi = document.getElementById('bi-paste-area');
             const taC  = document.getElementById('churn-paste-area');
             const taP  = document.getElementById('produtos-paste-area');
             const taD  = document.getElementById('movel-det-paste-area');
+            const taA  = document.getElementById('atend-paste-area');
 
-            const rawBi       = ((taBi && taBi.value) || '').trim();
-            const rawChurn    = ((taC  && taC.value)  || '').trim();
-            const rawProdutos = ((taP  && taP.value)  || '').trim();
-            const rawMovelDet = ((taD  && taD.value)  || '').trim();
-            const hasAnyPaste = !!(rawBi || rawChurn || rawProdutos || rawMovelDet);
+            let rawBi       = ((taBi && taBi.value) || '').trim();
+            let rawChurn    = ((taC  && taC.value)  || '').trim();
+            let rawProdutos = ((taP  && taP.value)  || '').trim();
+            let rawMovelDet = ((taD  && taD.value)  || '').trim();
+            let rawAtend    = ((taA  && taA.value)  || '').trim();
+
+            const pastedManually = { bl: !!rawBi, churn: !!rawChurn, prod: !!rawProdutos, dmv: !!rawMovelDet, atend: !!rawAtend };
+            let fetchedFromDrive = {};
+            const msErrors = [];
+
+            const msUrlActive = String(STATE.config.masterSheetWebAppUrl || '').trim();
+            if (msUrlActive) {
+                const wantKeys = [];
+                const chk = id => { const el = document.getElementById(id); return !el || el.checked; };
+                if (!rawBi       && chk('ms-chk-bl'))    wantKeys.push('bl');
+                if (!rawChurn    && chk('ms-chk-churn')) wantKeys.push('churn');
+                if (!rawProdutos && chk('ms-chk-prod'))  wantKeys.push('prod');
+                if (!rawMovelDet && chk('ms-chk-dmv'))   wantKeys.push('dmv');
+                if (!rawAtend    && chk('ms-chk-atend')) wantKeys.push('atend');
+
+                if (wantKeys.length > 0) {
+                    try {
+                        fetchedFromDrive = await fetchSelectedTabsFromMasterSheet(wantKeys, fbEl);
+                        if (fetchedFromDrive.bl    && fetchedFromDrive.bl.tsv)    rawBi       = fetchedFromDrive.bl.tsv;
+                        if (fetchedFromDrive.churn && fetchedFromDrive.churn.tsv) rawChurn    = fetchedFromDrive.churn.tsv;
+                        if (fetchedFromDrive.prod  && fetchedFromDrive.prod.tsv)  rawProdutos = fetchedFromDrive.prod.tsv;
+                        if (fetchedFromDrive.dmv   && fetchedFromDrive.dmv.tsv)   rawMovelDet = fetchedFromDrive.dmv.tsv;
+                        if (fetchedFromDrive.atend && fetchedFromDrive.atend.tsv) rawAtend    = fetchedFromDrive.atend.tsv;
+                        Object.entries(fetchedFromDrive).forEach(([k, v]) => {
+                            if (v && v.error && k !== 'atend') msErrors.push(`${k.toUpperCase()}: ${v.error}`);
+                        });
+                    } catch (errMs) {
+                        msErrors.push(`Conector Drive (${errMs && errMs.message ? errMs.message : errMs})`);
+                    }
+                }
+            }
+
+            const hasAnyDataInput = !!(rawBi || rawChurn || rawProdutos || rawMovelDet || rawAtend);
 
             if (fbEl) {
                 fbEl.style.color = 'var(--evo-blue)';
-                fbEl.textContent = 'Processando dados dos quadrantes e sincronizando com a Nuvem Firebase...';
+                fbEl.textContent = 'Processando bases e sincronizando com a Nuvem Firebase...';
             }
 
-            if (hasAnyPaste) {
+            if (hasAnyDataInput) {
                 await captureTotalUpdateRollbackPoint();
             }
 
@@ -15382,6 +16826,13 @@ gap: 0.75rem;
                 STATE.config.quadUpdates.dmv = stampNow;
             }
 
+            // 3.5 Processa 5º Quadrante: Atendimento_Presencial (Fluxo & Motivos nas Lojas)
+            const atendRes = rawAtend ? parseAtendimentoPasteData(rawAtend) : { totalAttendances: 0, rowCount: 0, monthCount: 0 };
+            const atendOk  = !!(rawAtend && atendRes.rowCount > 0);
+            if (atendOk) {
+                STATE.config.quadUpdates.atend = stampNow;
+            }
+
             collectMovelCatalogFromInputs();
 
             // 4. Processa 1º Quadrante: BD Geral (BI COM 1001 -> Banda Larga Fixa)
@@ -15407,7 +16858,7 @@ gap: 0.75rem;
                     if (!str) return null;
                     let m = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
                     if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
-                    m = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2}|\d{4})/);
+                    m = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4}|\d{2})\b/);
                     if (m) {
                         let y = m[3];
                         if (y.length === 2) y = "20" + y;
@@ -15553,10 +17004,11 @@ gap: 0.75rem;
             }
 
             // 5. Limpeza atômica SOMENTE dos quadrantes processados com sucesso
-            if (blOk && taBi)   taBi.value = '';
-            if (churnOk && taC) taC.value  = '';
-            if (prodOk && taP)  taP.value  = '';
-            if (dmvOk && taD)   taD.value  = '';
+            if (blOk && taBi)    taBi.value = '';
+            if (churnOk && taC)  taC.value  = '';
+            if (prodOk && taP)   taP.value  = '';
+            if (dmvOk && taD)    taD.value  = '';
+            if (atendOk && taA)  taA.value  = '';
 
             // 6. Recalcula metas dinâmicas, salva cache local, renderiza todos os painéis e publica na Nuvem aguardando confirmação real
             normalizeLeaderCapacityState();
@@ -15567,13 +17019,16 @@ gap: 0.75rem;
 
             const cloudOk = await pushCloudState(true);
 
-            const warnings = [];
-            if (rawBi && !blOk) warnings.push('BD Geral (nenhuma data válida reconhecida — texto mantido na caixa)');
-            if (rawChurn && !churnOk) warnings.push('Churn (formato não reconhecido — texto mantido na caixa)');
-            if (rawProdutos && !prodOk) warnings.push('Produtos BI 1007 (nenhum registro do mês/histórico reconhecido — texto mantido na caixa)');
-            if (rawMovelDet && !dmvOk) warnings.push('DMV Móvel (nenhum registro reconhecido — texto mantido na caixa)');
+            const warnings = [...msErrors];
+            if (pastedManually.bl && rawBi && !blOk) warnings.push('BD Geral (nenhuma data válida reconhecida — texto mantido na caixa)');
+            if (pastedManually.churn && rawChurn && !churnOk) warnings.push('Churn (formato não reconhecido — texto mantido na caixa)');
+            if (pastedManually.prod && rawProdutos && !prodOk) warnings.push('Produtos BI 1007 (nenhum registro reconhecido — texto mantido na caixa)');
+            if (pastedManually.dmv && rawMovelDet && !dmvOk) warnings.push('DMV Móvel (nenhum registro reconhecido — texto mantido na caixa)');
+            if (pastedManually.atend && rawAtend && !atendOk) warnings.push('Atendimento Presencial (nenhuma data válida reconhecida — texto mantido na caixa)');
 
             if (fbEl) {
+                const usedDriveCnt = Object.keys(fetchedFromDrive).filter(k => fetchedFromDrive[k] && fetchedFromDrive[k].tsv).length;
+                const originTag = usedDriveCnt > 0 ? `[Planilha Mestra Drive: ${usedDriveCnt} aba(s)] ` : '';
                 const cloudSuffix = cloudOk
                     ? 'Publicado na Nuvem Firebase e refletido em tempo real em todos os dispositivos!'
                     : (window.location.protocol === 'file:'
@@ -15584,11 +17039,13 @@ gap: 0.75rem;
                 if (blOk) {
                     const sumBlV = newBL.reduce((s, r) => s + (Number(r[6]) || 0), 0);
                     const sumBlA = newBL.reduce((s, r) => s + (Number(r[7]) || 0), 0);
-                    parts.push(`BD Geral BI 1001: ${newBL.length} linhas (${sumBlV} vnd / ${sumBlA} altas)`);
+                    parts.push(`BI 1001: ${newBL.length} lin. (${sumBlV} vnd / ${sumBlA} altas)`);
                 }
-                if (churnOk) parts.push(`Churn BI 1002: ${churnRes.projCount} proj. / ${churnRes.histCount} hist.`);
-                if (prodOk)  parts.push(`Produtos BI 1007: ${prodRes.curCount} mês / ${prodRes.histCount} hist. (Móvel: ${prodRes.movelCount || 0} reg.)`);
-                if (dmvOk)   parts.push(`DMV Móvel: ${mdetRes.curCount} mês / ${mdetRes.histCount} hist. (Portab.: ${mdetRes.portCount || 0})`);
+                if (churnOk) parts.push(`Churn 1002: ${churnRes.projCount} proj. / ${churnRes.histCount} hist.`);
+                if (prodOk)  parts.push(`BI 1007: ${prodRes.curCount} mês / ${prodRes.histCount} hist. (Móvel: ${prodRes.movelCount || 0})`);
+                if (dmvOk)   parts.push(`DMV: ${mdetRes.curCount} mês / Portab.: ${mdetRes.portCount || 0}`);
+                if (atendOk) parts.push(`Atendimento Lojas: ${atendRes.totalAttendances} atend. (${atendRes.monthCount} mês/meses)`);
+                if (originTag && parts.length > 0) parts[0] = originTag + parts[0];
 
                 if (warnings.length > 0) {
                     fbEl.style.color = '#B45309';
@@ -15799,7 +17256,9 @@ gap: 0.75rem;
                 movelCatalog: JSON.parse(JSON.stringify(cfg.movelCatalog || {})),
                 kelvinMeta: JSON.parse(JSON.stringify(cfg.kelvinMeta || {})),
                 feriados: JSON.parse(JSON.stringify(cfg.feriados || [])),
-                showTeamGapInMetas: cfg.showTeamGapInMetas !== false
+                showTeamGapInMetas: cfg.showTeamGapInMetas !== false,
+                masterSheetWebAppUrl: cfg.masterSheetWebAppUrl || '',
+                masterSheetToken: cfg.masterSheetToken || ''
             }
         });
     }
@@ -15838,6 +17297,8 @@ gap: 0.75rem;
             if (st.movelCatalog && Array.isArray(st.movelCatalog.planos)) dstState.config.movelCatalog = JSON.parse(JSON.stringify(st.movelCatalog));
             if (st.kelvinMeta && Object.keys(st.kelvinMeta).length > 0) dstState.config.kelvinMeta = JSON.parse(JSON.stringify(st.kelvinMeta));
             if (st.showTeamGapInMetas !== undefined) dstState.config.showTeamGapInMetas = !!st.showTeamGapInMetas;
+            if (st.masterSheetWebAppUrl) dstState.config.masterSheetWebAppUrl = st.masterSheetWebAppUrl;
+            if (st.masterSheetToken) dstState.config.masterSheetToken = st.masterSheetToken;
         }
         if (Array.isArray(st.feriados) && st.feriados.length > 0) dstState.config.feriados = [...new Set([...(dstState.config.feriados || []), ...st.feriados])];
 
@@ -16278,6 +17739,7 @@ gap: 0.75rem;
             exportState.movelUnitsHist = {};
             exportState.movelSellerHist = {};
             exportState.metasNext = {};
+            exportState.atendimento = { lastUpdate: '', months: {} };
             if (exportState.produtos) exportState.produtos.rows = [];
             if (exportState.movelDet) exportState.movelDet.rows = [];
             if (exportState.movelPort) {
@@ -16334,7 +17796,7 @@ gap: 0.75rem;
         const p13Unlocked = cloneDoc.querySelector('#p13-unlocked');
         if (p13Locked) p13Locked.style.display = 'flex';
         if (p13Unlocked) p13Unlocked.style.display = 'none';
-        ['#homolog-blindado-modal-backdrop', '#rollover-modal-backdrop', '#admin-pass-modal-backdrop'].forEach(sel => {
+        ['#homolog-blindado-modal-backdrop', '#rollover-modal-backdrop', '#admin-pass-modal-backdrop', '#ms-script-modal-backdrop'].forEach(sel => {
             const mEl = cloneDoc.querySelector(sel);
             if (mEl) mEl.classList.remove('open');
         });
@@ -16342,7 +17804,7 @@ gap: 0.75rem;
         // 3. Esvaziar todos os contêineres de tabelas/KPIs renderizados na sessão para manter o HTML limpo e leve
         const dynamicContainers = [
             '#p1-kpis', '#p1-full-table', '#p2-vendas-table', '#p2-altas-table',
-            '#p3-kpis', '#p3-exec-nav-left', '#p3-exec-table', '#p4-sellers-table', '#p4-hist-controls',
+            '#p3-kpis', '#p3-exec-nav-left', '#p3-exec-table', '#p3-atend-table', '#p3-atend-period-slot', '#p4-sellers-table', '#p4-hist-controls',
             '#p5-kpis', '#p5-unit-nav-slot', '#p5-exec-table', '#p5-main-table', '#p5-hist-controls',
             '#p6-podium', '#p6-agents-rk', '#p7-podium', '#p7-leaders-rk', '#p8-bko-rk',
             '#sim-agent-select', '#sim-summary-cards', '#sim-result-table',
@@ -16721,6 +18183,10 @@ gap: 0.75rem;
         if (remote.churn) {
             STATE.churn = remote.churn;
             ensureChurnSkeleton();
+        }
+        if (remote.atendimento && typeof remote.atendimento === 'object') {
+            STATE.atendimento = remote.atendimento;
+            ensureAtendimentoSkeleton();
         }
         if (remote.produtos && Array.isArray(remote.produtos.rows) && remote.produtos.rows.length > 0) {
             STATE.produtos = remote.produtos;
@@ -17244,7 +18710,7 @@ gap: 0.75rem;
         stampLastUpdate();
         if (STATE.config && STATE.config.quadUpdates) {
             const virLbl = `Virada ${novoMesVigente} (${STATE.config.lastUpdate})`;
-            STATE.config.quadUpdates = { bl: virLbl, churn: virLbl, prod: virLbl, dmv: virLbl };
+            STATE.config.quadUpdates = { bl: virLbl, churn: virLbl, prod: virLbl, dmv: virLbl, atend: (STATE.config.quadUpdates && STATE.config.quadUpdates.atend) || virLbl };
         }
         saveLocalStateCache();
         renderAll();
@@ -18658,8 +20124,10 @@ gap: 0.75rem;
     }
 
     function computeSuggestedDuForMonth(yyyyMm) {
-        const [yy, mm] = String(yyyyMm || '2026-12').split('-').map(Number);
+        const ymClean = String(yyyyMm || '2026-12').slice(0, 7);
+        const [yy, mm] = ymClean.split('-').map(Number);
         const holidays = new Set(STATE.config.feriados || []);
+        const satW = getSaturdayDuWeight(ymClean);
         const daysInM = new Date(yy, mm, 0).getDate();
         const pad = n => String(n).padStart(2, '0');
         let du = 0;
@@ -18669,7 +20137,7 @@ gap: 0.75rem;
             if (!holidays.has(iso)) {
                 const dow = dt.getDay();
                 if (dow !== 0 && dow !== 6) du += 1;
-                else if (dow === 6) du += 0.5;
+                else if (dow === 6) du += satW;
             }
         }
         return du;
@@ -19389,7 +20857,7 @@ gap: 0.75rem;
             stampLastUpdate();
             if (STATE.config && STATE.config.quadUpdates) {
                 const virLbl = `Virada ${novoMesVigente} (${STATE.config.lastUpdate})`;
-                STATE.config.quadUpdates = { bl: virLbl, churn: virLbl, prod: virLbl, dmv: virLbl };
+                STATE.config.quadUpdates = { bl: virLbl, churn: virLbl, prod: virLbl, dmv: virLbl, atend: (STATE.config.quadUpdates && STATE.config.quadUpdates.atend) || virLbl };
             }
             saveLocalStateCache();
             renderAll();
