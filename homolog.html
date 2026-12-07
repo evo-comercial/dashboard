@@ -2741,6 +2741,193 @@ background: linear-gradient(90deg, #0038A8 0%, #00A8E8 100%);
 border-radius: 99px;
 }
 
+
+.p13-equipe-duo-grid {
+display: grid;
+grid-template-columns: minmax(335px, 0.70fr) minmax(590px, 1.30fr);
+gap: 0.65rem;
+align-items: stretch;
+}
+@media (max-width: 1240px) {
+.p13-equipe-duo-grid {
+grid-template-columns: 1fr;
+}
+}
+#p10-prodrules-card, #p10-capacity-card {
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+}
+.prodrules-equiv-footer {
+margin-top: auto;
+background: linear-gradient(90deg, #F8FAFC 0%, #EFF6FF 100%);
+border: 1px solid #CBD5E1;
+border-left: 3px solid var(--evo-blue);
+border-radius: 6px;
+padding: 6px 9px;
+display: flex;
+flex-direction: column;
+gap: 4px;
+font-size: 0.63rem;
+color: var(--text-body);
+line-height: 1.35;
+}
+.prodrules-equiv-row {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+justify-content: space-between;
+gap: 4px 8px;
+}
+.prodrules-tier-chip {
+display: inline-flex;
+align-items: center;
+gap: 3px;
+background: #FFFFFF;
+border: 1px solid #CBD5E1;
+border-radius: 4px;
+padding: 1px 6px;
+font-variant-numeric: tabular-nums;
+font-size: 0.61rem;
+}
+table.tbl-leader-cap {
+border: 1px solid var(--border-col);
+border-radius: 5px;
+width: 100%;
+table-layout: auto;
+font-variant-numeric: tabular-nums;
+}
+table.tbl-leader-cap thead th {
+padding: 0.24rem 0.28rem !important;
+font-size: 0.59rem !important;
+line-height: 1.12 !important;
+}
+table.tbl-leader-cap tbody td {
+padding: 0.22rem 0.26rem !important;
+vertical-align: middle !important;
+}
+.th-metas-ldr-grp {
+background: linear-gradient(90deg, #0B2563 0%, #0038A8 100%) !important;
+color: #FFFFFF !important;
+font-size: 0.62rem !important;
+letter-spacing: 0.03em;
+border-bottom: 2px solid var(--evo-cyan) !important;
+}
+.th-ativ-sub {
+background: #FFF7ED !important;
+color: #9A3412 !important;
+}
+.cap-area-badge {
+font-size: 0.59rem;
+font-weight: 700;
+padding: 2px 6px;
+border-radius: 4px;
+display: inline-flex;
+align-items: center;
+gap: 3px;
+background: #E0F2FE;
+color: #0369A1;
+border: 1px solid #BAE6FD;
+white-space: nowrap;
+}
+.cap-area-badge.is-aa {
+background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+color: #92400E;
+border-color: #F59E0B;
+}
+.cap-num-inp {
+width: 38px !important;
+padding: 2px 2px !important;
+font-size: 0.65rem !important;
+font-weight: 700 !important;
+text-align: center !important;
+border-radius: 4px !important;
+font-variant-numeric: tabular-nums;
+}
+.cap-num-inp.is-occ {
+background: #F8FAFC !important;
+border: 1px solid #94A3B8 !important;
+color: var(--evo-navy) !important;
+}
+.cap-num-inp.is-vac {
+background: #FFFBEB !important;
+border: 1px solid #C59B27 !important;
+color: #92400E !important;
+}
+.cap-goal-pill {
+display: inline-flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+min-width: 44px;
+padding: 2px 7px;
+border-radius: 5px;
+font-family: var(--font-hdr);
+font-weight: 800;
+font-size: 0.71rem;
+line-height: 1.15;
+cursor: help;
+font-variant-numeric: tabular-nums;
+}
+.cap-goal-pill.vendas {
+background: #EFF6FF;
+color: #1E3A8A;
+border: 1px solid #BFDBFE;
+}
+.cap-goal-pill.altas {
+background: #E0F2FE;
+color: #0C4A6E;
+border: 1px solid #7DD3FC;
+}
+.cap-goal-pill.ativ {
+background: #FFF7ED;
+color: #9A3412;
+border: 1px solid #FED7AA;
+}
+.cap-goal-sub {
+font-family: var(--font-txt);
+font-size: 0.53rem;
+font-weight: 700;
+opacity: 0.86;
+white-space: nowrap;
+margin-top: 1px;
+}
+tr.row-cap-aa td {
+background: linear-gradient(90deg, #FFFBEB 0%, #FEFDF8 100%) !important;
+border-top: 1.5px dashed #F59E0B !important;
+}
+.cap-aa-rule-pill {
+display: inline-flex;
+align-items: center;
+gap: 5px;
+font-size: 0.60rem;
+font-weight: 700;
+color: #92400E;
+background: #FEF3C7;
+border: 1px solid #FCD34D;
+padding: 2px 8px;
+border-radius: 99px;
+white-space: nowrap;
+}
+.cap-aa-name-inp {
+font-family: var(--font-hdr) !important;
+font-weight: 800 !important;
+font-size: 0.67rem !important;
+color: var(--evo-navy) !important;
+background: rgba(255,255,255,0.85) !important;
+border: 1px dashed #D97706 !important;
+border-radius: 4px !important;
+padding: 2px 5px !important;
+width: 100%;
+max-width: 155px;
+text-transform: uppercase;
+}
+.cap-aa-name-inp:focus {
+outline: none;
+border-style: solid !important;
+background: #FFFFFF !important;
+}
+
 </style>
 </head>
 <body>
@@ -3581,17 +3768,23 @@ border-radius: 99px;
             </div>
 
             <div id="p13-sec-equipe" style="display:none; flex-direction:column; gap:0.5rem;">
-                <div class="grid-2" style="grid-template-columns: 1fr 1fr; gap: 0.65rem;">
-                    <div class="card-box" id="p10-prodrules-card" style="min-width:0;">
+                <div class="p13-equipe-duo-grid">
+                    <div class="card-box" id="p10-prodrules-card" style="min-width:0; border-top:3px solid var(--evo-blue);">
                         <div class="box-header">
                             <div class="box-title"><i class="fa-solid fa-sliders"></i> Matriz de Regras de Produtividade &amp; Rampagem (<span id="p10-prodrules-reg-lbl">SP</span>)</div>
+                            <span id="p10-prodrules-du-badge" class="badge badge-cyan" style="font-size:0.62rem;"></span>
                         </div>
                         <div class="table-wrap" id="p10-prodrules-table" style="box-shadow:none; border:none; width:100%;"></div>
+                        <div id="p10-prodrules-summary" class="prodrules-equiv-footer"></div>
                     </div>
 
-                    <div class="card-box" style="min-width:0;">
+                    <div class="card-box" id="p10-capacity-card" style="min-width:0; border-top:3px solid var(--evo-cyan); padding:0.42rem 0.64rem; gap:0.32rem;">
                         <div class="box-header">
                             <div class="box-title"><i class="fa-solid fa-sitemap"></i> Capacidade de Vagas &amp; Metas por Líder (<span id="p10-capacity-reg-lbl">SP</span>)</div>
+                            <div style="display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                                <span class="badge badge-cyan" style="font-size:0.59rem;" title="Líderes UND/PaP: 85% da soma exata da equipe + 50% do 1º Mês unificado por vaga livre | Gerente Canal AA: 100% Fibra AA e 20% Móvel s/ Vendas e Altas AA"><i class="fa-solid fa-calculator"></i> 85% Eq. + 50% 1ºM/Vaga &bull; AA: 100% BL / 20% Mv</span>
+                                <span id="p10-capacity-cycle-badge" class="badge badge-gold" style="font-size:0.60rem;"></span>
+                            </div>
                         </div>
                         <div class="table-wrap" id="p10-capacity-table" style="box-shadow:none; border:none; width:100%;"></div>
                     </div>
@@ -3799,18 +3992,18 @@ border-radius: 99px;
                                 &bull; <b>Alocação Automática em Loja / Coordenação &amp; Edição Completa:</b> Ao inserir ou editar um colaborador, digitar a Unidade (ex.: <code>SPB</code> ou <code>AMIGO SP SPB</code>) já aloca automaticamente na Loja/Área correta (ex.: <code>AN - SPB</code>; para unidades com múltiplas lojas como <code>GRS</code>, escolha entre <code>AN - Ponte Alta</code>, <code>AN - Izildinha</code> ou <code>AN - Paulistano</code>; para <code>PaP</code>, vincula à <code>Coor ...</code> do Líder). Todas as colunas (Canal, Unidade, Loja/Coord., Admissão, Líder, Metas, Status Ativo/Inativo e Razão Social BI de Parceiros) são editáveis direto na tabela com gravação imediata na Nuvem.
                             </div>
                             <div class="guide-step-item">
-                                <b>Líderes Comerciais (Lojas &amp; PaP) &amp; Posições Vagas:</b><br>
-                                &bull; <b>Fórmula Automática:</b><br>
-                                &nbsp;&nbsp;<code>Meta Altas Líder = (&Sigma; Meta Altas Liderados Ativos &times; 0,85) + (Vagas Livres &times; 2,5)</code><br>
-                                &nbsp;&nbsp;<code>Meta Ativ. Líder = (&Sigma; Meta Ativ. Liderados Ativos &times; 0,85) + (Vagas Livres &times; 1,0)</code><br>
-                                &bull; Inserir/inativar agentes ou editar vagas livres na tabela <i>Capacidade de Vagas por Líder</i> atualiza na hora o <b>RK Líderes</b> e o <b>Simulador</b> em todas as regionais.
+                                <b>Líderes Comerciais (Lojas &amp; PaP) &amp; Posições Vagas (Arredondamento Único no Final):</b><br>
+                                &bull; <b>Fórmula Automática (Vendas, Altas e Ativações):</b><br>
+                                &nbsp;&nbsp;<code>Meta Vendas/Altas = Arredondar((&Sigma;[Prod. Diária Faixa &times; DU] &times; 0,85) + (Vagas Livres &times; 50% do 1º Mês Unificado no DU))</code><br>
+                                &nbsp;&nbsp;<code>Meta Ativações = Arredondar((&Sigma; Meta Ativ. Liderados &times; 0,85) + (Vagas Livres &times; 50% do 1º Mês Móvel))</code><br>
+                                &bull; O peso de cada vaga livre é calculado dinamicamente pela média do <code>1º Mês</code> da Matriz (sem separar AR e PaP) multiplicada pelo <code>DU</code> do ciclo &times; <code>50%</code>.
                             </div>
                         </div>
                         <div class="guide-step-list">
                             <div class="guide-step-item warn">
                                 <b>Exceção Gerente de Canal AA (Kelvin Anzorena / Líder AA Regional):</b><br>
-                                &bull; Recebe automaticamente <b>100% do FC (ou Meta) de Altas do canal <code>AA</code></b> do Consolidado da regional (sem redutor de 85% e sem regra de vagas), com Meta de Ativações Móvel igual a 20% das Altas.<br>
-                                &bull; <b>Realizado do Líder AA:</b> Altas Fibra vêm do consolidado instalado de <code>AA</code>; Ativações Móvel e Portabilidades somam os analistas de <b>Bko</b> ativos no canal <code>AA</code>.
+                                &bull; <b>Fibra (Vendas e Altas):</b> Recebe automaticamente <b>100% do FC (ou Meta) de Vendas e Altas do canal <code>AA</code></b> da regional (sem redutor de 85% e sem regra de vagas).<br>
+                                &bull; <b>Móvel (Vendas e Ativações):</b> Meta de <b>Vendas Móvel = 20% sobre Vendas <code>AA</code></b> e Meta de <b>Ativações Móvel = 20% sobre Altas <code>AA</code></b>. Realizados de Móvel/Portabilidade somam os analistas de <b>Bko</b> ativos no canal <code>AA</code>.
                             </div>
                             <div class="guide-step-item">
                                 <b>Parceiros AA, Fornecedores Digital, Inside Sales &amp; Analistas Bko:</b><br>
@@ -9818,9 +10011,9 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
         return null;
     }
 
-    function getAgentRampInfo(admRaw, canal, reg) {
+    function getAgentRampInfo(admRaw, canal, reg, refDtOverride) {
         const rules = ensureProdRules()[reg] || getDefaultProdTiers();
-        const dtIniStr = STATE.config.dtInicial || '2026-11-01';
+        const dtIniStr = refDtOverride || STATE.config.dtInicial || '2026-11-01';
         const [refY, refM] = dtIniStr.split('-').map(Number);
         const admIso = parseAdmIso(admRaw);
 
@@ -14984,6 +15177,269 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
         return rawArea;
     }
 
+
+    // =========================================================================
+    // MOTOR UNIFICADO v38: METAS DE LÍDERES (UND/PaP) & GERENTE DE CANAL (AA)
+    // - Equipe Líder (UND/PaP): Soma exata s/ duplo arredondamento (Prod. Diária x DU) x 85%
+    // - Vagas Livres: Dinâmico = 50% do 1º Mês da Matriz no DU do ciclo (unificado s/ separar AR e PaP)
+    // - Gerente de Canal AA: Fibra = 100% Vendas e Altas AA | Móvel = 20% sobre Vendas e Altas AA
+    // - Arredondamento único para inteiro no resultado final
+    // =========================================================================
+    function getCycleDuAndRefDate(isNextCycle) {
+        if (isNextCycle) {
+            if (typeof ensureMetasNextSkeleton === 'function') ensureMetasNextSkeleton();
+            const curIni = (STATE.config && STATE.config.dtInicial) || '2026-11-01';
+            const [cy, cm] = curIni.slice(0, 7).split('-').map(Number);
+            const nxtDt = new Date(cy, cm, 1);
+            const pad2 = n => String(n).padStart(2, '0');
+            const fallbackYm = `${nxtDt.getFullYear()}-${pad2(nxtDt.getMonth() + 1)}`;
+            const targetYm = (STATE.metasNext && STATE.metasNext.targetYm) || fallbackYm;
+            const duTotal = Number(STATE.metasNext && STATE.metasNext.duTotal) || computeSuggestedDuForMonth(targetYm) || 22;
+            const cicloLabel = (STATE.metasNext && STATE.metasNext.targetLabel) || targetYm;
+            return { refDtIni: `${targetYm}-01`, targetYm, duTotal, cicloLabel, isNext: true };
+        }
+        const refDtIni = (STATE.config && STATE.config.dtInicial) || '2026-11-01';
+        const duTotal = Number(STATE.config && STATE.config.duTotal) || 21;
+        const cicloLabel = (STATE.config && STATE.config.mesVigente) || refDtIni.slice(0, 7);
+        return { refDtIni, targetYm: refDtIni.slice(0, 7), duTotal, cicloLabel, isNext: false };
+    }
+
+    function getUnifiedFirstMonthVacancyWeights(reg, duTotal) {
+        const rules = ensureProdRules()[reg] || getDefaultProdTiers();
+        const t0 = rules[0] || { pct: 40, vPaP: 0.31, vAR: 0.27, aPaP: 0.26, aAR: 0.23 };
+        const v1DailyUnified = ((Number(t0.vPaP) || 0) + (Number(t0.vAR) || 0)) / 2;
+        const a1DailyUnified = ((Number(t0.aPaP) || 0) + (Number(t0.aAR) || 0)) / 2;
+        const vacVendasEach = 0.50 * (v1DailyUnified * duTotal);
+        const vacAltasEach  = 0.50 * (a1DailyUnified * duTotal);
+        const vacAtivEach   = 0.50 * (5 * ((Number(t0.pct) || 40) / 100));
+        return {
+            v1DailyUnified,
+            a1DailyUnified,
+            vacVendasEach,
+            vacAltasEach,
+            vacAtivEach,
+            pct1: Number(t0.pct) || 40
+        };
+    }
+
+    function getChannelAaTotalsForCycle(reg, isNextCycle, preferMetaLayer) {
+        if (isNextCycle) {
+            if (typeof ensureMetasNextSkeleton === 'function') ensureMetasNextSkeleton();
+            if (typeof reconcileAllMetasUnitsCascade === 'function') reconcileAllMetasUnitsCascade(reg, true);
+            const uMap = (STATE.metasNext && STATE.metasNext.byReg && STATE.metasNext.byReg[reg] && STATE.metasNext.byReg[reg].blUnits) || {};
+            let vMeta = 0, vFc = 0, aMeta = 0, aFc = 0;
+            Object.values(uMap).forEach(u => {
+                const cn = (u && u.Canais && u.Canais['AA']) || {};
+                const vm = Number(cn.V_Meta || 0);
+                const vf = Number(cn.V_FC != null ? cn.V_FC : vm);
+                const am = Number(cn.A_Meta || 0);
+                const af = Number(cn.A_FC != null ? cn.A_FC : am);
+                vMeta += vm; vFc += vf; aMeta += am; aFc += af;
+            });
+            return {
+                vendasAA: preferMetaLayer ? vMeta : vFc,
+                altasAA:  preferMetaLayer ? aMeta : aFc,
+                vMeta, vFc, aMeta, aFc
+            };
+        }
+        const histReg = STATE.historico && STATE.historico[reg];
+        const mnov = (histReg && histReg.metasNov) || { vendas: {}, fcVendas: {}, altas: {}, fcAltas: {} };
+        const vMeta = Number((mnov.vendas && mnov.vendas['AA']) || 0);
+        const vFc   = Number((mnov.fcVendas && mnov.fcVendas['AA'] != null) ? mnov.fcVendas['AA'] : vMeta);
+        const aMeta = Number((mnov.altas && mnov.altas['AA']) || 0);
+        const aFc   = Number((mnov.fcAltas && mnov.fcAltas['AA'] != null) ? mnov.fcAltas['AA'] : aMeta);
+        return {
+            vendasAA: preferMetaLayer ? vMeta : vFc,
+            altasAA:  preferMetaLayer ? aMeta : aFc,
+            vMeta, vFc, aMeta, aFc
+        };
+    }
+
+    function computeLeaderGoalsSnapshot(reg, isNextCycle, preferMetaLayer) {
+        const useNext = !!isNextCycle;
+        const useMeta = !!preferMetaLayer;
+        const targetReg = ALL_REGIONS.includes(reg) ? reg : (currentRegion || 'SP');
+        const cycle = getCycleDuAndRefDate(useNext);
+        const duTotal = cycle.duTotal;
+        const rules = ensureProdRules()[targetReg] || getDefaultProdTiers();
+        const tFull = rules[2] || { vPaP: 0.77, vAR: 0.67, aPaP: 0.65, aAR: 0.57 };
+        const vacWeights = getUnifiedFirstMonthVacancyWeights(targetReg, duTotal);
+        const caps = (STATE.config && STATE.config.leaderCapacity && STATE.config.leaderCapacity[targetReg]) || {};
+
+        const channelMgrDefaultName = (STATE.config && STATE.config.kelvinMeta && STATE.config.kelvinMeta[targetReg] && STATE.config.kelvinMeta[targetReg].nome)
+            || (targetReg === 'SP' ? 'KELVIN ANZORENA' : `LÍDER AA ${targetReg}`);
+
+        const byLeader = {};
+        Object.keys(caps).forEach(lnRaw => {
+            const ln = String(lnRaw || '').trim().toUpperCase();
+            if (!ln || ln === channelMgrDefaultName || ln === 'KELVIN ANZORENA' || ln.startsWith('LÍDER AA')) return;
+            byLeader[ln] = {
+                nome: ln,
+                canais: new Set(),
+                actAR: 0, actPaP: 0,
+                rawAR_V: 0, rawAR_A: 0, rawAR_Ativ: 0, rawAR_Port: 0,
+                rawPaP_V: 0, rawPaP_A: 0, rawPaP_Ativ: 0, rawPaP_Port: 0
+            };
+        });
+
+        (STATE.agents || []).forEach(a => {
+            if (!Array.isArray(a) || a[2] !== targetReg || a[7] === 'Inativo') return;
+            const ch = a[4];
+            if (ch !== 'Lojas' && ch !== 'PaP') return;
+            const ln = String(a[13] || '').trim().toUpperCase();
+            if (!ln || ln === channelMgrDefaultName || ln === 'KELVIN ANZORENA' || ln.startsWith('LÍDER AA') || /^AMIGO\s+/i.test(ln)) return;
+
+            if (!byLeader[ln]) {
+                byLeader[ln] = {
+                    nome: ln,
+                    canais: new Set(),
+                    actAR: 0, actPaP: 0,
+                    rawAR_V: 0, rawAR_A: 0, rawAR_Ativ: 0, rawAR_Port: 0,
+                    rawPaP_V: 0, rawPaP_A: 0, rawPaP_Ativ: 0, rawPaP_Port: 0
+                };
+            }
+            const ramp = getAgentRampInfo(a[6], ch, targetReg, cycle.refDtIni);
+            const exactV = ramp.metaProdV * duTotal;
+            const exactA = ramp.metaProdA * duTotal;
+            const exactAtiv = Number(a[10]) || 0;
+            const exactPort = Number(a[11]) || 0;
+
+            if (ch === 'Lojas') {
+                byLeader[ln].canais.add('UND');
+                byLeader[ln].actAR++;
+                byLeader[ln].rawAR_V += exactV;
+                byLeader[ln].rawAR_A += exactA;
+                byLeader[ln].rawAR_Ativ += exactAtiv;
+                byLeader[ln].rawAR_Port += exactPort;
+            } else {
+                byLeader[ln].canais.add('PaP');
+                byLeader[ln].actPaP++;
+                byLeader[ln].rawPaP_V += exactV;
+                byLeader[ln].rawPaP_A += exactA;
+                byLeader[ln].rawPaP_Ativ += exactAtiv;
+                byLeader[ln].rawPaP_Port += exactPort;
+            }
+        });
+
+        const commercialLeaders = Object.keys(byLeader).sort().map(ln => {
+            const rec = byLeader[ln];
+            const c = caps[ln] || { livresAR: 0, livresPaP: 0, ocupadasAR: rec.actAR, ocupadasPaP: rec.actPaP };
+            const occAR  = (c.ocupadasAR !== undefined && c.ocupadasAR !== null) ? (Number(c.ocupadasAR) || 0) : rec.actAR;
+            const occPaP = (c.ocupadasPaP !== undefined && c.ocupadasPaP !== null) ? (Number(c.ocupadasPaP) || 0) : rec.actPaP;
+            const livAR  = Number(c.livresAR) || 0;
+            const livPaP = Number(c.livresPaP) || 0;
+            const totalOcc  = occAR + occPaP;
+            const totalOpen = livAR + livPaP;
+            const totalHC   = totalOcc + totalOpen;
+
+            let effAR_V = rec.rawAR_V, effAR_A = rec.rawAR_A, effAR_Ativ = rec.rawAR_Ativ, effAR_Port = rec.rawAR_Port;
+            if (occAR !== rec.actAR) {
+                if (rec.actAR > 0 && occAR < rec.actAR) {
+                    const ratio = occAR / rec.actAR;
+                    effAR_V *= ratio; effAR_A *= ratio; effAR_Ativ *= ratio; effAR_Port *= ratio;
+                } else if (occAR > rec.actAR) {
+                    const diff = occAR - rec.actAR;
+                    effAR_V += diff * ((Number(tFull.vAR) || 0) * duTotal);
+                    effAR_A += diff * ((Number(tFull.aAR) || 0) * duTotal);
+                    effAR_Ativ += diff * 5;
+                    effAR_Port += diff * 4;
+                }
+            }
+
+            let effPaP_V = rec.rawPaP_V, effPaP_A = rec.rawPaP_A, effPaP_Ativ = rec.rawPaP_Ativ, effPaP_Port = rec.rawPaP_Port;
+            if (occPaP !== rec.actPaP) {
+                if (rec.actPaP > 0 && occPaP < rec.actPaP) {
+                    const ratio = occPaP / rec.actPaP;
+                    effPaP_V *= ratio; effPaP_A *= ratio; effPaP_Ativ *= ratio; effPaP_Port *= ratio;
+                } else if (occPaP > rec.actPaP) {
+                    const diff = occPaP - rec.actPaP;
+                    effPaP_V += diff * ((Number(tFull.vPaP) || 0) * duTotal);
+                    effPaP_A += diff * ((Number(tFull.aPaP) || 0) * duTotal);
+                    effPaP_Ativ += diff * 5;
+                    effPaP_Port += diff * 4;
+                }
+            }
+
+            const rawTeamV = effAR_V + effPaP_V;
+            const rawTeamA = effAR_A + effPaP_A;
+            const rawTeamAtiv = effAR_Ativ + effPaP_Ativ;
+            const rawTeamPort = effAR_Port + effPaP_Port;
+
+            const team85V = rawTeamV * 0.85;
+            const team85A = rawTeamA * 0.85;
+            const team85Ativ = rawTeamAtiv * 0.85;
+            const team85Port = rawTeamPort * 0.85;
+
+            const vacAddV = totalOpen * vacWeights.vacVendasEach;
+            const vacAddA = totalOpen * vacWeights.vacAltasEach;
+            const vacAddAtiv = totalOpen * vacWeights.vacAtivEach;
+
+            const exactFinalV = team85V + vacAddV;
+            const exactFinalA = team85A + vacAddA;
+            const exactFinalAtiv = team85Ativ + vacAddAtiv;
+
+            const areaSet = new Set(rec.canais);
+            if (occAR > 0 || livAR > 0) areaSet.add('UND');
+            if (occPaP > 0 || livPaP > 0) areaSet.add('PaP');
+            const areaStr = Array.from(areaSet).join(' + ') || 'UND';
+
+            return {
+                nome: ln,
+                area: areaStr,
+                canaisSet: areaSet,
+                isChannelMgr: false,
+                occAR, livAR, occPaP, livPaP,
+                actAR: rec.actAR, actPaP: rec.actPaP,
+                totalOcc, totalOpen, totalHC,
+                rawTeamV, rawTeamA, rawTeamAtiv,
+                team85V, team85A, team85Ativ,
+                vacAddV, vacAddA, vacAddAtiv,
+                exactFinalV, exactFinalA, exactFinalAtiv,
+                metaVendas: Math.round(exactFinalV + 1e-9),
+                metaAltas:  Math.round(exactFinalA + 1e-9),
+                metaAtiv:   Math.round(exactFinalAtiv + 1e-9),
+                metaPort:   Math.round(team85Port + 1e-9)
+            };
+        });
+
+        // Gerente de Canal AA: 100% Fibra (Vendas e Altas AA) + 20% Móvel sobre Vendas e Altas AA
+        const aaTot = getChannelAaTotalsForCycle(targetReg, useNext, useMeta);
+        const exactAaV = Number(aaTot.vendasAA) || 0;
+        const exactAaA = Number(aaTot.altasAA) || 0;
+        const exactAaMvV = exactAaV * 0.20;
+        const exactAaAtiv = exactAaA * 0.20;
+        const channelManager = {
+            nome: channelMgrDefaultName,
+            area: 'AA',
+            canaisSet: new Set(['AA']),
+            isChannelMgr: true,
+            occAR: 0, livAR: 0, occPaP: 0, livPaP: 0,
+            totalOcc: 0, totalOpen: 0, totalHC: 0,
+            exactFinalV: exactAaV,
+            exactFinalA: exactAaA,
+            exactFinalMvV: exactAaMvV,
+            exactFinalAtiv: exactAaAtiv,
+            metaVendas: Math.round(exactAaV + 1e-9),
+            metaAltas:  Math.round(exactAaA + 1e-9),
+            metaVendasMovel: Math.round(exactAaMvV + 1e-9),
+            metaAtiv:   Math.round(exactAaAtiv + 1e-9),
+            metaPort:   0
+        };
+
+        const byNameMap = {};
+        commercialLeaders.forEach(l => { byNameMap[l.nome] = l; });
+        byNameMap[channelManager.nome] = channelManager;
+
+        return {
+            reg: targetReg,
+            cycle,
+            vacWeights,
+            commercialLeaders,
+            channelManager,
+            byNameMap
+        };
+    }
+
     function computeRankings(regOverride) {
         const reg = regOverride || currentRegion;
         const { du, blReg, mvReg, realAltas } = (reg === currentRegion) ? getRegionMetrics() : (() => {
@@ -15160,21 +15616,22 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
             }
         });
 
-        // Regra automática AA (Kelvin): Metas de Vendas e Altas = Consolidado AA; Meta Ativ. = 20% da Meta Altas; Real Ativ. e Portab. = soma Bko AA
-        const kelvinNome = (STATE.config && STATE.config.kelvinMeta && STATE.config.kelvinMeta[reg] && STATE.config.kelvinMeta[reg].nome) || (reg === 'SP' ? 'KELVIN ANZORENA' : `LÍDER AA ${reg}`);
-        const histReg = STATE.historico && STATE.historico[reg];
-        const kMetaAltas = (histReg && histReg.metasNov) ? Number(histReg.metasNov.fcAltas && histReg.metasNov.fcAltas['AA'] != null ? histReg.metasNov.fcAltas['AA'] : (histReg.metasNov.altas && histReg.metasNov.altas['AA'] || 0)) : 0;
-        const kMetaAtiv  = kMetaAltas * 0.20;
+        // Motor Unificado v38: Metas de Líderes (soma exata s/ duplo arredondamento x 85% + 50% do 1º Mês unificado por vaga) e Gerente de Canal AA (100% Fibra AA | 20% Móvel s/ Vendas e Altas AA)
+        const ldrGoalsSnap = computeLeaderGoalsSnapshot(reg, false, false);
+        const chMgrGoal = ldrGoalsSnap.channelManager;
+        const kelvinNome = chMgrGoal.nome;
         const kelvinAltasReal = realAltas['AA'] || 0;
-        if (reg === 'SP' || kelvinAltasReal > 0 || kelvinAtivReal > 0 || kelvinPortReal > 0) {
+        if (reg === 'SP' || chMgrGoal.metaAltas > 0 || kelvinAltasReal > 0 || kelvinAtivReal > 0 || kelvinPortReal > 0) {
             leadersMap[kelvinNome] = {
                 nome: kelvinNome,
                 canais: new Set(['AA']),
                 isKelvin: true,
-                metaAltas: kMetaAltas,
+                metaVendas: chMgrGoal.metaVendas,
+                metaVendasMovel: chMgrGoal.metaVendasMovel,
+                metaAltas: chMgrGoal.metaAltas,
                 realAltas: kelvinAltasReal,
                 projAltas: kelvinAltasReal * du.fator,
-                metaAtiv:  kMetaAtiv,
+                metaAtiv:  chMgrGoal.metaAtiv,
                 realAtiv:  kelvinAtivReal,
                 projAtiv:  kelvinAtivReal * du.fator,
                 metaPort:  0,
@@ -15199,29 +15656,38 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
         bkoRk.sort((a, b) => b.efic - a.efic);
 
         const leadersRk = Object.values(leadersMap).map(l => {
-            let mAltas = l.isKelvin ? l.metaAltas : (l.metaAltas * 0.85);
-            let mAtiv  = l.isKelvin ? l.metaAtiv  : (l.metaAtiv  * 0.85);
-            const mPort  = l.isKelvin ? 0           : (l.metaPort  * 0.85);
-            
-            // Adiciona penalidade por vagas abertas (50% da meta inicial de rampagem: 2.5 Altas, 1 Ativ por vaga)
-            if (!l.isKelvin) {
+            const snapEntry = ldrGoalsSnap.byNameMap[l.nome];
+            let mVendas = 0, mAltas = 0, mAtiv = 0, mPort = 0, mVendasMovel = 0;
+            if (l.isKelvin) {
+                mVendas = chMgrGoal.metaVendas;
+                mVendasMovel = chMgrGoal.metaVendasMovel;
+                mAltas  = chMgrGoal.metaAltas;
+                mAtiv   = chMgrGoal.metaAtiv;
+                mPort   = 0;
+            } else if (snapEntry) {
+                mVendas = snapEntry.metaVendas;
+                mAltas  = snapEntry.metaAltas;
+                mAtiv   = snapEntry.metaAtiv;
+                mPort   = snapEntry.metaPort;
+            } else {
                 const lCap = (STATE.config.leaderCapacity && STATE.config.leaderCapacity[reg] && STATE.config.leaderCapacity[reg][l.nome]) || { livresAR: 0, livresPaP: 0 };
                 const totalOpen = (Number(lCap.livresAR) || 0) + (Number(lCap.livresPaP) || 0);
-                
-                mAltas += (totalOpen * 2.5);
-                mAtiv  += (totalOpen * 1.0); // 50% de 2 ativações = 1 ativação por vaga
+                mAltas = Math.round((l.metaAltas * 0.85) + (totalOpen * ldrGoalsSnap.vacWeights.vacAltasEach) + 1e-9);
+                mAtiv  = Math.round((l.metaAtiv  * 0.85) + (totalOpen * ldrGoalsSnap.vacWeights.vacAtivEach)  + 1e-9);
+                mPort  = Math.round((l.metaPort  * 0.85) + 1e-9);
             }
-            
+
             const projAltas = l.projAltas;
             const projAtiv  = l.projAtiv;
             const pAltas = mAltas > 0 ? (projAltas / mAltas) * 100 : 0;
             const pAtiv  = mAtiv  > 0 ? (projAtiv  / mAtiv)  * 100 : 0;
             const pPort  = l.realAtiv > 0 ? (l.realPort / l.realAtiv) * 100 : 0;
-            
+
             const { eficGlobal, portDobro, pesoPort, acel } = calcEficienciaGlobal(pAltas, pAtiv, pPort);
             return {
                 nome: l.nome,
-                area: Array.from(l.canais).join(' + '),
+                area: (snapEntry && !l.isKelvin) ? snapEntry.area : Array.from(l.canais).join(' + '),
+                metaVendas: mVendas, metaVendasMovel: mVendasMovel,
                 metaAltas: mAltas, realAltas: l.realAltas, projAltas, pAltas,
                 metaAtiv:  mAtiv,  realAtiv:  l.realAtiv,  projAtiv,  pAtiv,
                 metaPort:  mPort,  realPort:  l.realPort,  pPort,
@@ -15389,10 +15855,16 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
         if (!tblEl) return;
 
         const rulesAll = ensureProdRules();
-        const reg = currentRegion || prodRulesEditRegion || 'SP';
+        const reg = (typeof getMetasEditorReg === 'function') ? getMetasEditorReg() : (currentRegion || prodRulesEditRegion || 'SP');
         const lblEl = document.getElementById('p10-prodrules-reg-lbl');
         if (lblEl) lblEl.textContent = reg;
         const tiers = rulesAll[reg];
+        const isNextCyc = (typeof metasCycleMode !== 'undefined' && metasCycleMode === 'next');
+        const cycInfo = getCycleDuAndRefDate(isNextCyc);
+        const duBadgeEl = document.getElementById('p10-prodrules-du-badge');
+        if (duBadgeEl) {
+            duBadgeEl.textContent = `${isNextCyc ? 'M+1' : 'Vigente'} (${cycInfo.cicloLabel}): ${String(cycInfo.duTotal).replace('.', ',')} DU`;
+        }
 
         let h = `<table>
             <thead>
@@ -15442,6 +15914,31 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
 
         h += `</tbody></table>`;
         tblEl.innerHTML = h;
+
+        const rulesSumEl = document.getElementById('p10-prodrules-summary');
+        if (rulesSumEl) {
+            const duT = cycInfo.duTotal;
+            const vw = getUnifiedFirstMonthVacancyWeights(reg, duT);
+            const f2 = n => (Math.round((Number(n) || 0) * 100 + 1e-9) / 100).toFixed(2).replace('.', ',');
+            const chips = tiers.map((t, i) => {
+                const tag = i === 2 ? '3º+M' : `${t.mesLabel}M`;
+                const pV = Math.round((Number(t.vPaP) || 0) * duT + 1e-9);
+                const pA = Math.round((Number(t.aPaP) || 0) * duT + 1e-9);
+                const aV = Math.round((Number(t.vAR) || 0) * duT + 1e-9);
+                const aA = Math.round((Number(t.aAR) || 0) * duT + 1e-9);
+                return `<span class="prodrules-tier-chip" title="Equivalência individual arredondada em ${String(duT).replace('.', ',')} DU (${tag})"><b>${tag}:</b> PaP ${pV}v/${pA}a &bull; AR ${aV}v/${aA}a</span>`;
+            }).join('');
+            rulesSumEl.innerHTML = `
+                <div class="prodrules-equiv-row">
+                    <span style="font-weight:800; color:var(--evo-navy);"><i class="fa-regular fa-calendar-check" style="color:var(--evo-blue);"></i> Meta Individual Mensal (${String(duT).replace('.', ',')} DU):</span>
+                    <div style="display:flex; flex-wrap:wrap; gap:4px;">${chips}</div>
+                </div>
+                <div class="prodrules-equiv-row" style="border-top:1px dashed #CBD5E1; padding-top:3px;">
+                    <span style="font-weight:700; color:#92400E;"><i class="fa-solid fa-user-plus" style="color:#D97706;"></i> Peso por Vaga Livre (50% do 1º Mês unificado):</span>
+                    <span style="font-weight:800; color:var(--evo-navy);">+${f2(vw.vacVendasEach)} Vnd &bull; +${f2(vw.vacAltasEach)} Alt &bull; +${f2(vw.vacAtivEach)} Ativ.</span>
+                </div>
+            `;
+        }
     }
 
     function updateProdRule(reg, tierIdx, field, rawVal) {
@@ -17811,7 +18308,7 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
             '#p12-top-Showcase', '#p12-chart1-controls', '#p12-chart2-controls', '#p12-matrix-controls',
             '#p12-main-table', '#p12-unit-nav-btns', '#p12-movel-action-slot',
             '#mv-offers-modal-body', '#prod-rules-modal-body',
-            '#p10-prodrules-table', '#p10-capacity-table', '#p10-agents-crud', '#p10-aa-crud',
+            '#p10-prodrules-table', '#p10-prodrules-summary', '#p10-capacity-table', '#p10-agents-crud', '#p10-aa-crud',
             '#p10-mv-plans-table', '#p10-mv-addons-table', '#p10-access-logs-table', '#p13-regional-static-kpis', '#p13-team-gap-strip', '#p13-units-channels-table', '#p13-dig-crud', '#p13-feedback-lbl',
             '#access-logs-summary', '#blocked-emails-list', '#import-feedback'
         ];
@@ -19657,7 +20154,7 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
                 const isFcLayer = (metasMatrixLayer === 'fc');
                 const activeChMap = isFcLayer ? chFcSum : chMetaSum;
                 const activeRegTot = isFcLayer ? regFcSum : regMetaSum;
-                const { leadersRk } = computeRankings(reg);
+                const ldrSnapGap = computeLeaderGoalsSnapshot(reg, isNext, !isFcLayer);
                 const teamLojasA = (STATE.agents || []).filter(a => a[2] === reg && a[7] !== 'Inativo' && a[4] === 'Lojas').reduce((s, a) => s + (Number(a[9]) || 0), 0);
                 const teamPapA   = (STATE.agents || []).filter(a => a[2] === reg && a[7] !== 'Inativo' && a[4] === 'PaP').reduce((s, a) => s + (Number(a[9]) || 0), 0);
                 const teamAaA    = Object.values(STATE.config.aaMetas || {}).filter(info => info && info.status !== 'Inativo').reduce((s, info) => {
@@ -19668,7 +20165,8 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
                     const g = getDigitalRegionGoals(info, reg);
                     return s + (isFcLayer ? g.fcA : g.mA);
                 }, 0);
-                const ldrSumA    = (leadersRk || []).reduce((s, l) => s + (Number(l.metaAltas) || 0), 0);
+                const ldrSumA    = ldrSnapGap.commercialLeaders.reduce((s, l) => s + (isAlt ? (isMv ? l.metaAtiv : l.metaAltas) : l.metaVendas), 0)
+                    + (isAlt ? (isMv ? ldrSnapGap.channelManager.metaAtiv : ldrSnapGap.channelManager.metaAltas) : (isMv ? ldrSnapGap.channelManager.metaVendasMovel : ldrSnapGap.channelManager.metaVendas));
 
                 const itemsGap = [
                     { lbl: `Lojas (${isFcLayer ? 'FC' : 'Meta'} Unid. vs Equipe)`, uVal: activeChMap['Lojas'] || 0, eqVal: teamLojasA },
@@ -21277,84 +21775,159 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
         commitStructureAndSyncCloud(`Posições ocupadas sincronizadas com a equipe ativa (${capReg})`);
     }
 
+    function updateChannelManagerName(reg, rawName) {
+        if (!checkAdminPass(() => renderCapacityTable())) { renderCapacityTable(); return; }
+        const targetReg = ALL_REGIONS.includes(reg) ? reg : getMetasEditorReg();
+        const clean = String(rawName || '').replace(/\s+/g, ' ').trim().toUpperCase();
+        if (!clean) { renderCapacityTable(); return; }
+        if (!STATE.config.kelvinMeta) STATE.config.kelvinMeta = {};
+        if (!STATE.config.kelvinMeta[targetReg]) {
+            STATE.config.kelvinMeta[targetReg] = { nome: clean, area: 'AA', metaAltas: 0, metaAtiv: 0, metaPort: 0 };
+        } else {
+            STATE.config.kelvinMeta[targetReg].nome = clean;
+        }
+        commitStructureAndSyncCloud(`Gerente de Canal AA (${targetReg}) atualizado para "${clean}"`);
+    }
+
     function renderCapacityTable() {
         const wrap = document.getElementById('p10-capacity-table');
         if (!wrap) return;
         const capReg = getMetasEditorReg();
         currentCapacityRegion = capReg;
 
+        const isNextCyc = (typeof metasCycleMode !== 'undefined' && metasCycleMode === 'next');
+        const snap = computeLeaderGoalsSnapshot(capReg, isNextCyc, false);
+        const f2 = n => (Math.round((Number(n) || 0) * 100 + 1e-9) / 100).toFixed(2).replace('.', ',');
+
+        const cycBadge = document.getElementById('p10-capacity-cycle-badge');
+        if (cycBadge) {
+            cycBadge.textContent = `${isNextCyc ? 'M+1' : 'Vigente'}: ${snap.cycle.cicloLabel} (${String(snap.cycle.duTotal).replace('.', ',')} DU)`;
+        }
+
         let html = `
-        <div style="background:#F1F5F9; border-bottom:1px solid #CBD5E1; padding:6px 8px; display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <input type="text" id="new-cap-lider" placeholder="Nome Exato do Líder..." style="flex:1; min-width:130px; font-size:0.67rem; padding:3px 5px; text-transform:uppercase;">
-            <button type="button" class="btn primary" style="padding:4px 8px; font-size:0.65rem;" onclick="addCapacityLeader()"><i class="fa-solid fa-plus"></i> Inserir Líder</button>
-            <button type="button" class="btn secondary" style="padding:4px 8px; font-size:0.64rem;" title="Reconta automaticamente Ocupadas AR e PaP a partir dos agentes ativos desta regional" onclick="autoSyncCapacityOccupiedBtn()"><i class="fa-solid fa-arrows-rotate"></i> Sincronizar Ocupadas</button>
+        <div style="background:#F1F5F9; border:1px solid #CBD5E1; border-bottom:none; border-radius:5px 5px 0 0; padding:5px 8px; display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <input type="text" id="new-cap-lider" placeholder="Nome Exato do Líder Comercial..." style="flex:1; min-width:140px; font-size:0.66rem; padding:3px 6px; text-transform:uppercase;">
+            <button type="button" class="btn primary" style="padding:4px 8px; font-size:0.64rem;" onclick="addCapacityLeader()"><i class="fa-solid fa-plus"></i> Inserir Líder</button>
+            <button type="button" class="btn secondary" style="padding:4px 8px; font-size:0.63rem;" title="Reconta automaticamente Ocupadas AR e PaP a partir dos agentes ativos desta regional" onclick="autoSyncCapacityOccupiedBtn()"><i class="fa-solid fa-arrows-rotate"></i> Sincronizar Ocupadas</button>
         </div>
-        <table style="border: none; width:100%; table-layout:auto;">
+        <table class="tbl-leader-cap">
             <thead>
                 <tr>
-                    <th rowspan="2" class="left" style="background:#DCE7F5; color:var(--evo-navy);">Líder (${capReg})</th>
-                    <th rowspan="2" style="background:#DCE7F5; color:var(--evo-navy);">Área</th>
+                    <th rowspan="2" class="left" style="background:#DCE7F5; color:var(--evo-navy); min-width:128px;">Líder (${capReg})</th>
+                    <th rowspan="2" class="grp-sep" style="background:#DCE7F5; color:var(--evo-navy);">Área</th>
                     <th colspan="2" class="grp-sep" style="background:#DCE7F5; color:var(--evo-navy);">AR (Lojas)</th>
                     <th colspan="2" class="grp-sep" style="background:#DCE7F5; color:var(--evo-navy);">PaP Próprio</th>
-                    <th rowspan="2" class="grp-sep" style="background:#DCE7F5; color:var(--evo-navy);">Total</th>
+                    <th rowspan="2" class="grp-sep" style="background:#DCE7F5; color:var(--evo-navy);" title="Headcount Total = Ocupadas + Vagas Livres">HC</th>
+                    <th colspan="3" class="th-metas-ldr-grp grp-sep">Metas do Líder (${isNextCyc ? 'M+1' : 'Auto'})</th>
                     <th rowspan="2" style="background:#DCE7F5; color:var(--evo-navy);">Ação</th>
                 </tr>
                 <tr>
-                    <th style="background:#EBF3FE; color:var(--evo-navy);">Ocupadas</th>
-                    <th class="grp-sep" style="background:#EBF3FE; color:var(--evo-navy);">Livres (Vagas)</th>
-                    <th style="background:#E5F6FD; color:var(--evo-navy);">Ocupadas</th>
-                    <th class="grp-sep" style="background:#E5F6FD; color:var(--evo-navy);">Livres (Vagas)</th>
+                    <th style="background:#EBF3FE; color:var(--evo-navy);" title="Agentes AR (Lojas) ativos alocados no líder">Ocup.</th>
+                    <th class="grp-sep" style="background:#FFFBEB; color:#92400E;" title="Posições AR em aberto (+${f2(snap.vacWeights.vacVendasEach)} Vnd / +${f2(snap.vacWeights.vacAltasEach)} Alt / +${f2(snap.vacWeights.vacAtivEach)} Ativ. por vaga)">Vagas</th>
+                    <th style="background:#E5F6FD; color:var(--evo-navy);" title="Agentes PaP Próprio ativos alocados no líder">Ocup.</th>
+                    <th class="grp-sep" style="background:#FFFBEB; color:#92400E;" title="Posições PaP em aberto (+${f2(snap.vacWeights.vacVendasEach)} Vnd / +${f2(snap.vacWeights.vacAltasEach)} Alt / +${f2(snap.vacWeights.vacAtivEach)} Ativ. por vaga)">Vagas</th>
+                    <th class="th-vendas-sub" title="Meta Mensal de Vendas do Líder">Vendas</th>
+                    <th class="th-altas-sub" title="Meta Mensal de Altas Fibra do Líder (Peso 50% no RK Líderes)">Altas</th>
+                    <th class="th-ativ-sub grp-sep" title="Meta Mensal de Ativações Móvel do Líder (Peso 20% no RK Líderes)">Ativ.</th>
                 </tr>
             </thead>
             <tbody>`;
 
-        const caps = (STATE.config.leaderCapacity && STATE.config.leaderCapacity[capReg]) || {};
+        let sumOccAR = 0, sumLivAR = 0, sumOccPaP = 0, sumLivPaP = 0, sumHC = 0;
+        let sumMVndTeam = 0, sumMAltTeam = 0, sumMAtivTeam = 0;
 
-        const activeLeadersMap = {};
-        STATE.agents.forEach(a => {
-            if (a && a[2] === capReg && a[7] === 'Ativo' && (a[4] === 'Lojas' || a[4] === 'PaP')) {
-                const ln = (a[13] || '').toUpperCase().trim();
-                if (ln && ln !== 'KELVIN ANZORENA' && !ln.startsWith('LÍDER AA') && !/^AMIGO\s+/i.test(ln)) {
-                    if (!activeLeadersMap[ln]) activeLeadersMap[ln] = { canais: new Set(), occAR: 0, occPaP: 0 };
-                    if (a[4] === 'Lojas') { activeLeadersMap[ln].canais.add('UND'); activeLeadersMap[ln].occAR++; }
-                    if (a[4] === 'PaP')   { activeLeadersMap[ln].canais.add('PaP'); activeLeadersMap[ln].occPaP++; }
-                }
-            }
-        });
-
-        const allLeaders = new Set([...Object.keys(caps), ...Object.keys(activeLeadersMap)]);
-        const sortedLeaders = Array.from(allLeaders).sort();
-
-        if (sortedLeaders.length === 0) {
-            html += `<tr><td colspan="8" style="color:var(--text-muted); padding:14px;">Nenhum líder configurado ou ativo na regional ${capReg}.</td></tr>`;
+        if (snap.commercialLeaders.length === 0) {
+            html += `<tr><td colspan="11" style="color:var(--text-muted); padding:10px; font-style:italic;">Nenhum líder de Lojas/PaP configurado em ${capReg}. Insira acima ou cadastre agentes abaixo.</td></tr>`;
         } else {
-            sortedLeaders.forEach(lider => {
-                const act = activeLeadersMap[lider] || { canais: new Set(), occAR: 0, occPaP: 0 };
-                const c = caps[lider] || { livresAR: 0, livresPaP: 0, ocupadasAR: act.occAR, ocupadasPaP: act.occPaP };
+            snap.commercialLeaders.forEach(l => {
+                sumOccAR  += l.occAR;
+                sumLivAR  += l.livAR;
+                sumOccPaP += l.occPaP;
+                sumLivPaP += l.livPaP;
+                sumHC     += l.totalHC;
+                sumMVndTeam  += l.metaVendas;
+                sumMAltTeam  += l.metaAltas;
+                sumMAtivTeam += l.metaAtiv;
 
-                const areaSet = new Set(act.canais);
-                if ((c.livresAR > 0 || c.ocupadasAR > 0)) areaSet.add('UND');
-                if ((c.livresPaP > 0 || c.ocupadasPaP > 0)) areaSet.add('PaP');
-                const areaStr = Array.from(areaSet).join(' + ') || 'UND';
-
-                const totalGeral = (Number(c.livresAR) || 0) + (Number(c.livresPaP) || 0) + (Number(c.ocupadasAR) || 0) + (Number(c.ocupadasPaP) || 0);
-                const encLdr = encodeURIComponent(lider);
+                const encLdr = encodeURIComponent(l.nome);
+                const tipV = `Meta Vendas (${l.nome}): Equipe (${f2(l.rawTeamV)} × 85% = ${f2(l.team85V)}) + Vagas (${l.totalOpen} × ${f2(snap.vacWeights.vacVendasEach)} = ${f2(l.vacAddV)}) = ${f2(l.exactFinalV)} → ${l.metaVendas}`;
+                const tipA = `Meta Altas (${l.nome}): Equipe (${f2(l.rawTeamA)} × 85% = ${f2(l.team85A)}) + Vagas (${l.totalOpen} × ${f2(snap.vacWeights.vacAltasEach)} = ${f2(l.vacAddA)}) = ${f2(l.exactFinalA)} → ${l.metaAltas}`;
+                const tipAt = `Meta Ativações (${l.nome}): Equipe (${fmtInt(l.rawTeamAtiv)} × 85% = ${f2(l.team85Ativ)}) + Vagas (${l.totalOpen} × ${f2(snap.vacWeights.vacAtivEach)} = ${f2(l.vacAddAtiv)}) = ${f2(l.exactFinalAtiv)} → ${l.metaAtiv}`;
 
                 html += `
                 <tr>
-                    <td class="left"><div style="font-weight:700; color:var(--text-main); font-size:0.68rem; line-height:1.1;">${lider}</div></td>
-                    <td><div style="font-size:0.6rem; color:#0369A1; font-weight:700; background:#E0F2FE; display:inline-block; padding:2px 5px; border-radius:3px;">${areaStr}</div></td>
-                    <td><input type="number" value="${c.ocupadasAR || 0}" min="0" onchange="updateLeaderCapacity(decodeURIComponent('${encLdr}'), 'ocupadasAR', this.value)" style="width:40px; padding:1px 2px; font-size:0.63rem; font-weight:700; text-align:center; background:#FFFBEB; border:1px solid #C59B27; border-radius:4px;"></td>
-                    <td class="grp-sep"><input type="number" value="${c.livresAR || 0}" min="0" onchange="updateLeaderCapacity(decodeURIComponent('${encLdr}'), 'livresAR', this.value)" style="width:40px; padding:1px 2px; font-size:0.63rem; font-weight:700; text-align:center; background:#FFFBEB; border:1px solid #C59B27; border-radius:4px;"></td>
-                    <td><input type="number" value="${c.ocupadasPaP || 0}" min="0" onchange="updateLeaderCapacity(decodeURIComponent('${encLdr}'), 'ocupadasPaP', this.value)" style="width:40px; padding:1px 2px; font-size:0.63rem; font-weight:700; text-align:center; background:#FFFBEB; border:1px solid #C59B27; border-radius:4px;"></td>
-                    <td class="grp-sep"><input type="number" value="${c.livresPaP || 0}" min="0" onchange="updateLeaderCapacity(decodeURIComponent('${encLdr}'), 'livresPaP', this.value)" style="width:40px; padding:1px 2px; font-size:0.63rem; font-weight:700; text-align:center; background:#FFFBEB; border:1px solid #C59B27; border-radius:4px;"></td>
-                    <td class="grp-sep"><b style="color:var(--evo-navy); font-size:0.75rem;">${totalGeral}</b></td>
-                    <td><button type="button" class="btn danger" style="padding:3px 6px; font-size:0.6rem;" onclick="removeCapacityLeader(decodeURIComponent('${encLdr}'))" title="Excluir líder da gestão de vagas"><i class="fa-solid fa-trash"></i></button></td>
+                    <td class="left"><div style="font-weight:700; color:var(--text-main); font-size:0.67rem; line-height:1.15;">${l.nome}</div></td>
+                    <td class="grp-sep"><span class="cap-area-badge">${l.area}</span></td>
+                    <td><input type="number" class="cap-num-inp is-occ" value="${l.occAR}" min="0" onchange="updateLeaderCapacity(decodeURIComponent('${encLdr}'), 'ocupadasAR', this.value)"></td>
+                    <td class="grp-sep"><input type="number" class="cap-num-inp is-vac" value="${l.livAR}" min="0" onchange="updateLeaderCapacity(decodeURIComponent('${encLdr}'), 'livresAR', this.value)"></td>
+                    <td><input type="number" class="cap-num-inp is-occ" value="${l.occPaP}" min="0" onchange="updateLeaderCapacity(decodeURIComponent('${encLdr}'), 'ocupadasPaP', this.value)"></td>
+                    <td class="grp-sep"><input type="number" class="cap-num-inp is-vac" value="${l.livPaP}" min="0" onchange="updateLeaderCapacity(decodeURIComponent('${encLdr}'), 'livresPaP', this.value)"></td>
+                    <td class="grp-sep"><b style="color:var(--evo-navy); font-size:0.73rem;">${l.totalHC}</b></td>
+                    <td><span class="cap-goal-pill vendas" title="${tipV}">${fmtInt(l.metaVendas)}</span></td>
+                    <td><span class="cap-goal-pill altas" title="${tipA}">${fmtInt(l.metaAltas)}</span></td>
+                    <td class="grp-sep"><span class="cap-goal-pill ativ" title="${tipAt}">${fmtInt(l.metaAtiv)}</span></td>
+                    <td><button type="button" class="btn danger" style="padding:3px 6px; font-size:0.59rem;" onclick="removeCapacityLeader(decodeURIComponent('${encLdr}'))" title="Excluir líder da gestão de vagas"><i class="fa-solid fa-trash"></i></button></td>
                 </tr>`;
             });
         }
 
-        html += `</tbody></table>`;
+        // Linha Dedicada do Gerente de Canal AA (ex.: KELVIN ANZORENA em SP / LÍDER AA nas demais regionais)
+        const cm = snap.channelManager;
+        const tipAaV = `Gerente Canal AA (${cm.nome}): Fibra Vendas = 100% do Canal AA (${fmtInt(cm.metaVendas)}) | Móvel Vendas = 20% sobre Vendas AA (${f2(cm.exactFinalMvV)} → ${fmtInt(cm.metaVendasMovel)})`;
+        const tipAaA = `Gerente Canal AA (${cm.nome}): Fibra Altas = 100% do FC/Meta de Altas do Canal AA (${fmtInt(cm.metaAltas)})`;
+        const tipAaAt = `Gerente Canal AA (${cm.nome}): Móvel Ativações = 20% sobre Altas do Canal AA (${fmtInt(cm.metaAltas)} × 20% = ${f2(cm.exactFinalAtiv)} → ${fmtInt(cm.metaAtiv)})`;
+
+        html += `
+            <tr class="row-cap-aa">
+                <td class="left">
+                    <input type="text" class="cap-aa-name-inp" value="${cm.nome.replace(/"/g, '&quot;')}" title="Nome do Gerente de Canal AA em ${capReg} (clique para editar)" onchange="updateChannelManagerName('${capReg}', this.value)">
+                </td>
+                <td class="grp-sep"><span class="cap-area-badge is-aa"><i class="fa-solid fa-handshake"></i> Canal AA</span></td>
+                <td colspan="5" class="grp-sep">
+                    <span class="cap-aa-rule-pill" title="Sem redutor de 85% e sem regra de vagas: Fibra = 100% Vendas/Altas Canal AA | Móvel = 20% sobre Vendas e Altas do Canal AA">
+                        <i class="fa-solid fa-bolt"></i> 100% Fibra AA &bull; 20% Móvel s/ Vnd e Alt AA
+                    </span>
+                </td>
+                <td>
+                    <span class="cap-goal-pill vendas" title="${tipAaV}">
+                        <span>${fmtInt(cm.metaVendas)}</span>
+                        <span class="cap-goal-sub">Mv 20%: ${fmtInt(cm.metaVendasMovel)}</span>
+                    </span>
+                </td>
+                <td>
+                    <span class="cap-goal-pill altas" title="${tipAaA}">
+                        <span>${fmtInt(cm.metaAltas)}</span>
+                        <span class="cap-goal-sub">100% AA</span>
+                    </span>
+                </td>
+                <td class="grp-sep">
+                    <span class="cap-goal-pill ativ" title="${tipAaAt}">
+                        <span>${fmtInt(cm.metaAtiv)}</span>
+                        <span class="cap-goal-sub">20% Alt.</span>
+                    </span>
+                </td>
+                <td><span style="color:#B45309; font-size:0.68rem;" title="Vinculado automaticamente ao Canal AA da Regional"><i class="fa-solid fa-link"></i></span></td>
+            </tr>`;
+
+        const totAllVnd  = sumMVndTeam + cm.metaVendas;
+        const totAllAlt  = sumMAltTeam + cm.metaAltas;
+        const totAllAtiv = sumMAtivTeam + cm.metaAtiv;
+
+        html += `
+            <tr class="row-total">
+                <td class="left">TOTAL LIDERANÇA (${capReg})</td>
+                <td class="grp-sep" style="font-size:0.60rem;">${snap.commercialLeaders.length} Líd. + AA</td>
+                <td>${fmtInt(sumOccAR)}</td>
+                <td class="grp-sep">${fmtInt(sumLivAR)}</td>
+                <td>${fmtInt(sumOccPaP)}</td>
+                <td class="grp-sep">${fmtInt(sumLivPaP)}</td>
+                <td class="grp-sep">${fmtInt(sumHC)}</td>
+                <td title="Equipes UND/PaP: ${fmtInt(sumMVndTeam)} | Gerente Canal AA (Fibra): ${fmtInt(cm.metaVendas)} (Móvel AA 20%: ${fmtInt(cm.metaVendasMovel)})">${fmtInt(totAllVnd)}</td>
+                <td title="Equipes UND/PaP: ${fmtInt(sumMAltTeam)} | Gerente Canal AA: ${fmtInt(cm.metaAltas)}">${fmtInt(totAllAlt)}</td>
+                <td class="grp-sep" title="Equipes UND/PaP: ${fmtInt(sumMAtivTeam)} | Gerente Canal AA (20%): ${fmtInt(cm.metaAtiv)}">${fmtInt(totAllAtiv)}</td>
+                <td>-</td>
+            </tr>
+        </tbody></table>`;
         wrap.innerHTML = html;
     }
 
