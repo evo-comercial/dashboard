@@ -175,6 +175,16 @@ align-items: center;
 gap: 6px;
 font-weight: 500;
 line-height: 1.25;
+cursor: pointer;
+user-select: none;
+transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+.update-badge:hover {
+background: rgba(255, 255, 255, 0.22);
+border-color: rgba(125, 211, 252, 0.65);
+}
+.update-badge:active {
+transform: scale(0.98);
 }
 .update-badge i { color: #38BDF8; font-size: 0.85rem; }
 .du-pill {
@@ -3019,7 +3029,7 @@ background: #FFFFFF !important;
     </div>
 
     <div class="meta-status">
-        <div class="update-badge" id="last-update-badge"><i class="fa-solid fa-square-check"></i> Última Atualização<br>--/--/---- --:--</div>
+        <div class="update-badge" id="last-update-badge" onclick="forceManualCloudRefreshFromHeader()" title="Clique para forçar sincronização imediata com a Nuvem Firebase"><i class="fa-solid fa-square-check"></i> Última Atualização<br>--/--/---- --:--</div>
         <span class="du-pill" id="du-indicator">DU: -- / --</span>
         <div class="region-group" id="p1-du-mode-group" title="Alterna o Consolidado entre Volume Total e Média por Dia Útil (DU)">
             <button class="reg-btn active" id="btn-du-abs" onclick="setConsolidadoDuMode('abs')">Volume Total</button>
@@ -4694,6 +4704,10 @@ background: #FFFFFF !important;
     }
 
     let firebaseDbListenerAttached = false;
+    let firebaseWsHasReceivedValue = false;
+    let lastWsValueReceivedMs = 0;
+    let isForcingHeaderCloudSync = false;
+    let pendingCloudRollbackBackupHist = null;
     let firebaseDbRefPath = '';
     let localDirtySinceLastSync = false;
     let isProcessingTotalUpdate = false;
@@ -4745,13 +4759,26 @@ background: #FFFFFF !important;
 
     let isExportingPngNow = false;
 
+    let lastAdminInputActivityMs = 0;
+    document.addEventListener('input', (ev) => {
+        const t = ev && ev.target;
+        if (t && t.closest && (t.closest('#p10-unlocked') || t.closest('#p13-unlocked'))) {
+            lastAdminInputActivityMs = Date.now();
+        }
+    }, true);
+
     function isUserActivelyEditing() {
         if (isProcessingTotalUpdate || isExportingPngNow) return true;
+        if (!adminUnlocked) return false;
         const ae = document.activeElement;
         if (!ae || !ae.tagName) return false;
         const tag = ae.tagName.toUpperCase();
         if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') return false;
-        return !!(ae.closest && (ae.closest('#p10-unlocked') || ae.closest('#p13-unlocked')));
+        const inAdmin = !!(ae.closest && (ae.closest('#p10-unlocked') || ae.closest('#p13-unlocked')));
+        if (!inAdmin) return false;
+        // Só adia atualização remota se houve digitação nos últimos 45s ou se há texto colado num quadrante
+        if (tag === 'TEXTAREA' && (ae.value || '').trim().length > 0) return true;
+        return (Date.now() - lastAdminInputActivityMs) < 45000;
     }
 
     function attachRealtimeDatabaseListener() {
@@ -4773,6 +4800,8 @@ background: #FFFFFF !important;
             firebase.database().ref(dbPath).on('value', (snapshot) => {
                 const remote = snapshot && snapshot.val ? snapshot.val() : null;
                 if (!remote || !remote.config) return;
+                firebaseWsHasReceivedValue = true;
+                lastWsValueReceivedMs = Date.now();
                 if (typeof auditClosedMonthActive !== 'undefined' && auditClosedMonthActive) {
                     if (remote.config.lastUpdate && remote.config.lastUpdate !== '00/00/0000 00:00:00') {
                         liveMonthSnapshotBackup = JSON.parse(JSON.stringify(remote));
@@ -4829,6 +4858,47 @@ background: #FFFFFF !important;
         });
         window.addEventListener('focus', wakeHandler);
         window.addEventListener('online', wakeHandler);
+    }
+
+    async function forceManualCloudRefreshFromHeader() {
+        if (isForcingHeaderCloudSync || isProcessingTotalUpdate) return;
+        if (typeof auditClosedMonthActive !== 'undefined' && auditClosedMonthActive) {
+            alert('Você está na Visão de Auditoria de Mês Fechado. Feche a auditoria na barra roxa superior para voltar à sincronização ao vivo.');
+            return;
+        }
+        const cloudUrl = normalizeCloudUrl((STATE.config && STATE.config.cloudSyncUrl) || '');
+        if (!cloudUrl || window.location.protocol === 'file:') return;
+
+        isForcingHeaderCloudSync = true;
+        const updEl = document.getElementById('last-update-badge');
+        if (updEl) {
+            updEl.innerHTML = `<i class="fa-solid fa-arrows-rotate fa-spin" style="color:#7DD3FC;"></i> <span>Sincronizando Nuvem...<br>Buscando última carga</span>`;
+        }
+        try {
+            localDirtySinceLastSync = false;
+            pendingRemoteSnapshot = null;
+            if (firebaseAuthReady && firebase.auth && firebase.auth().currentUser) {
+                try { await firebase.auth().currentUser.getIdToken(true); } catch (e) {}
+            }
+            // Reinicia WebSocket caso estivesse congelado por VPN/suspensão e puxa direto via HTTPS!
+            try {
+                if (typeof firebase !== 'undefined' && typeof firebase.database === 'function' && firebase.apps && firebase.apps.length) {
+                    if (firebaseDbRefPath) firebase.database().ref(firebaseDbRefPath).off();
+                    firebaseDbListenerAttached = false;
+                    firebaseWsHasReceivedValue = false;
+                    if (firebase.database().goOffline) firebase.database().goOffline();
+                    if (firebase.database().goOnline) firebase.database().goOnline();
+                }
+            } catch (e) {}
+            attachRealtimeDatabaseListener();
+            await checkLiveUpdates(true, true);
+        } catch (err) {
+            console.warn('Erro na sincronização manual:', err);
+        } finally {
+            isForcingHeaderCloudSync = false;
+            updateHeaderIndicatorsFast();
+            refreshQuadrantUpdateBadges();
+        }
     }
 
     function showAuthGateMessage(errMsg, okMsg) {
@@ -5600,7 +5670,9 @@ background: #FFFFFF !important;
     }
 
     function applyCachedObjectToState(cached) {
-        if (!cached || !cached.config || !cached.bl || !cached.agents) return false;
+        if (!cached || !cached.config || !cached.agents) return false;
+        if (!Array.isArray(cached.bl)) cached.bl = [];
+        if (!Array.isArray(cached.movel)) cached.movel = [];
         const hadLegacyRollbackInCache = !!(cached.config.rollbackHistory || cached.config.rollbackSnapshot);
         if (Array.isArray(cached.config.rollbackHistory) && cached.config.rollbackHistory.length > 0) {
             saveLocalRollbackHistory(cached.config.rollbackHistory);
@@ -5719,7 +5791,7 @@ background: #FFFFFF !important;
     async function bootDashboard() {
         if (dashboardBooted) {
             attachRealtimeDatabaseListener();
-            if (!firebaseDbListenerAttached) checkLiveUpdates(false).catch(() => {});
+            checkLiveUpdates(false).catch(() => {});
             return;
         }
         if (bootDashboardPromise) return bootDashboardPromise;
@@ -5766,26 +5838,26 @@ background: #FFFFFF !important;
                     resolveInitialCloudWait = null;
                 } catch (e) {}
             } else if (STATE.config.cloudSyncUrl) {
-                // Sincronização em tempo real não-bloqueante: WebSocket primário + checagem leve de metadados
+                // Dupla garantia: inicia WebSocket E faz verificação HTTPS de metadados (/config.json) mesmo se o WebSocket estiver bloqueado por VPN/Firewall!
                 setTimeout(() => {
                     attachRealtimeDatabaseListener();
-                    if (!firebaseDbListenerAttached) checkLiveUpdates(false).catch(() => {});
-                }, 40);
+                    checkLiveUpdates(false).catch(() => {});
+                }, 80);
             }
 
-            if (repairCorruptedMovelAndPortState() && window.location.protocol !== 'file:') {
-                STATE.config.syncRev = (Number(STATE.config.syncRev) || 0) + 1;
-                setTimeout(() => { pushCloudState(false).catch(() => {}); }, 600);
-            }
+            // Nunca dispara pushCloudState automático a partir de notebooks leitores (!adminUnlocked) para jamais sobrescrever a Nuvem com cache local antigo
+            repairCorruptedMovelAndPortState();
             try { openPanel(activePanelIdx || 1); } catch (e) {}
             try { renderAll(); } catch (e) { console.error('Erro ao renderizar painéis:', e); }
             try { refreshQuadrantUpdateBadges(); } catch (e) {}
             saveLocalStateCache();
 
+            // Heartbeat HTTPS permanente a cada 20s (~120 bytes em /config.json): garante convergência em 100% dos notebooks mesmo se o WebSocket cair ou congelar!
             setInterval(async () => {
-                if (firebaseDbListenerAttached || (typeof auditClosedMonthActive !== 'undefined' && auditClosedMonthActive) || isExportingPngNow) return;
+                if ((typeof auditClosedMonthActive !== 'undefined' && auditClosedMonthActive) || isExportingPngNow || isProcessingTotalUpdate) return;
+                if (firebaseWsHasReceivedValue && (Date.now() - lastWsValueReceivedMs) < 10000) return;
                 await checkLiveUpdates(false);
-            }, 15000);
+            }, 20000);
         })();
 
         return bootDashboardPromise;
@@ -7705,9 +7777,7 @@ background: #FFFFFF !important;
         const duArr = getHistDuArray(hist.meses.length, du.duTotal);
         const curDivisor = isPerDu ? Math.max(0.5, du.duTotal) : 1;
 
-        document.getElementById('du-indicator').textContent = `DU: ${String(du.duCorridos).replace('.', ',')} / ${String(du.duTotal).replace('.', ',')} (Fator ${du.fator.toFixed(2).replace('.', ',')}x)`;
-        const homologTagP1 = IS_HOMOLOG_MODE ? ' <span style="background:#F59E0B;color:#0F172A;font-weight:800;padding:1px 4px;border-radius:3px;font-size:0.58rem;">HOMOLOG</span>' : '';
-        document.getElementById('last-update-badge').innerHTML = `<i class="fa-solid fa-square-check"></i> <span><span class="live-dot" title="Sincronização automática ativa"></span>Última Atualização${homologTagP1}<br>${STATE.config.lastUpdate || 'N/A'}</span>`;
+        updateHeaderIndicatorsFast();
 
         const totV = channels.reduce((s, c) => s + realVendas[c], 0);
         const totA = channels.reduce((s, c) => s + realAltas[c], 0);
@@ -17239,7 +17309,36 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
         return sanitizeFirebasePayload(clone);
     }
 
-    async function captureTotalUpdateRollbackPoint() {
+    async function flushPendingCloudRollbackBackup() {
+        const histToPush = pendingCloudRollbackBackupHist;
+        if (!histToPush || !Array.isArray(histToPush) || histToPush.length === 0 || window.location.protocol === 'file:') return;
+        pendingCloudRollbackBackupHist = null;
+        try {
+            const cleanHist = sanitizeFirebasePayload(histToPush);
+            const hasDbSdk = (typeof firebase !== 'undefined' && typeof firebase.database === 'function' && window.location.protocol !== 'file:');
+            if (hasDbSdk && ensureFirebaseInit()) {
+                await Promise.race([
+                    firebase.database().ref(getFirebaseBackupsPath()).set(cleanHist),
+                    new Promise((_, rej) => setTimeout(() => rej(new Error('backup_timeout')), 25000))
+                ]);
+                return;
+            }
+        } catch (errBg) {
+            try {
+                const bUrl = normalizeCloudUrl(STATE.config.cloudSyncUrl || '').replace(/\.json$/i, '_backups.json');
+                if (bUrl) {
+                    const authP = await getFirebaseAuthQueryParam(false, false);
+                    await fetch(bUrl + authP, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(sanitizeFirebasePayload(histToPush))
+                    });
+                }
+            } catch (e2) {}
+        }
+    }
+
+    async function captureTotalUpdateRollbackPoint(deferCloudUpload = true) {
         try {
             const snap = createCleanStateSnapshotWithoutRollback();
             if (!snap || !snap.config || !snap.config.lastUpdate || snap.config.lastUpdate === '00/00/0000 00:00:00') return;
@@ -17254,32 +17353,10 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
             delete STATE.config.rollbackHistory;
             delete STATE.config.rollbackSnapshot;
             saveLocalRollbackHistory(hist);
-
-            (async () => {
-                try {
-                    const cleanHist = sanitizeFirebasePayload(hist);
-                    const hasDbSdk = (typeof firebase !== 'undefined' && typeof firebase.database === 'function' && window.location.protocol !== 'file:');
-                    if (hasDbSdk && ensureFirebaseInit()) {
-                        await Promise.race([
-                            firebase.database().ref(getFirebaseBackupsPath()).set(cleanHist),
-                            new Promise((_, rej) => setTimeout(() => rej(new Error('backup_timeout')), 4500))
-                        ]);
-                        return;
-                    }
-                } catch (errBg) {
-                    try {
-                        const bUrl = normalizeCloudUrl(STATE.config.cloudSyncUrl || '').replace(/\.json$/i, '_backups.json');
-                        if (bUrl) {
-                            const authP = await getFirebaseAuthQueryParam(false, false);
-                            await fetch(bUrl + authP, {
-                                method: 'PUT',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify(sanitizeFirebasePayload(hist))
-                            });
-                        }
-                    } catch (e2) {}
-                }
-            })();
+            pendingCloudRollbackBackupHist = hist;
+            if (!deferCloudUpload) {
+                setTimeout(() => { flushPendingCloudRollbackBackup().catch(() => {}); }, 800);
+            }
         } catch (e) {
             console.warn('Aviso ao preparar ponto de restauração:', e);
         }
@@ -18131,7 +18208,7 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
                 if (firebase.database().goOnline) firebase.database().goOnline();
                 const snap = await Promise.race([
                     firebase.database().ref(prodPath).once('value'),
-                    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout_read_prod')), 5500))
+                    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout_read_prod')), 25000))
                 ]);
                 const val = snap && snap.val ? snap.val() : null;
                 if (val && val.config) return { prodData: val, prodPath, prodUrl };
@@ -18155,7 +18232,7 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
                 if (firebase.database().goOnline) firebase.database().goOnline();
                 await Promise.race([
                     firebase.database().ref(prodPath).set(cleanProdPayload),
-                    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout_write_prod')), 6500))
+                    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout_write_prod')), 35000))
                 ]);
                 return true;
             } catch (e) {
@@ -18506,13 +18583,16 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
             const el = cloneDoc.querySelector(sel);
             if (el) { el.value = '0'; el.setAttribute('value', '0'); }
         });
-        ['#bi-paste-area', '#churn-paste-area', '#produtos-paste-area', '#movel-det-paste-area'].forEach(sel => {
+        ['#bi-paste-area', '#churn-paste-area', '#produtos-paste-area', '#movel-det-paste-area', '#atend-paste-area'].forEach(sel => {
             const el = cloneDoc.querySelector(sel);
             if (el) { el.value = ''; el.textContent = ''; }
         });
         if (cloneDoc.querySelector('#mv-offers-modal-backdrop')) cloneDoc.querySelector('#mv-offers-modal-backdrop').classList.remove('open');
         if (cloneDoc.querySelector('#prod-rules-modal-backdrop')) cloneDoc.querySelector('#prod-rules-modal-backdrop').classList.remove('open');
         if (cloneDoc.querySelector('#p3-exec-wrap')) cloneDoc.querySelector('#p3-exec-wrap').style.display = 'flex';
+        if (cloneDoc.querySelector('#p3-atend-wrap')) cloneDoc.querySelector('#p3-atend-wrap').style.display = 'none';
+        if (cloneDoc.querySelector('#btn-p3-main-comercial')) cloneDoc.querySelector('#btn-p3-main-comercial').classList.add('active');
+        if (cloneDoc.querySelector('#btn-p3-main-atend')) cloneDoc.querySelector('#btn-p3-main-atend').classList.remove('active');
         if (cloneDoc.querySelector('#p5-exec-wrap')) cloneDoc.querySelector('#p5-exec-wrap').style.display = 'flex';
         if (cloneDoc.querySelector('#p5-indiv-card')) cloneDoc.querySelector('#p5-indiv-card').style.display = 'none';
 
@@ -18594,7 +18674,11 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
 
             const cleanPayload = sanitizeFirebasePayload(createCleanStateSnapshotWithoutRollback());
 
-            // Prioridade 1: WebSocket nativo do Firebase Realtime Database (propagação imediata para todos os devices abertos)
+            if (firebaseAuthReady && window.location.protocol !== 'file:' && (!firebase.auth || !firebase.auth().currentUser)) {
+                await waitForFirebaseAuthUser(3000);
+            }
+
+            // Prioridade 1: WebSocket nativo do Firebase Realtime Database (timeout ampliado p/ 35s p/ bases completas das 5 abas)
             const hasDbSdk = (typeof firebase !== 'undefined' && typeof firebase.database === 'function' && window.location.protocol !== 'file:');
             if (hasDbSdk && ensureFirebaseInit()) {
                 try {
@@ -18602,7 +18686,7 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
                     const dbPath = getFirebaseDbPath();
                     await Promise.race([
                         firebase.database().ref(dbPath).set(cleanPayload),
-                        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout_6s')), 6000))
+                        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout_35s')), 35000))
                     ]);
                     localDirtySinceLastSync = false;
                     pendingRemoteSnapshot = null;
@@ -18610,6 +18694,9 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
                     if (st) {
                         st.style.color = 'var(--green)';
                         st.textContent = 'Tempo Real sincronizado' + (IS_HOMOLOG_MODE ? ' [HOMOLOG]' : '') + ' (' + (String(STATE.config.lastUpdate || '').split(' ')[1] || '') + ')!';
+                    }
+                    if (pendingCloudRollbackBackupHist) {
+                        setTimeout(() => { flushPendingCloudRollbackBackup().catch(() => {}); }, 600);
                     }
                     return true;
                 } catch (wsErr) {
@@ -18626,9 +18713,9 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
                 return false;
             }
             const bodyJson = JSON.stringify(cleanPayload);
-            const fetchWith6sTimeout = async (fullTargetUrl) => {
+            const fetchWith45sTimeout = async (fullTargetUrl) => {
                 const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-                const tid = ctrl ? setTimeout(() => ctrl.abort(), 6000) : null;
+                const tid = ctrl ? setTimeout(() => ctrl.abort(), 45000) : null;
                 try {
                     return await fetch(fullTargetUrl, {
                         method: 'PUT',
@@ -18640,10 +18727,13 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
                     if (tid) clearTimeout(tid);
                 }
             };
-            let res = await fetchWith6sTimeout(effectiveUrl + authParam);
-            if ((res.status === 401 || res.status === 403) && firebaseAuthReady && firebase.auth().currentUser) {
-                authParam = await getFirebaseAuthQueryParam(effectiveUrl.includes('?'), true);
-                res = await fetchWith6sTimeout(effectiveUrl + authParam);
+            let res = await fetchWith45sTimeout(effectiveUrl + authParam);
+            if ((res.status === 401 || res.status === 403) && firebaseAuthReady) {
+                await waitForFirebaseAuthUser(2000);
+                if (firebase.auth && firebase.auth().currentUser) {
+                    authParam = await getFirebaseAuthQueryParam(effectiveUrl.includes('?'), true);
+                    res = await fetchWith45sTimeout(effectiveUrl + authParam);
+                }
             }
             if (res.ok) {
                 localDirtySinceLastSync = false;
@@ -18651,6 +18741,9 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
                 if (st) {
                     st.style.color = 'var(--green)';
                     st.textContent = 'Conectado e sincronizado' + (IS_HOMOLOG_MODE ? ' [HOMOLOG]' : '') + ' (' + (String(STATE.config.lastUpdate || '').split(' ')[1] || '') + ')!';
+                }
+                if (pendingCloudRollbackBackupHist) {
+                    setTimeout(() => { flushPendingCloudRollbackBackup().catch(() => {}); }, 600);
                 }
                 return true;
             } else if (res.status === 401 || res.status === 403) {
@@ -18685,8 +18778,10 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
     let cloudMigrationPushedOnce = false;
     let lastRenderedStateSig = '';
 
-    function applyRemoteState(remote, fromCloud = false) {
-        if (!remote || !remote.config || !remote.bl || !remote.agents) return false;
+    function applyRemoteState(remote, fromCloud = false, forceApply = false) {
+        if (!remote || !remote.config || !remote.agents) return false;
+        if (!Array.isArray(remote.bl)) remote.bl = [];
+        if (!Array.isArray(remote.movel)) remote.movel = [];
         // Verifica revogação instantânea vinda da nuvem
         if (remote.config.leaderCapacity) {
             for (const reg in remote.config.leaderCapacity) {
@@ -18717,12 +18812,12 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
             }
             return false;
         }
-        // Nunca sobrescrever dados válidos com o template blindado vazio (00/00/0000) ou versão mais antiga
+        // Nunca sobrescrever dados válidos com o template blindado vazio (00/00/0000)
         const remoteStr = remote.config.lastUpdate || '';
         if (!remoteStr || remoteStr === '00/00/0000 00:00:00') return false;
         const rRev = Number(remote.config.syncRev || 0);
         const lRev = Number(STATE.config.syncRev || 0);
-        if (remoteStr === STATE.config.lastUpdate && rRev === lRev) {
+        if (!forceApply && remoteStr === STATE.config.lastUpdate && rRev === lRev) {
             return false;
         }
         const remoteTs = parseUpdateTimestamp(remoteStr);
@@ -18730,27 +18825,16 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
         const remoteRev = Number(remote.config.syncRev || 0);
         const localRev = Number(STATE.config.syncRev || 0);
         // A Nuvem (Firebase) é sempre soberana quando não há edição local pendente nesta tela
-        const acceptLiveCloud = fromCloud && !localDirtySinceLastSync && (remoteStr !== STATE.config.lastUpdate || remoteRev !== localRev);
+        const acceptLiveCloud = forceApply || (fromCloud && !localDirtySinceLastSync && (remoteStr !== STATE.config.lastUpdate || remoteRev !== localRev));
         if (!acceptLiveCloud && remoteTs > 0 && localTs > 0 && remoteTs <= localTs && remoteRev <= localRev) {
             const didMerge = mergeEmbeddedHistDefaults();
-            const remCoHistMissing = remote.historico && remote.historico.CO && Array.isArray(remote.historico.CO.realVendasHist) &&
-                remote.historico.CO.realVendasHist.reduce((a, b) => a + (Number(b) || 0), 0) === 0;
-            const remCoChHistMissing = remote.historico && remote.historico.CO && remote.historico.CO.vendas &&
-                Array.isArray(remote.historico.CO.vendas['Inside Sales']) &&
-                remote.historico.CO.vendas['Inside Sales'].reduce((a, b) => a + (Number(b) || 0), 0) === 0;
-            const remCoUnitsMissing = !remote.unitsHist || !remote.unitsHist.CO || Object.keys(remote.unitsHist.CO).length === 0;
-            const remCoMvUnitsMissing = !remote.movelUnitsHist || !remote.movelUnitsHist.CO || Object.keys(remote.movelUnitsHist.CO).length === 0;
-            const remCoMetasMissing = remote.historico && remote.historico.CO && remote.historico.CO.metasNov &&
-                Number(remote.historico.CO.metasNov.altas && remote.historico.CO.metasNov.altas['Inside Sales']) === 0;
-            const remAgoWrong = remote.historico && remote.historico.CO && Array.isArray(remote.historico.CO.metasAltasHist) &&
-                remote.historico.CO.metasAltasHist[7] === 8796;
             if (didMerge) {
                 saveLocalStateCache();
                 if (dashboardBooted) renderAll();
             }
             return false;
         }
-        if (remoteStr === STATE.config.lastUpdate && remoteRev === localRev) return false;
+        if (!forceApply && remoteStr === STATE.config.lastUpdate && remoteRev === localRev) return false;
 
         let needsCloudMigrationPush = false;
         const preservedProdRules = STATE.config.prodRules;
@@ -18834,8 +18918,8 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
                 needsCloudMigrationPush = true;
             }
         }
-        if (remote.bl) STATE.bl = remote.bl;
-        if (remote.movel) STATE.movel = remote.movel;
+        STATE.bl = Array.isArray(remote.bl) ? remote.bl : [];
+        STATE.movel = Array.isArray(remote.movel) ? remote.movel : [];
         if (remote.unitsHist) STATE.unitsHist = remote.unitsHist;
         if (remote.movelHist) {
             STATE.movelHist = remote.movelHist;
@@ -18988,12 +19072,11 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
         }
         const didHealCorruptedMovelOrPort = repairCorruptedMovelAndPortState();
         ensureQuadUpdatesSkeleton();
-        if ((needsCloudMigrationPush || didHealCorruptedMovelOrPort) && !cloudMigrationPushedOnce && window.location.protocol !== 'file:') {
+        if (adminUnlocked && (needsCloudMigrationPush || didHealCorruptedMovelOrPort) && !cloudMigrationPushedOnce && window.location.protocol !== 'file:') {
             cloudMigrationPushedOnce = true;
             setTimeout(() => {
                 const canPush = !firebaseAuthReady || (firebase.auth && firebase.auth().currentUser);
-                if (canPush) {
-                    // Preserva STATE.config.lastUpdate original e incrementa apenas syncRev para propagar auto-reparo a todos os devices
+                if (canPush && adminUnlocked && !isProcessingTotalUpdate) {
                     STATE.config.syncRev = (Number(STATE.config.syncRev) || 0) + 1;
                     saveLocalStateCache();
                     pushCloudState(false);
@@ -19013,21 +19096,31 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
         return true;
     }
 
-    async function checkLiveUpdates(forceFull = false) {
-        if ((typeof auditClosedMonthActive !== 'undefined' && auditClosedMonthActive) || isUserActivelyEditing()) return;
-        attachRealtimeDatabaseListener();
-        const cloudUrl = normalizeCloudUrl(STATE.config.cloudSyncUrl || '');
-        if (cloudUrl) {
-            try {
+    let isCheckingLiveUpdatesNow = false;
+    async function checkLiveUpdates(forceFull = false, bypassGuard = false) {
+        if ((typeof auditClosedMonthActive !== 'undefined' && auditClosedMonthActive) || (!bypassGuard && isUserActivelyEditing())) return false;
+        if (isCheckingLiveUpdatesNow && !bypassGuard) return false;
+        isCheckingLiveUpdatesNow = true;
+        try {
+            attachRealtimeDatabaseListener();
+            const cloudUrl = normalizeCloudUrl(STATE.config.cloudSyncUrl || '');
+            if (cloudUrl && window.location.protocol !== 'file:') {
+                if (firebaseAuthReady && (!firebase.auth || !firebase.auth().currentUser)) {
+                    await waitForFirebaseAuthUser(3500);
+                    attachRealtimeDatabaseListener();
+                }
                 const targetJsonUrl = getEffectiveCloudJsonUrl() || cloudUrl;
-                // Heartbeat leve: consulta primeiro apenas /config.json (~120 bytes) quando não for carga inicial forçada
-                if (!forceFull && /\.json$/i.test(targetJsonUrl)) {
+                // Heartbeat HTTPS leve (~120 bytes em /config.json): funciona em qualquer rede/VPN mesmo se WebSocket estiver bloqueado!
+                if (!forceFull && !bypassGuard && /\.json$/i.test(targetJsonUrl)) {
                     const metaUrl = targetJsonUrl.replace(/\.json$/i, '/config.json');
                     let authMeta = await getFirebaseAuthQueryParam(true, false);
                     let metaRes = await fetch(metaUrl + '?t=' + Date.now() + authMeta, { cache: 'no-store' });
-                    if ((metaRes.status === 401 || metaRes.status === 403) && firebaseAuthReady && firebase.auth().currentUser) {
-                        authMeta = await getFirebaseAuthQueryParam(true, true);
-                        metaRes = await fetch(metaUrl + '?t=' + Date.now() + authMeta, { cache: 'no-store' });
+                    if ((metaRes.status === 401 || metaRes.status === 403) && firebaseAuthReady) {
+                        await waitForFirebaseAuthUser(2000);
+                        if (firebase.auth && firebase.auth().currentUser) {
+                            authMeta = await getFirebaseAuthQueryParam(true, true);
+                            metaRes = await fetch(metaUrl + '?t=' + Date.now() + authMeta, { cache: 'no-store' });
+                        }
                     }
                     if (metaRes.ok) {
                         const remoteCfg = await metaRes.json();
@@ -19035,27 +19128,34 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
                         const remoteSyncRev = Number((remoteCfg && remoteCfg.syncRev) || 0);
                         const localSyncRev = Number(STATE.config.syncRev || 0);
                         if (!remoteLastUpd || remoteLastUpd === '00/00/0000 00:00:00' || (remoteLastUpd === STATE.config.lastUpdate && remoteSyncRev === localSyncRev)) {
-                            return;
+                            return false;
                         }
                     }
                 }
 
-                let authParam = await getFirebaseAuthQueryParam(targetJsonUrl.includes('?'), false);
+                let authParam = await getFirebaseAuthQueryParam(true, bypassGuard);
                 let res = await fetch(targetJsonUrl + (targetJsonUrl.includes('?') ? '&' : '?') + 't=' + Date.now() + authParam, { cache: 'no-store' });
-                if ((res.status === 401 || res.status === 403) && firebaseAuthReady && firebase.auth().currentUser) {
-                    authParam = await getFirebaseAuthQueryParam(true, true);
-                    res = await fetch(targetJsonUrl + (targetJsonUrl.includes('?') ? '&' : '?') + 't=' + Date.now() + authParam, { cache: 'no-store' });
+                if ((res.status === 401 || res.status === 403) && firebaseAuthReady) {
+                    await waitForFirebaseAuthUser(2000);
+                    if (firebase.auth && firebase.auth().currentUser) {
+                        authParam = await getFirebaseAuthQueryParam(true, true);
+                        res = await fetch(targetJsonUrl + (targetJsonUrl.includes('?') ? '&' : '?') + 't=' + Date.now() + authParam, { cache: 'no-store' });
+                    }
                 }
                 if (res.ok) {
                     const remote = await res.json();
-                    if (isUserActivelyEditing()) {
+                    if (!bypassGuard && isUserActivelyEditing()) {
                         pendingRemoteSnapshot = remote;
-                    } else {
-                        applyRemoteState(remote, true);
+                        return false;
                     }
+                    return applyRemoteState(remote, true, bypassGuard);
                 }
-            } catch (e) {}
-            return;
+                return false;
+            }
+        } catch (e) {
+            return false;
+        } finally {
+            isCheckingLiveUpdatesNow = false;
         }
         if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
             try {
@@ -21854,7 +21954,8 @@ Motivo #1: ${topM.nome} (${fmtPct(topM.pct)})` : '');
                     const ok = await verifyActiveFirebaseUser(user, false, false);
                     if (ok) {
                         attachRealtimeDatabaseListener();
-                        if (!firebaseDbListenerAttached) checkLiveUpdates(false).catch(() => {});
+                        // Sempre valida /config.json via HTTPS assim que o token Google é restaurado no F5!
+                        checkLiveUpdates(false).catch(() => {});
                         if (adminUnlocked) loadAccessLogsForDate().catch(() => {});
                     }
                 } else if (!pendingEmailLinkCompletion) {
